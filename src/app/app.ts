@@ -1,17 +1,18 @@
 import { Component } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { RouterOutlet, RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
-  template: `<router-outlet />`,
-  styles: `
-    :host {
-      max-width: 1280px;
-      margin: 0 auto;
-      padding: 2rem;
-      text-align: center;
-    }
+  standalone: true,
+  imports: [RouterOutlet, RouterLink],
+  template: `
+    <nav class="p-4 bg-gray-800 text-white flex gap-4">
+      <a routerLink="/" class="hover:text-gray-300">Gameweeks</a>
+      <a routerLink="/stats" class="hover:text-gray-300">Statistics</a>
+    </nav>
+    <main class="p-4">
+      <router-outlet />
+    </main>
   `,
 })
 export class App {}
