@@ -1,6 +1,8 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { SupabaseService } from '../core/supabase.service';
+import { HttpClient } from '@angular/common/http';
+import { Database } from '../../shared/database';
+import { firstValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-stats',
@@ -11,12 +13,14 @@ import { SupabaseService } from '../core/supabase.service';
       <h1 class="text-2xl font-bold mb-6">Statistics</h1>
 
       @if (loading()) {
-        <p>Loading stats...</p>
+        <div class="flex items-center justify-center py-8">
+           <div class="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
+        </div>
       } @else {
         <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-          
+
           <!-- Total Points Card -->
-          <div class="border p-6 rounded shadow bg-white">
+          <div class="border p-6 rounded shadow">
             <h2 class="text-xl font-bold mb-4 text-gray-800">Total Points</h2>
             <div class="space-y-4">
               @for (stat of totalPointsStats(); track stat.owner) {
@@ -33,7 +37,7 @@ import { SupabaseService } from '../core/supabase.service';
           </div>
 
           <!-- Gameweek Wins Card -->
-          <div class="border p-6 rounded shadow bg-white">
+          <div class="border p-6 rounded shadow">
             <h2 class="text-xl font-bold mb-4 text-gray-800">Gameweek Wins</h2>
             <div class="space-y-4">
               @for (stat of gameweekWinsStats(); track stat.owner) {
@@ -57,10 +61,10 @@ import { SupabaseService } from '../core/supabase.service';
   `,
 })
 export default class StatsPage {
-  private supabase = inject(SupabaseService).client;
-  
+  private http = inject(HttpClient);
+
   loading = signal(true);
-  allResults = signal<any[]>([]);
+  allResults = signal<Database["public"]["Tables"]["results"]["Row"][]>([]);
 
   // Computed Stats
   uniqueOwners = computed(() => [...new Set(this.allResults().map(r => r.owner))]);
@@ -88,7 +92,7 @@ export default class StatsPage {
 
     gameweeks.forEach(gw => {
       const gwResults = this.allResults().filter(r => r.gameweek === gw);
-      
+
       const gwPoints: Record<string, number> = {};
       owners.forEach(o => {
         gwPoints[o] = gwResults.filter(r => r.owner === o).reduce((sum, r) => sum + r.points, 0);
@@ -123,12 +127,12 @@ export default class StatsPage {
 
   drawCount = computed(() => {
      // Recalculate draws strictly for the view (or store it in a signal if needed efficiently)
-     // For simplicity, re-running logic or extracting it. 
+     // For simplicity, re-running logic or extracting it.
      // Let's just do a quick calc here as the dataset is small.
      let draws = 0;
      const gameweeks = [...new Set(this.allResults().map(r => r.gameweek))];
      const owners = this.uniqueOwners();
-     
+
      gameweeks.forEach(gw => {
        const gwResults = this.allResults().filter(r => r.gameweek === gw);
        const gwPoints = owners.map(o => gwResults.filter(r => r.owner === o).reduce((sum, r) => sum + r.points, 0));
@@ -140,7 +144,7 @@ export default class StatsPage {
        else if (gwPoints.length === 2 && gwPoints[0] === gwPoints[1]) {
            // handled by every
        }
-       // Wait, my previous logic in gameweekWinsStats was: maxPoints check. 
+       // Wait, my previous logic in gameweekWinsStats was: maxPoints check.
        // If top 2 are tied, it's a draw.
        // Let's stick to simple for 2 users:
        // ownerA vs ownerB.
@@ -160,13 +164,15 @@ export default class StatsPage {
 
   async fetchStats() {
     this.loading.set(true);
-    const { data, error } = await this.supabase
-      .from('results')
-      .select('*');
-    
-    if (data) {
+    try {
+      const data = await firstValueFrom(
+        this.http.get<Database["public"]["Tables"]["results"]["Row"][]>('/api/v1/stats')
+      );
       this.allResults.set(data);
+    } catch (e) {
+      console.error('Error fetching stats:', e);
+    } finally {
+      this.loading.set(false);
     }
-    this.loading.set(false);
   }
 }

@@ -1,137 +1,193 @@
 import { Component, computed, inject, signal, effect } from '@angular/core';
 import { CommonModule, NgOptimizedImage } from '@angular/common';
-import { SupabaseService } from '../core/supabase.service';
+import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
+import { BrnSelectImports } from '@spartan-ng/brain/select';
+import { HlmSelectImports } from '@spartan-ng/helm/select';
+import { firstValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule, FormsModule, NgOptimizedImage],
+  imports: [CommonModule, FormsModule, NgOptimizedImage, BrnSelectImports, HlmSelectImports],
   template: `
-    <div class="container mx-auto">
-      <h1 class="text-2xl font-bold mb-4">Gameweek Results</h1>
+    <div class="space-y-6">
+      <div class="flex flex-col gap-2">
+        <h1 class="text-3xl font-bold tracking-tight">Gameweek Results</h1>
+        <p class="text-muted-foreground">View detailed breakdown of points and picks per gameweek.</p>
+      </div>
 
       @if (error()) {
-        <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mb-4" role="alert">
-          <strong class="font-bold">Error: </strong>
-          <span class="block sm:inline">{{ error() }}</span>
+        <div class="rounded-lg border border-destructive/50 bg-destructive/10 p-4 text-destructive" role="alert">
+          <div class="flex items-center gap-2 font-semibold">
+            <span>Error</span>
+          </div>
+          <div class="text-sm opacity-90">{{ error() }}</div>
         </div>
       }
 
-      <div class="mb-6 flex flex-wrap gap-4 items-end">
-        <div>
-          <label for="gw-select" class="block mb-2 font-medium">Select Gameweek:</label>
+      <div class="flex flex-wrap items-end gap-4 rounded-lg border bg-card p-4 shadow-sm">
+        <div class="flex flex-col space-y-1.5">
+          <label for="gw-select" class="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">Gameweek</label>
           @if (gameweeks().length === 0 && !loading() && !error()) {
-            <div class="text-gray-500 italic">No gameweek data found.</div>
+            <div class="text-sm text-muted-foreground italic">No gameweek data found.</div>
           } @else {
-            <select
+            <brn-select
               id="gw-select"
+              class="inline-block"
               [ngModel]="selectedGameweek()"
               (ngModelChange)="selectedGameweek.set($event)"
-              class="border p-2 rounded min-w-[150px]"
             >
-              @for (gw of gameweeks(); track gw) {
-                <option [value]="gw">Gameweek {{ gw }}</option>
-              }
-            </select>
+              <hlm-select-trigger class="w-full min-w-45">
+                <hlm-select-value />
+              </hlm-select-trigger>
+              <hlm-select-content>
+                @for (gw of gameweeks(); track gw) {
+                  <hlm-option [value]="gw">Gameweek {{ gw }}</hlm-option>
+                }
+              </hlm-select-content>
+            </brn-select>
           }
         </div>
 
         @if (gameweeks().length > 0) {
-          <div>
-            <label for="sort-select" class="block mb-2 font-medium">Sort By:</label>
-            <select
+          <div class="flex flex-col space-y-1.5">
+            <label for="sort-select" class="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">Sort By</label>
+            <brn-select
               id="sort-select"
+              class="inline-block"
               [ngModel]="sortOption()"
               (ngModelChange)="sortOption.set($event)"
-              class="border p-2 rounded min-w-[150px]"
             >
-              <option value="position">Position</option>
-              <option value="points">Points</option>
-              <option value="pick_order">Pick Order</option>
-              <option value="price">Price</option>
-            </select>
+              <hlm-select-trigger class="w-full min-w-45">
+                <hlm-select-value />
+              </hlm-select-trigger>
+              <hlm-select-content>
+                <hlm-option value="position">Position</hlm-option>
+                <hlm-option value="points">Points</hlm-option>
+                <hlm-option value="pick_order">Pick Order</hlm-option>
+                <hlm-option value="price">Price</hlm-option>
+              </hlm-select-content>
+            </brn-select>
           </div>
         }
       </div>
 
       @if (loading()) {
-        <p>Loading...</p>
+        <div class="flex items-center justify-center py-8">
+           <div class="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
+        </div>
       } @else {
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div class="grid gap-6 md:grid-cols-2">
           <!-- Husain Team -->
-          <div class="border p-4 rounded shadow">
-            <h2 class="text-xl font-bold mb-4 text-blue-600">Husain's Team</h2>
-            <div class="text-2xl font-bold mb-4 flex justify-between items-baseline">
-              <span>Points: {{ myTotalPoints() }}</span>
-              <span class="text-lg text-green-600 font-semibold">Value: £{{ myTotalPrice() }}m</span>
+          <div class="rounded-xl border bg-card text-card-foreground shadow-sm">
+            <div class="flex flex-col space-y-1.5 p-6 pb-2">
+              <h3 class="text-2xl font-semibold leading-none tracking-tight text-red-600 dark:text-red-400">Husain's Team</h3>
+              <div class="flex items-center justify-between pt-2">
+                 <span class="text-sm text-muted-foreground">Total Points</span>
+                 <span class="text-2xl font-bold">{{ myTotalPoints() }}</span>
+              </div>
+               <div class="flex items-center justify-between">
+                 <span class="text-sm text-muted-foreground">Team Value</span>
+                 <span class="text-sm font-medium text-green-600 dark:text-green-400">£{{ myTotalPrice() }}m</span>
+              </div>
             </div>
-            <div class="space-y-2">
-              @for (pick of myTeam(); track pick.id) {
-                <div class="flex items-center justify-between border-b pb-2">
-                  <div class="flex items-center gap-2">
-                    @if (pick.players?.photo_url) {
-                      <img
-                        [ngSrc]="pick.players.photo_url"
-                        width="40"
-                        height="40"
-                        class="rounded-full"
-                        alt="{{ pick.player }}"
-                      />
-                    }
-                    <div>
-                      <div class="font-medium">
-                        {{ pick.player }}
-                        @if (pick.is_captain) { <span class="text-yellow-500 font-bold">(C)</span> }
-                      </div>
-                      <div class="text-sm text-gray-500">
-                        {{ pick.position }} - {{ pick.players?.club }}
-                        @if (pick.pick_order) { <span class="text-xs text-gray-400 ml-1">Pick: {{ pick.pick_order }}</span> }
-                        @if (pick.price) { <span class="text-xs text-green-600 ml-1">£{{ pick.price }}m</span> }
+            <div class="p-6 pt-2">
+              <div class="space-y-4">
+                @for (pick of myTeam(); track pick.id) {
+                  <div class="flex items-center justify-between border-b border-border pb-4 last:border-0 last:pb-0">
+                    <div class="flex items-center gap-4">
+                      @if (pick.players?.photo_url) {
+                        <div class="relative h-10 w-10 overflow-hidden rounded-full border border-border">
+                            <img
+                              [ngSrc]="pick.players.photo_url"
+                              width="40"
+                              height="40"
+                              class="h-full w-full object-cover"
+                              alt="{{ pick.player }}"
+                            />
+                        </div>
+                      }
+                      <div class="space-y-1">
+                        <p class="text-sm font-medium leading-none">
+                          {{ pick.player }}
+                          @if (pick.is_captain) { <span class="text-yellow-600 dark:text-yellow-400 font-bold ml-1 text-xs">©</span> }
+                        </p>
+                        <div class="flex items-center gap-2 text-xs text-muted-foreground">
+                          <span class="font-semibold">{{ pick.position }}</span>
+                          <span>•</span>
+                          <span>{{ pick.players?.club }}</span>
+                           @if (pick.pick_order) {
+                             <span>•</span>
+                             <span>Pick {{ pick.pick_order }}</span>
+                           }
+                           @if (pick.price) {
+                             <span>•</span>
+                             <span class="text-green-600 dark:text-green-500">£{{ pick.price }}m</span>
+                           }
+                        </div>
                       </div>
                     </div>
+                    <div class="font-bold text-lg tabular-nums">{{ pick.points }}</div>
                   </div>
-                  <div class="font-bold text-lg">{{ pick.points }}</div>
-                </div>
-              }
+                }
+              </div>
             </div>
           </div>
 
           <!-- Said-Husain Team -->
-          <div class="border p-4 rounded shadow">
-            <h2 class="text-xl font-bold mb-4 text-red-600">Said-Husain's Team</h2>
-            <div class="text-2xl font-bold mb-4 flex justify-between items-baseline">
-              <span>Points: {{ brotherTotalPoints() }}</span>
-              <span class="text-lg text-green-600 font-semibold">Value: £{{ brotherTotalPrice() }}m</span>
+           <div class="rounded-xl border bg-card text-card-foreground shadow-sm">
+            <div class="flex flex-col space-y-1.5 p-6 pb-2">
+              <h3 class="text-2xl font-semibold leading-none tracking-tight text-blue-600 dark:text-blue-400">Said-Husain's Team</h3>
+               <div class="flex items-center justify-between pt-2">
+                 <span class="text-sm text-muted-foreground">Total Points</span>
+                 <span class="text-2xl font-bold">{{ brotherTotalPoints() }}</span>
+              </div>
+               <div class="flex items-center justify-between">
+                 <span class="text-sm text-muted-foreground">Team Value</span>
+                 <span class="text-sm font-medium text-green-600 dark:text-green-400">£{{ brotherTotalPrice() }}m</span>
+              </div>
             </div>
-            <div class="space-y-2">
-              @for (pick of brotherTeam(); track pick.id) {
-                <div class="flex items-center justify-between border-b pb-2">
-                  <div class="flex items-center gap-2">
-                    @if (pick.players?.photo_url) {
-                       <img
-                        [ngSrc]="pick.players.photo_url"
-                        width="40"
-                        height="40"
-                        class="rounded-full"
-                        alt="{{ pick.player }}"
-                      />
-                    }
-                    <div>
-                      <div class="font-medium">
-                        {{ pick.player }}
-                        @if (pick.is_captain) { <span class="text-yellow-500 font-bold">(C)</span> }
-                      </div>
-                      <div class="text-sm text-gray-500">
-                        {{ pick.position }} - {{ pick.players?.club }}
-                        @if (pick.pick_order) { <span class="text-xs text-gray-400 ml-1">Pick: {{ pick.pick_order }}</span> }
-                        @if (pick.price) { <span class="text-xs text-green-600 ml-1">£{{ pick.price }}m</span> }
+             <div class="p-6 pt-2">
+              <div class="space-y-4">
+                @for (pick of brotherTeam(); track pick.id) {
+                  <div class="flex items-center justify-between border-b border-border pb-4 last:border-0 last:pb-0">
+                    <div class="flex items-center gap-4">
+                      @if (pick.players?.photo_url) {
+                        <div class="relative h-10 w-10 overflow-hidden rounded-full border border-border">
+                          <img
+                            [ngSrc]="pick.players.photo_url"
+                            width="40"
+                            height="40"
+                            class="h-full w-full object-cover"
+                            alt="{{ pick.player }}"
+                          />
+                        </div>
+                      }
+                      <div class="space-y-1">
+                        <p class="text-sm font-medium leading-none">
+                          {{ pick.player }}
+                          @if (pick.is_captain) { <span class="text-yellow-600 dark:text-yellow-400 font-bold ml-1 text-xs">©</span> }
+                        </p>
+                         <div class="flex items-center gap-2 text-xs text-muted-foreground">
+                          <span class="font-semibold">{{ pick.position }}</span>
+                          <span>•</span>
+                          <span>{{ pick.players?.club }}</span>
+                           @if (pick.pick_order) {
+                             <span>•</span>
+                             <span>Pick {{ pick.pick_order }}</span>
+                           }
+                           @if (pick.price) {
+                             <span>•</span>
+                             <span class="text-green-600 dark:text-green-500">£{{ pick.price }}m</span>
+                           }
+                        </div>
                       </div>
                     </div>
+                    <div class="font-bold text-lg tabular-nums">{{ pick.points }}</div>
                   </div>
-                  <div class="font-bold text-lg">{{ pick.points }}</div>
-                </div>
-              }
+                }
+              </div>
             </div>
           </div>
         </div>
@@ -140,7 +196,7 @@ import { FormsModule } from '@angular/forms';
   `,
 })
 export default class IndexPage {
-  private supabase = inject(SupabaseService).client;
+  private http = inject(HttpClient);
 
   gameweeks = signal<number[]>([]);
   selectedGameweek = signal<number | null>(null);
@@ -160,10 +216,10 @@ export default class IndexPage {
   myTotalPoints = computed(() => this.myTeam().reduce((sum, p) => sum + p.points, 0));
   brotherTotalPoints = computed(() => this.brotherTeam().reduce((sum, p) => sum + p.points, 0));
 
-  myTotalPrice = computed(() => 
+  myTotalPrice = computed(() =>
     parseFloat(this.myTeam().reduce((sum, p) => sum + (p.price || 0), 0).toFixed(1))
   );
-  brotherTotalPrice = computed(() => 
+  brotherTotalPrice = computed(() =>
     parseFloat(this.brotherTeam().reduce((sum, p) => sum + (p.price || 0), 0).toFixed(1))
   );
 
@@ -179,41 +235,32 @@ export default class IndexPage {
   }
 
   async fetchGameweeks() {
-    const { data, error } = await this.supabase
-      .from('results')
-      .select('gameweek')
-      .order('gameweek', { ascending: false });
-
-    if (error) {
-      console.error('Error fetching gameweeks:', error);
-      this.error.set(error.message);
-      return;
-    }
-
-    if (data) {
-      const uniqueGws = [...new Set(data.map(d => d.gameweek))];
+    try {
+      const uniqueGws = await firstValueFrom(this.http.get<number[]>('/api/v1/gameweeks'));
       this.gameweeks.set(uniqueGws);
       if (uniqueGws.length > 0 && !this.selectedGameweek()) {
         this.selectedGameweek.set(uniqueGws[0]);
       }
+    } catch (e: any) {
+      console.error('Error fetching gameweeks:', e);
+      this.error.set(e.message || 'Failed to fetch gameweeks');
     }
   }
 
   async fetchPicks(gw: number) {
     this.loading.set(true);
     this.error.set(null);
-    const { data, error } = await this.supabase
-      .from('results')
-      .select('*, players(photo_url, club)')
-      .eq('gameweek', gw);
-
-    if (error) {
-      console.error('Error fetching picks:', error);
-      this.error.set(error.message);
-    } else if (data) {
+    try {
+      const data = await firstValueFrom(
+        this.http.get<any[]>('/api/v1/picks', { params: { gameweek: gw.toString() } })
+      );
       this.picks.set(data);
+    } catch (e: any) {
+      console.error('Error fetching picks:', e);
+      this.error.set(e.message || 'Failed to fetch picks');
+    } finally {
+      this.loading.set(false);
     }
-    this.loading.set(false);
   }
 
   private sortPicks(picks: any[]) {
