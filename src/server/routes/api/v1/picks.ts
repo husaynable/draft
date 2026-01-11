@@ -3,7 +3,7 @@ import { supabase } from '../../../supabase';
 
 export default defineEventHandler(async (event) => {
   const query = getQuery(event);
-  const gameweek = query.gameweek;
+  const gameweek = Number(query['gameweek']);
 
   if (!gameweek) {
      throw createError({
