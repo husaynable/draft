@@ -1,7 +1,7 @@
 import { Injectable, signal, effect } from '@angular/core';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class ThemeService {
   theme = signal<'light' | 'dark'>('light');
@@ -29,6 +29,6 @@ export class ThemeService {
   }
 
   toggleTheme() {
-    this.theme.update(t => t === 'light' ? 'dark' : 'light');
+    this.theme.update((t) => (t === 'light' ? 'dark' : 'light'));
   }
 }

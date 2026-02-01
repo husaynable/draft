@@ -6,7 +6,7 @@ export default defineEventHandler(async (event) => {
   const gameweek = Number(query['gameweek']);
 
   if (!gameweek) {
-     throw createError({
+    throw createError({
       statusCode: 400,
       statusMessage: 'Gameweek parameter is required',
     });
