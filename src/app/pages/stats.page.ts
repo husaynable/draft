@@ -1,7 +1,9 @@
 import { Component, computed, inject, resource, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { firstValueFrom, forkJoin, lastValueFrom } from 'rxjs';
+import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideTrophy,
@@ -28,6 +30,11 @@ interface PlayerStat {
   total_points: number;
   total_picks: number;
   avg_points: number;
+}
+
+interface PlayersResponse {
+  players: PlayerStat[];
+  total: number;
 }
 
 @Component({
@@ -287,48 +294,76 @@ interface PlayerStat {
                 </tr>
               </thead>
               <tbody class="divide-border divide-y">
-                @for (player of paginatedPlayerStats(); track player.name; let i = $index) {
-                  <tr class="hover:bg-muted/50 transition-colors">
-                    <td class="text-muted-foreground px-3 py-3 font-medium sm:px-6 sm:py-4">
-                      {{ (currentPage() - 1) * pageSize() + i + 1 }}
-                    </td>
-                    <td class="px-3 py-3 sm:px-6 sm:py-4">
-                      <div class="flex items-center gap-2 sm:gap-3">
-                        @if (player.photo_url) {
-                          <img
-                            [src]="player.photo_url"
-                            [alt]="player.name"
-                            class="border-border h-8 w-8 rounded-full border object-cover sm:h-10 sm:w-10"
-                          />
-                        } @else {
-                          <div
-                            class="bg-secondary text-muted-foreground border-border flex h-8 w-8 items-center justify-center rounded-full border text-xs font-bold sm:h-10 sm:w-10 sm:text-sm"
-                          >
-                            {{ player.name.charAt(0) }}
-                          </div>
-                        }
-                        <div>
-                          <div class="text-foreground text-xs font-bold sm:text-sm">
-                            {{ player.name }}
-                          </div>
-                          <div
-                            class="text-muted-foreground text-[10px] font-medium tracking-wide uppercase sm:text-xs"
-                          >
-                            {{ player.club }}
+                @if (playersResource.isLoading()) {
+                  @for (i of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]; track i) {
+                    <tr class="animate-pulse">
+                      <td class="px-3 py-3 sm:px-6 sm:py-4">
+                        <div class="bg-secondary h-4 w-6 rounded"></div>
+                      </td>
+                      <td class="px-3 py-3 sm:px-6 sm:py-4">
+                        <div class="flex items-center gap-2 sm:gap-3">
+                          <div class="bg-secondary h-8 w-8 rounded-full sm:h-10 sm:w-10"></div>
+                          <div class="space-y-2">
+                            <div class="bg-secondary h-3 w-24 rounded sm:h-4"></div>
+                            <div class="bg-secondary h-2.5 w-16 rounded sm:h-3"></div>
                           </div>
                         </div>
-                      </div>
-                    </td>
-                    <td class="text-foreground px-3 py-3 text-right font-medium sm:px-6 sm:py-4">
-                      {{ player.total_picks }}
-                    </td>
-                    <td class="text-foreground px-3 py-3 text-right font-bold sm:px-6 sm:py-4">
-                      {{ player.total_points }}
-                    </td>
-                    <td class="px-3 py-3 text-right font-medium text-blue-600 sm:px-6 sm:py-4">
-                      {{ player.avg_points | number: '1.1-1' }}
-                    </td>
-                  </tr>
+                      </td>
+                      <td class="px-3 py-3 sm:px-6 sm:py-4">
+                        <div class="bg-secondary ml-auto h-4 w-8 rounded"></div>
+                      </td>
+                      <td class="px-3 py-3 sm:px-6 sm:py-4">
+                        <div class="bg-secondary ml-auto h-4 w-12 rounded"></div>
+                      </td>
+                      <td class="px-3 py-3 sm:px-6 sm:py-4">
+                        <div class="bg-secondary ml-auto h-4 w-10 rounded"></div>
+                      </td>
+                    </tr>
+                  }
+                } @else {
+                  @for (player of paginatedPlayerStats(); track player.name; let i = $index) {
+                    <tr class="hover:bg-muted/50 transition-colors">
+                      <td class="text-muted-foreground px-3 py-3 font-medium sm:px-6 sm:py-4">
+                        {{ (currentPage() - 1) * pageSize() + i + 1 }}
+                      </td>
+                      <td class="px-3 py-3 sm:px-6 sm:py-4">
+                        <div class="flex items-center gap-2 sm:gap-3">
+                          @if (player.photo_url) {
+                            <img
+                              [src]="player.photo_url"
+                              [alt]="player.name"
+                              class="border-border h-8 w-8 rounded-full border object-cover sm:h-10 sm:w-10"
+                            />
+                          } @else {
+                            <div
+                              class="bg-secondary text-muted-foreground border-border flex h-8 w-8 items-center justify-center rounded-full border text-xs font-bold sm:h-10 sm:w-10 sm:text-sm"
+                            >
+                              {{ player.name.charAt(0) }}
+                            </div>
+                          }
+                          <div>
+                            <div class="text-foreground text-xs font-bold sm:text-sm">
+                              {{ player.name }}
+                            </div>
+                            <div
+                              class="text-muted-foreground text-[10px] font-medium tracking-wide uppercase sm:text-xs"
+                            >
+                              {{ player.club }}
+                            </div>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="text-foreground px-3 py-3 text-right font-medium sm:px-6 sm:py-4">
+                        {{ player.total_picks }}
+                      </td>
+                      <td class="text-foreground px-3 py-3 text-right font-bold sm:px-6 sm:py-4">
+                        {{ player.total_points }}
+                      </td>
+                      <td class="px-3 py-3 text-right font-medium text-blue-600 sm:px-6 sm:py-4">
+                        {{ player.avg_points | number: '1.1-1' }}
+                      </td>
+                    </tr>
+                  }
                 }
               </tbody>
             </table>
@@ -340,8 +375,8 @@ interface PlayerStat {
           >
             <div class="text-muted-foreground text-center text-sm sm:text-left">
               Showing {{ (currentPage() - 1) * pageSize() + 1 }} to
-              {{ Math.min(currentPage() * pageSize(), playerStats().length) }} of
-              {{ playerStats().length }} results
+              {{ Math.min(currentPage() * pageSize(), totalCount()) }} of
+              {{ totalCount() }} results
             </div>
             <div class="flex gap-2">
               <button
@@ -398,37 +433,14 @@ export default class StatsPage {
   sortColumn = signal<'total_picks' | 'total_points' | 'avg_points'>('total_points');
   sortDirection = signal<'asc' | 'desc'>('desc');
   searchQuery = signal('');
+  debouncedSearchQuery = toSignal(
+    toObservable(this.searchQuery).pipe(debounceTime(300), distinctUntilChanged()),
+    { initialValue: '' },
+  );
 
-  // Computed Stats for Players (Sort/Filter names)
+  // Computed Stats for Players (Server-side filtered)
   playerStats = computed(() => {
-    let result = this.playersResource.value();
-    if (!result) return [];
-
-    const search = this.searchQuery().toLowerCase();
-
-    if (search) {
-      result = result.filter((s) => s.name.toLowerCase().includes(search));
-    }
-
-    const col = this.sortColumn();
-    const dir = this.sortDirection();
-
-    // Clone before sort to avoid mutating signal array in place (though technically new array from filter)
-    // If no filter, it might be the signal array, so slice is needed.
-    return result.slice().sort((a, b) => {
-      let valA: number | string = 0;
-      let valB: number | string = 0;
-
-      // Handle the nested structure vs direct property
-      // 'picks' | 'points' | 'avg' are direct.
-      // If we allowed sorting by name, it would be a.player.name
-      // But sortColumn is strict.
-
-      valA = a[col];
-      valB = b[col];
-
-      return dir === 'asc' ? valA - valB : valB - valA;
-    });
+    return this.playersResource.value()?.players ?? [];
   });
 
   pageSize = signal(20);
@@ -436,12 +448,12 @@ export default class StatsPage {
   protected Math = Math;
 
   paginatedPlayerStats = computed(() => {
-    const start = (this.currentPage() - 1) * this.pageSize();
-    const end = start + this.pageSize();
-    return this.playerStats().slice(start, end);
+    return this.playerStats();
   });
 
-  totalPages = computed(() => Math.ceil(this.playerStats().length / this.pageSize()));
+  totalCount = computed(() => this.playersResource.value()?.total ?? 0);
+
+  totalPages = computed(() => Math.ceil(this.totalCount() / this.pageSize()));
 
   playersResource = resource({
     params: () => ({
@@ -450,12 +462,13 @@ export default class StatsPage {
       pageSize: this.pageSize(),
       sort: this.sortColumn(),
       order: this.sortDirection(),
+      search: this.debouncedSearchQuery(),
     }),
     loader: (params) =>
       lastValueFrom(
-        this.http.get<PlayerStat[]>('/api/v1/stats/players', { params: params.params }),
+        this.http.get<PlayersResponse>('/api/v1/stats/players', { params: params.params }),
       ),
-    defaultValue: [],
+    defaultValue: { players: [], total: 0 },
   });
 
   nextPage() {
@@ -487,7 +500,8 @@ export default class StatsPage {
   updateSearch(event: Event) {
     const input = event.target as HTMLInputElement;
     this.searchQuery.set(input.value);
-    this.currentPage.set(1);
+    // Note: Search only filters current page for now as per design
+    // We don't reset to page 1 because we are filtering the *current* page view
   }
 
   constructor() {
