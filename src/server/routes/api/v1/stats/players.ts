@@ -9,10 +9,12 @@ export default defineEventHandler(async (event) => {
   const sort = (query['sort'] as string | undefined) ?? 'points';
   const order = (query['order'] as string | undefined) ?? 'desc';
 
-  let dbQuery = supabase.from('player_stats').select('*');
+  let dbQuery;
 
   if (owner && owner !== 'all') {
-    dbQuery = dbQuery.eq('owner', owner);
+    dbQuery = supabase.from('player_stats_by_owner').select('*').eq('owner', owner);
+  } else {
+    dbQuery = supabase.from('player_stats').select('*');
   }
 
   const { data, error } = await dbQuery
