@@ -1,7 +1,30 @@
-import { defineEventHandler, createError, getQuery } from 'h3';
+import { defineEventHandler, createError, getQuery, EventHandlerRequest } from 'h3';
 import { supabase } from '../../../../supabase';
 
-export default defineEventHandler(async (event) => {
+interface PlayerStats {
+  name: string | null;
+  club: string | null;
+  photo_url: string | null;
+  total_points: number | null;
+  total_picks: number | null;
+  avg_points: number | null;
+}
+
+interface PlayerStatsByOwner extends PlayerStats {
+  owner: string | null;
+}
+
+interface PlayerStatsResponse {
+  players: PlayerStats[];
+  total: number | null;
+}
+
+interface PlayerStatsByOwnerResponse {
+  players: PlayerStatsByOwner[];
+  total: number | null;
+}
+
+export default defineEventHandler<EventHandlerRequest, Promise<PlayerStatsResponse | PlayerStatsByOwnerResponse>>(async (event) => {
   const query = getQuery(event);
   const owner = query['owner'] as string | undefined;
   const pageSize = (query['pageSize'] as number | undefined) ?? 20;
