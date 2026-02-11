@@ -1,10 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { CommonModule, NgOptimizedImage } from '@angular/common';
-import { Database } from '../../shared/database';
-
-export type GameWeekPick = Database['public']['Tables']['results']['Row'] & {
-  players: Pick<Database['public']['Tables']['players']['Row'], 'photo_url' | 'club'> | null;
-};
+import { PicksModel } from 'src/server/routes/api/v1/picks';
 
 @Component({
   selector: 'app-picks-list',
@@ -36,25 +32,25 @@ export type GameWeekPick = Database['public']['Tables']['results']['Row'] & {
       </div>
       <div class="p-6 pt-2">
         <div class="space-y-4">
-          @for (pick of picks(); track pick.id) {
+          @for (pick of picks(); track pick.name) {
             <div
               class="border-border flex items-center justify-between border-b pb-4 last:border-0 last:pb-0"
             >
               <div class="flex items-center gap-4">
-                @if (pick.players?.photo_url) {
+                @if (pick.photo_url) {
                   <div class="border-border relative h-10 w-10 overflow-hidden rounded-full border">
                     <img
-                      [ngSrc]="pick.players!.photo_url!"
+                      [ngSrc]="pick.photo_url"
                       width="40"
                       height="40"
                       class="h-full w-full object-cover"
-                      alt="{{ pick.player }}"
+                      alt="{{ pick.name }}"
                     />
                   </div>
                 }
                 <div class="space-y-1">
                   <p class="text-sm leading-none font-medium">
-                    {{ pick.player }}
+                    {{ pick.name }}
                     @if (pick.is_captain) {
                       <span class="ml-1 text-xs font-bold text-yellow-600 dark:text-yellow-400"
                         >©</span
@@ -64,7 +60,7 @@ export type GameWeekPick = Database['public']['Tables']['results']['Row'] & {
                   <div class="text-muted-foreground flex items-center gap-2 text-xs">
                     <span class="font-semibold">{{ pick.position }}</span>
                     <span>•</span>
-                    <span>{{ pick.players?.club }}</span>
+                    <span>{{ pick.club }}</span>
                     @if (pick.pick_order) {
                       <span>•</span>
                       <span>Pick {{ pick.pick_order }}</span>
@@ -89,5 +85,5 @@ export class PicksListComponent {
   variant = input.required<'red' | 'blue'>();
   totalPoints = input.required<number>();
   totalPrice = input.required<number>();
-  picks = input.required<GameWeekPick[]>();
+  picks = input.required<PicksModel[]>();
 }

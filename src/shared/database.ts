@@ -100,20 +100,6 @@ export type Database = {
             foreignKeyName: "picks_player_fkey"
             columns: ["player"]
             isOneToOne: false
-            referencedRelation: "player_stats"
-            referencedColumns: ["name"]
-          },
-          {
-            foreignKeyName: "picks_player_fkey"
-            columns: ["player"]
-            isOneToOne: false
-            referencedRelation: "player_stats_by_owner"
-            referencedColumns: ["name"]
-          },
-          {
-            foreignKeyName: "picks_player_fkey"
-            columns: ["player"]
-            isOneToOne: false
             referencedRelation: "players"
             referencedColumns: ["name"]
           },
@@ -209,20 +195,6 @@ export type Database = {
             foreignKeyName: "results_player_fkey"
             columns: ["player"]
             isOneToOne: false
-            referencedRelation: "player_stats"
-            referencedColumns: ["name"]
-          },
-          {
-            foreignKeyName: "results_player_fkey"
-            columns: ["player"]
-            isOneToOne: false
-            referencedRelation: "player_stats_by_owner"
-            referencedColumns: ["name"]
-          },
-          {
-            foreignKeyName: "results_player_fkey"
-            columns: ["player"]
-            isOneToOne: false
             referencedRelation: "players"
             referencedColumns: ["name"]
           },
@@ -237,6 +209,54 @@ export type Database = {
       }
     }
     Views: {
+      all_results: {
+        Row: {
+          club: string | null
+          id: number | null
+          name: string | null
+          photo_url: string | null
+          points: number | null
+        }
+        Relationships: []
+      }
+      all_results_v2: {
+        Row: {
+          club: string | null
+          gameweek: number | null
+          is_captain: boolean | null
+          name: string | null
+          owner: string | null
+          photo_url: string | null
+          pick_order: number | null
+          points: number | null
+          position: string | null
+          price: number | null
+        }
+        Relationships: []
+      }
+      all_results_with_gw: {
+        Row: {
+          club: string | null
+          gameweek: number | null
+          id: number | null
+          name: string | null
+          owner: string | null
+          photo_url: string | null
+          points: number | null
+        }
+        Relationships: []
+      }
+      all_results_with_owner: {
+        Row: {
+          club: string | null
+          id: number | null
+          name: string | null
+          owner: string | null
+          photo_url: string | null
+          points: number | null
+        }
+        Relationships: []
+      }
       player_stats: {
         Row: {
           avg_points: number | null
@@ -246,15 +266,7 @@ export type Database = {
           total_picks: number | null
           total_points: number | null
         }
-        Relationships: [
-          {
-            foreignKeyName: "players_club_fkey"
-            columns: ["club"]
-            isOneToOne: false
-            referencedRelation: "clubs"
-            referencedColumns: ["short_name"]
-          },
-        ]
+        Relationships: []
       }
       player_stats_by_owner: {
         Row: {
@@ -266,15 +278,30 @@ export type Database = {
           total_picks: number | null
           total_points: number | null
         }
-        Relationships: [
-          {
-            foreignKeyName: "players_club_fkey"
-            columns: ["club"]
-            isOneToOne: false
-            referencedRelation: "clubs"
-            referencedColumns: ["short_name"]
-          },
-        ]
+        Relationships: []
+      }
+      player_stats_by_owner_v2: {
+        Row: {
+          avg_points: number | null
+          club: string | null
+          name: string | null
+          owner: string | null
+          photo_url: string | null
+          total_picks: number | null
+          total_points: number | null
+        }
+        Relationships: []
+      }
+      player_stats_v2: {
+        Row: {
+          avg_points: number | null
+          club: string | null
+          name: string | null
+          photo_url: string | null
+          total_picks: number | null
+          total_points: number | null
+        }
+        Relationships: []
       }
     }
     Functions: {

@@ -1,7 +1,20 @@
-import { defineEventHandler, getQuery, createError } from 'h3';
+import { defineEventHandler, getQuery, createError, EventHandlerRequest } from 'h3';
 import { supabase } from '../../../supabase';
 
-export default defineEventHandler(async (event) => {
+export interface PicksModel {
+  gameweek: number;
+  owner: string;
+  points: number;
+  name: string;
+  club: string;
+  photo_url: string;
+  position: string;
+  price: number;
+  pick_order: number;
+  is_captain: boolean;
+}
+
+export default defineEventHandler<EventHandlerRequest, Promise<PicksModel[]>>(async (event) => {
   const query = getQuery(event);
   const gameweek = Number(query['gameweek']);
 
@@ -13,8 +26,8 @@ export default defineEventHandler(async (event) => {
   }
 
   const { data, error } = await supabase
-    .from('results')
-    .select('*, players(photo_url, club)')
+    .from('all_results_v2')
+    .select('*')
     .eq('gameweek', gameweek);
 
   if (error) {
@@ -24,5 +37,5 @@ export default defineEventHandler(async (event) => {
     });
   }
 
-  return data;
+  return data as PicksModel[];
 });

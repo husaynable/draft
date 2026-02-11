@@ -3,7 +3,7 @@ import { supabase } from '../../../supabase';
 
 export default defineEventHandler(async () => {
   const { data, error } = await supabase
-    .from('results')
+    .from('all_results_with_gw')
     .select('gameweek')
     .order('gameweek', { ascending: false });
 

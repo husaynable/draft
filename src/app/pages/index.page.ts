@@ -7,10 +7,7 @@ import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { firstValueFrom } from 'rxjs';
 import { Database } from '../../shared/database';
 import { PicksListComponent } from '../components/picks-list.component';
-
-type GameWeekPick = Database['public']['Tables']['results']['Row'] & {
-  players: Pick<Database['public']['Tables']['players']['Row'], 'photo_url' | 'club'> | null;
-};
+import { PicksModel } from 'src/server/routes/api/v1/picks';
 
 @Component({
   selector: 'app-home',
@@ -127,17 +124,17 @@ export default class IndexPage {
 
   gameweeks = signal<number[]>([]);
   selectedGameweek = signal<number | null>(null);
-  picks = signal<GameWeekPick[]>([]);
+  picks = signal<PicksModel[]>([]);
   loading = signal(false);
   error = signal<string | null>(null);
   sortOption = signal<'position' | 'points' | 'pick_order' | 'price'>('position');
 
   myTeam = computed(() =>
-    this.sortPicks(this.picks().filter((p) => p.owner.toLowerCase() === 'hus')),
+    this.sortPicks(this.picks().filter((p) => p.owner?.toLowerCase() === 'hus')),
   );
 
   brotherTeam = computed(() =>
-    this.sortPicks(this.picks().filter((p) => p.owner.toLowerCase() === 'saidhus')),
+    this.sortPicks(this.picks().filter((p) => p.owner?.toLowerCase() === 'saidhus')),
   );
 
   myTotalPoints = computed(() => this.myTeam().reduce((sum, p) => sum + p.points, 0));
@@ -187,7 +184,7 @@ export default class IndexPage {
     this.error.set(null);
     try {
       const data = await firstValueFrom(
-        this.http.get<GameWeekPick[]>('/api/v1/picks', { params: { gameweek: gw.toString() } }),
+        this.http.get<PicksModel[]>('/api/v1/picks', { params: { gameweek: gw.toString() } }),
       );
       this.picks.set(data);
     } catch (e) {
@@ -198,7 +195,7 @@ export default class IndexPage {
     }
   }
 
-  private sortPicks(picks: GameWeekPick[]) {
+  private sortPicks(picks: PicksModel[]) {
     const sorted = [...picks];
     const option = this.sortOption();
     return sorted.sort((a, b) => {
@@ -207,7 +204,7 @@ export default class IndexPage {
         const pointDiff = b.points - a.points;
         if (pointDiff !== 0) return pointDiff;
         // Secondary sort: Position (asc)
-        return this.positionOrder(a.position) - this.positionOrder(b.position);
+        return this.positionOrder(a.position || '') - this.positionOrder(b.position || '');
       } else if (option === 'pick_order') {
         // Primary sort: Pick Order (asc)
         return (a.pick_order || 999) - (b.pick_order || 999);
@@ -216,7 +213,7 @@ export default class IndexPage {
         return (b.price || 0) - (a.price || 0);
       } else {
         // Primary sort: Position (asc)
-        const posDiff = this.positionOrder(a.position) - this.positionOrder(b.position);
+        const posDiff = this.positionOrder(a.position || '') - this.positionOrder(b.position || '');
         if (posDiff !== 0) return posDiff;
         // Secondary sort: Points (desc)
         return b.points - a.points;
