@@ -134,7 +134,7 @@ import { PicksModel } from 'src/server/routes/api/v1/picks';
       display: flex;
       justify-content: center;
       gap: 4px;
-      font-size: 9px;
+      font-size: 11px;
       opacity: 0.9;
     }
   `],
@@ -151,11 +151,11 @@ import { PicksModel } from 'src/server/routes/api/v1/picks';
           {{ title() }}
         </h3>
         <div class="flex items-center justify-between pt-2">
-          <span class="text-muted-foreground text-sm">Total Points</span>
+          <span class="text-muted-foreground text-sm">Очки</span>
           <span class="text-2xl font-bold">{{ totalPoints() }}</span>
         </div>
         <div class="flex items-center justify-between">
-           <span class="text-muted-foreground text-sm">Value</span>
+           <span class="text-muted-foreground text-sm">Стоимость</span>
            <span class="text-sm font-medium text-green-600 dark:text-green-400">£{{ totalPrice() }}m</span>
         </div>
       </div>
@@ -230,7 +230,6 @@ import { PicksModel } from 'src/server/routes/api/v1/picks';
             <div class="player-info">
                 <div class="player-name">{{ pick.name }}</div>
                 <div class="player-meta">
-                   <span>{{ pick.position }}</span>
                    <span>{{ pick.points }}</span>
                 </div>
             </div>

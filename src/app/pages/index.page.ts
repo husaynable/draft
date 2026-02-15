@@ -17,9 +17,9 @@ import { PicksModel } from 'src/server/routes/api/v1/picks';
   template: `
     <div class="space-y-6">
       <div class="flex flex-col gap-2">
-        <h1 class="text-3xl font-bold tracking-tight">Gameweek Results</h1>
+        <h1 class="text-3xl font-bold tracking-tight">Результаты игровых недель</h1>
         <p class="text-muted-foreground">
-          View detailed breakdown of points and picks per gameweek.
+          Просматривайте подробную разбивку очков и выборов по каждой игровой неделе.
         </p>
       </div>
 
@@ -40,10 +40,10 @@ import { PicksModel } from 'src/server/routes/api/v1/picks';
           <label
             for="gw-select"
             class="text-sm leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-            >Gameweek</label
+            >Игровая неделя</label
           >
           @if (gameweeks().length === 0 && !loading() && !error()) {
-            <div class="text-muted-foreground text-sm italic">No gameweek data found.</div>
+            <div class="text-muted-foreground text-sm italic">Нет данных по игровым неделям.</div>
           } @else {
             <brn-select
               id="gw-select"
@@ -56,7 +56,7 @@ import { PicksModel } from 'src/server/routes/api/v1/picks';
               </hlm-select-trigger>
               <hlm-select-content>
                 @for (gw of gameweeks(); track gw) {
-                  <hlm-option [value]="gw">Gameweek {{ gw }}</hlm-option>
+                  <hlm-option [value]="gw">Игровая неделя {{ gw }}</hlm-option>
                 }
               </hlm-select-content>
             </brn-select>
@@ -68,7 +68,7 @@ import { PicksModel } from 'src/server/routes/api/v1/picks';
             <label
               for="sort-select"
               class="text-sm leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-              >Sort By</label
+              >Сортировать по</label
             >
             <brn-select
               id="sort-select"
@@ -80,10 +80,10 @@ import { PicksModel } from 'src/server/routes/api/v1/picks';
                 <hlm-select-value />
               </hlm-select-trigger>
               <hlm-select-content>
-                <hlm-option value="position">Position</hlm-option>
-                <hlm-option value="points">Points</hlm-option>
-                <hlm-option value="pick_order">Pick Order</hlm-option>
-                <hlm-option value="price">Price</hlm-option>
+                <hlm-option value="position">Позиция</hlm-option>
+                <hlm-option value="points">Очки</hlm-option>
+                <hlm-option value="pick_order">Порядок выбора</hlm-option>
+                <hlm-option value="price">Цена</hlm-option>
               </hlm-select-content>
             </brn-select>
           </div>
@@ -105,7 +105,7 @@ import { PicksModel } from 'src/server/routes/api/v1/picks';
                     [class.text-primary-foreground]="viewMode() === 'list'"
                     [class.bg-card]="viewMode() !== 'list'"
                     class="px-4 py-2 text-sm font-medium border border-gray-200 rounded-s-lg hover:bg-gray-100 hover:text-blue-700 focus:z-10 focus:ring-2 focus:ring-blue-700 focus:text-blue-700 dark:bg-gray-800 dark:border-gray-700 dark:text-white dark:hover:text-white dark:hover:bg-gray-700 dark:focus:ring-blue-500 dark:focus:text-white">
-                    List
+                    Список
                 </button>
                 <button type="button" 
                      (click)="viewMode.set('field')"
@@ -113,7 +113,7 @@ import { PicksModel } from 'src/server/routes/api/v1/picks';
                      [class.text-primary-foreground]="viewMode() === 'field'"
                      [class.bg-card]="viewMode() !== 'field'"
                      class="px-4 py-2 text-sm font-medium border border-gray-200 rounded-e-lg hover:bg-gray-100 hover:text-blue-700 focus:z-10 focus:ring-2 focus:ring-blue-700 focus:text-blue-700 dark:bg-gray-800 dark:border-gray-700 dark:text-white dark:hover:text-white dark:hover:bg-gray-700 dark:focus:ring-blue-500 dark:focus:text-white">
-                    Field
+                    Поле
                 </button>
              </div>
         </div>
@@ -122,7 +122,7 @@ import { PicksModel } from 'src/server/routes/api/v1/picks';
           <!-- Husain Team -->
           @if (viewMode() === 'list') {
             <app-picks-list
-                title="Husain's Team"
+                title="Команда Хусайна"
                 variant="red"
                 [totalPoints]="myTotalPoints()"
                 [totalPrice]="myTotalPrice()"
@@ -130,7 +130,7 @@ import { PicksModel } from 'src/server/routes/api/v1/picks';
             />
           } @else {
              <app-picks-field
-                title="Husain's Team"
+                title="Команда Хусайна"
                 variant="red"
                 [totalPoints]="myTotalPoints()"
                 [totalPrice]="myTotalPrice()"
@@ -141,7 +141,7 @@ import { PicksModel } from 'src/server/routes/api/v1/picks';
           <!-- Said-Husain Team -->
           @if (viewMode() === 'list') {
             <app-picks-list
-                title="Said-Husain's Team"
+                title="Команда Сайда-Хусайна"
                 variant="blue"
                 [totalPoints]="brotherTotalPoints()"
                 [totalPrice]="brotherTotalPrice()"
@@ -149,7 +149,7 @@ import { PicksModel } from 'src/server/routes/api/v1/picks';
             />
           } @else {
              <app-picks-field
-                title="Said-Husain's Team"
+                title="Команда Сайда-Хусайна"
                 variant="blue"
                 [totalPoints]="brotherTotalPoints()"
                 [totalPrice]="brotherTotalPrice()"

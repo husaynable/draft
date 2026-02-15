@@ -53,7 +53,7 @@ interface PlayersResponse {
   template: `
     <div class="container mx-auto px-4 pb-12 sm:px-0">
       <h1 class="text-foreground mb-6 text-2xl font-extrabold tracking-tight md:mb-8 md:text-3xl">
-        Statistics
+        Статистика
       </h1>
 
       @if (loading()) {
@@ -71,7 +71,7 @@ interface PlayersResponse {
             <div class="p-4 sm:p-6">
               <h2 class="text-foreground mb-4 flex items-center text-lg font-bold sm:text-xl">
                 <ng-icon name="lucideTrophy" class="mr-2 h-5 w-5 text-yellow-500!" />
-                Total Points
+                Всего очков
               </h2>
               <div class="space-y-4 sm:space-y-5">
                 @for (stat of totalPointsStats(); track stat.owner) {
@@ -103,7 +103,7 @@ interface PlayersResponse {
             <div class="p-4 sm:p-6">
               <h2 class="text-foreground mb-4 flex items-center text-lg font-bold sm:text-xl">
                 <ng-icon name="lucideMedal" class="mr-2 h-5 w-5 text-green-500!" />
-                Gameweek Wins
+                Победы в игровых неделях
               </h2>
               <div class="space-y-4 sm:space-y-5">
                 @for (stat of gameweekWinsStats(); track stat.owner) {
@@ -125,7 +125,7 @@ interface PlayersResponse {
                   </div>
                 }
                 <div class="text-muted-foreground mt-4 text-right text-sm font-medium">
-                  Draws: {{ drawCount() }}
+                  Ничьи: {{ drawCount() }}
                 </div>
               </div>
             </div>
@@ -140,8 +140,8 @@ interface PlayersResponse {
             class="border-border flex flex-col justify-between gap-4 border-b p-4 sm:p-6 lg:flex-row lg:items-center"
           >
             <div>
-              <h2 class="text-foreground text-lg font-bold sm:text-xl">Player Statistics</h2>
-              <p class="text-muted-foreground text-sm">Performance metrics</p>
+              <h2 class="text-foreground text-lg font-bold sm:text-xl">Статистика игроков</h2>
+              <p class="text-muted-foreground text-sm">Показатели</p>
             </div>
 
             <div class="flex w-full flex-col gap-3 sm:flex-row lg:w-auto">
@@ -152,7 +152,7 @@ interface PlayersResponse {
                 <input
                   type="text"
                   (input)="updateSearch($event)"
-                  placeholder="Search players..."
+                  placeholder="Поиск игроков..."
                   class="bg-background border-border focus:ring-ring text-foreground placeholder:text-muted-foreground w-full rounded-md border py-1.5 pr-3 pl-9 text-sm transition-colors focus:ring-1 focus:outline-none"
                 />
               </div>
@@ -167,7 +167,7 @@ interface PlayersResponse {
                       : 'text-muted-foreground hover:text-foreground'
                   "
                 >
-                  All
+                  Все
                 </button>
                 <button
                   (click)="setOwner('hus')"
@@ -178,7 +178,7 @@ interface PlayersResponse {
                       : 'text-muted-foreground hover:text-foreground'
                   "
                 >
-                  Husain
+                  Хусайн
                 </button>
                 <button
                   (click)="setOwner('saidhus')"
@@ -189,7 +189,7 @@ interface PlayersResponse {
                       : 'text-muted-foreground hover:text-foreground'
                   "
                 >
-                  Said-Husain
+                  Сайд-Хусайн
                 </button>
               </div>
             </div>
@@ -202,13 +202,13 @@ interface PlayersResponse {
                     scope="col"
                     class="text-muted-foreground px-3 py-3 text-xs font-semibold sm:px-6 sm:py-4 sm:text-sm"
                   >
-                    Rank
+                    Место
                   </th>
                   <th
                     scope="col"
                     class="text-muted-foreground px-3 py-3 text-xs font-semibold sm:px-6 sm:py-4 sm:text-sm"
                   >
-                    Player
+                    Игрок
                   </th>
 
                   <th
@@ -220,7 +220,7 @@ interface PlayersResponse {
                       <span
                         [class.text-foreground]="sortColumn() === 'total_picks'"
                         class="text-muted-foreground group-hover:text-foreground transition-colors"
-                        >Picks</span
+                        >Выборы</span
                       >
                       @if (sortColumn() === 'total_picks') {
                         @if (sortDirection() === 'asc') {
@@ -247,7 +247,7 @@ interface PlayersResponse {
                       <span
                         [class.text-foreground]="sortColumn() === 'total_points'"
                         class="text-muted-foreground group-hover:text-foreground transition-colors"
-                        >Pts</span
+                        >Очки</span
                       >
                       @if (sortColumn() === 'total_points') {
                         @if (sortDirection() === 'asc') {
@@ -274,7 +274,7 @@ interface PlayersResponse {
                       <span
                         [class.text-foreground]="sortColumn() === 'avg_points'"
                         class="text-muted-foreground group-hover:text-foreground transition-colors"
-                        >Avg</span
+                        >Очков за игру</span
                       >
                       @if (sortColumn() === 'avg_points') {
                         @if (sortDirection() === 'asc') {
@@ -374,9 +374,9 @@ interface PlayersResponse {
             class="border-border bg-muted/20 flex flex-col items-center justify-between gap-4 border-t px-4 py-4 sm:flex-row sm:gap-0 sm:px-6"
           >
             <div class="text-muted-foreground text-center text-sm sm:text-left">
-              Showing {{ (currentPage() - 1) * pageSize() + 1 }} to
-              {{ Math.min(currentPage() * pageSize(), totalCount()) }} of
-              {{ totalCount() }} results
+              Показано {{ (currentPage() - 1) * pageSize() + 1 }} до
+              {{ Math.min(currentPage() * pageSize(), totalCount()) }} из
+              {{ totalCount() }} игроков
             </div>
             <div class="flex gap-2">
               <button
@@ -384,7 +384,7 @@ interface PlayersResponse {
                 [disabled]="currentPage() === 1"
                 class="border-border bg-card hover:bg-muted/50 text-foreground rounded-md border px-3 py-1.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 sm:px-4 sm:py-2"
               >
-                Previous
+                Назад
               </button>
               <div
                 class="text-foreground border-border bg-card flex items-center rounded-md border px-3 text-sm font-medium sm:px-4"
@@ -396,7 +396,7 @@ interface PlayersResponse {
                 [disabled]="currentPage() === totalPages()"
                 class="border-border bg-card hover:bg-muted/50 text-foreground rounded-md border px-3 py-1.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 sm:px-4 sm:py-2"
               >
-                Next
+                Вперед
               </button>
             </div>
           </div>
@@ -417,9 +417,9 @@ export default class StatsPage {
   // allPlayerStats = signal<PlayerStat[]>([]);
 
   ownerNames: Record<string, string> = {
-    hus: 'Husain',
-    saidhus: 'Said Husain',
-    all: 'All',
+    hus: 'Хусайн',
+    saidhus: 'Сайд-Хусайн',
+    all: 'Все',
   };
 
   maxTotalPoints = computed(() => Math.max(...this.totalPointsStats().map((s) => s.points), 1));

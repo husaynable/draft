@@ -21,13 +21,13 @@ import { ThemeToggleComponent } from './components/theme-toggle.component';
               class="hover:text-foreground/80 text-foreground/60 transition-colors"
               routerLinkActive="text-foreground/80"
               [routerLinkActiveOptions]="{ exact: true }"
-              >Gameweeks</a
+              >Игровые недели</a
             >
             <a
               routerLink="/stats"
               class="hover:text-foreground/80 text-foreground/60 transition-colors"
               routerLinkActive="text-foreground/80"
-              >Statistics</a
+              >Статистика</a
             >
           </nav>
         </div>
@@ -41,4 +41,4 @@ import { ThemeToggleComponent } from './components/theme-toggle.component';
     </main>
   `,
 })
-export class App {}
+export class App { }

@@ -20,11 +20,11 @@ import { PicksModel } from 'src/server/routes/api/v1/picks';
           {{ title() }}
         </h3>
         <div class="flex items-center justify-between pt-2">
-          <span class="text-muted-foreground text-sm">Total Points</span>
+          <span class="text-muted-foreground text-sm">Очки</span>
           <span class="text-2xl font-bold">{{ totalPoints() }}</span>
         </div>
         <div class="flex items-center justify-between">
-          <span class="text-muted-foreground text-sm">Team Value</span>
+          <span class="text-muted-foreground text-sm">Стоимость</span>
           <span class="text-sm font-medium text-green-600 dark:text-green-400"
             >£{{ totalPrice() }}m</span
           >
@@ -63,7 +63,7 @@ import { PicksModel } from 'src/server/routes/api/v1/picks';
                     <span>{{ pick.club }}</span>
                     @if (pick.pick_order) {
                       <span>•</span>
-                      <span>Pick {{ pick.pick_order }}</span>
+                      <span>Выбор {{ pick.pick_order }}</span>
                     }
                     @if (pick.price) {
                       <span>•</span>
