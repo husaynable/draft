@@ -7,12 +7,13 @@ import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { firstValueFrom } from 'rxjs';
 import { Database } from '../../shared/database';
 import { PicksListComponent } from '../components/picks-list.component';
+import { PicksFieldComponent } from '../components/picks-field.component';
 import { PicksModel } from 'src/server/routes/api/v1/picks';
 
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule, FormsModule, BrnSelectImports, HlmSelectImports, PicksListComponent],
+  imports: [CommonModule, FormsModule, BrnSelectImports, HlmSelectImports, PicksListComponent, PicksFieldComponent],
   template: `
     <div class="space-y-6">
       <div class="flex flex-col gap-2">
@@ -96,24 +97,65 @@ import { PicksModel } from 'src/server/routes/api/v1/picks';
           ></div>
         </div>
       } @else {
+        <div class="flex justify-end mb-4">
+             <div class="inline-flex rounded-md shadow-sm" role="group">
+                <button type="button" 
+                    (click)="viewMode.set('list')"
+                    [class.bg-primary]="viewMode() === 'list'"
+                    [class.text-primary-foreground]="viewMode() === 'list'"
+                    [class.bg-card]="viewMode() !== 'list'"
+                    class="px-4 py-2 text-sm font-medium border border-gray-200 rounded-s-lg hover:bg-gray-100 hover:text-blue-700 focus:z-10 focus:ring-2 focus:ring-blue-700 focus:text-blue-700 dark:bg-gray-800 dark:border-gray-700 dark:text-white dark:hover:text-white dark:hover:bg-gray-700 dark:focus:ring-blue-500 dark:focus:text-white">
+                    List
+                </button>
+                <button type="button" 
+                     (click)="viewMode.set('field')"
+                     [class.bg-primary]="viewMode() === 'field'"
+                     [class.text-primary-foreground]="viewMode() === 'field'"
+                     [class.bg-card]="viewMode() !== 'field'"
+                     class="px-4 py-2 text-sm font-medium border border-gray-200 rounded-e-lg hover:bg-gray-100 hover:text-blue-700 focus:z-10 focus:ring-2 focus:ring-blue-700 focus:text-blue-700 dark:bg-gray-800 dark:border-gray-700 dark:text-white dark:hover:text-white dark:hover:bg-gray-700 dark:focus:ring-blue-500 dark:focus:text-white">
+                    Field
+                </button>
+             </div>
+        </div>
+
         <div class="grid gap-6 md:grid-cols-2">
           <!-- Husain Team -->
-          <app-picks-list
-            title="Husain's Team"
-            variant="red"
-            [totalPoints]="myTotalPoints()"
-            [totalPrice]="myTotalPrice()"
-            [picks]="myTeam()"
-          />
+          @if (viewMode() === 'list') {
+            <app-picks-list
+                title="Husain's Team"
+                variant="red"
+                [totalPoints]="myTotalPoints()"
+                [totalPrice]="myTotalPrice()"
+                [picks]="myTeam()"
+            />
+          } @else {
+             <app-picks-field
+                title="Husain's Team"
+                variant="red"
+                [totalPoints]="myTotalPoints()"
+                [totalPrice]="myTotalPrice()"
+                [picks]="myTeam()"
+             />
+          }
 
           <!-- Said-Husain Team -->
-          <app-picks-list
-            title="Said-Husain's Team"
-            variant="blue"
-            [totalPoints]="brotherTotalPoints()"
-            [totalPrice]="brotherTotalPrice()"
-            [picks]="brotherTeam()"
-          />
+          @if (viewMode() === 'list') {
+            <app-picks-list
+                title="Said-Husain's Team"
+                variant="blue"
+                [totalPoints]="brotherTotalPoints()"
+                [totalPrice]="brotherTotalPrice()"
+                [picks]="brotherTeam()"
+            />
+          } @else {
+             <app-picks-field
+                title="Said-Husain's Team"
+                variant="blue"
+                [totalPoints]="brotherTotalPoints()"
+                [totalPrice]="brotherTotalPrice()"
+                [picks]="brotherTeam()"
+             />
+          }
         </div>
       }
     </div>
@@ -139,6 +181,8 @@ export default class IndexPage {
 
   myTotalPoints = computed(() => this.myTeam().reduce((sum, p) => sum + p.points, 0));
   brotherTotalPoints = computed(() => this.brotherTeam().reduce((sum, p) => sum + p.points, 0));
+
+  viewMode = signal<'list' | 'field'>('list');
 
   myTotalPrice = computed(() =>
     parseFloat(
