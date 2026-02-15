@@ -1,5 +1,8 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, inject, Injector } from '@angular/core';
 import { CommonModule, NgOptimizedImage } from '@angular/common';
+import { Overlay, OverlayRef } from '@angular/cdk/overlay';
+import { ComponentPortal } from '@angular/cdk/portal';
+import { PlayerStatsPopoverComponent } from './player-stats-popover.component';
 import { PicksModel } from 'src/server/routes/api/v1/picks';
 
 @Component({
@@ -85,6 +88,11 @@ import { PicksModel } from 'src/server/routes/api/v1/picks';
       align-items: center;
       width: 70px;
       text-align: center;
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+    .player-card:active {
+      transform: scale(0.95);
     }
 
     .player-image {
@@ -207,7 +215,7 @@ import { PicksModel } from 'src/server/routes/api/v1/picks';
     </div>
 
     <ng-template #playerTpl let-pick>
-        <div class="player-card">
+        <div class="player-card" (click)="openStats(pick.name, $event)">
             @if (pick.photo_url) {
                 <div class="player-image">
                     <img [ngSrc]="pick.photo_url" width="40" height="40" class="h-full w-full object-cover rounded-full" [alt]="pick.name">
@@ -243,6 +251,56 @@ export class PicksFieldComponent {
     totalPoints = input.required<number>();
     totalPrice = input.required<number>();
     picks = input.required<PicksModel[]>();
+
+    private overlay = inject(Overlay);
+    private overlayRef: OverlayRef | null = null;
+
+    openStats(playerName: string, event: MouseEvent) {
+        if (this.overlayRef) {
+            this.overlayRef.dispose();
+            this.overlayRef = null;
+        }
+
+        const target = event.currentTarget as HTMLElement;
+        const positionStrategy = this.overlay.position()
+            .flexibleConnectedTo(target)
+            .withPositions([
+                {
+                    originX: 'center',
+                    originY: 'bottom',
+                    overlayX: 'center',
+                    overlayY: 'top',
+                    offsetY: 8,
+                },
+                {
+                    originX: 'center',
+                    originY: 'top',
+                    overlayX: 'center',
+                    overlayY: 'bottom',
+                    offsetY: -8,
+                }
+            ]);
+
+        this.overlayRef = this.overlay.create({
+            positionStrategy,
+            scrollStrategy: this.overlay.scrollStrategies.reposition(),
+            hasBackdrop: true,
+            backdropClass: 'cdk-overlay-transparent-backdrop',
+        });
+
+        this.overlayRef.backdropClick().subscribe(() => {
+            this.overlayRef?.dispose();
+            this.overlayRef = null;
+        });
+
+        const injector = Injector.create({
+            providers: [{ provide: OverlayRef, useValue: this.overlayRef }],
+        });
+
+        const portal = new ComponentPortal(PlayerStatsPopoverComponent, null, injector);
+        const componentRef = this.overlayRef.attach(portal);
+        componentRef.setInput('playerName', playerName);
+    }
 
     private positionOrderMap: Record<string, number> = {
         GK: 1,
