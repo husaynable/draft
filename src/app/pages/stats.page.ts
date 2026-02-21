@@ -37,6 +37,12 @@ interface PlayersResponse {
   total: number;
 }
 
+import { authGuard } from '../core/auth.guard';
+
+export const routeMeta = {
+  canActivate: [authGuard],
+};
+
 @Component({
   selector: 'app-stats',
   standalone: true,
@@ -375,8 +381,7 @@ interface PlayersResponse {
           >
             <div class="text-muted-foreground text-center text-sm sm:text-left">
               Показано {{ (currentPage() - 1) * pageSize() + 1 }} до
-              {{ Math.min(currentPage() * pageSize(), totalCount()) }} из
-              {{ totalCount() }} игроков
+              {{ Math.min(currentPage() * pageSize(), totalCount()) }} из {{ totalCount() }} игроков
             </div>
             <div class="flex gap-2">
               <button

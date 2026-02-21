@@ -1,7 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { ThemeToggleComponent } from './components/theme-toggle.component';
-
+import { AuthService } from './core/auth.service';
 @Component({
   selector: 'app-root',
   standalone: true,
@@ -31,7 +31,20 @@ import { ThemeToggleComponent } from './components/theme-toggle.component';
             >
           </nav>
         </div>
-        <div class="flex items-center justify-end space-x-2">
+        <div class="flex items-center justify-end space-x-4">
+          @if (authService.currentUser()) {
+            <div class="flex items-center space-x-2">
+              <span class="text-sm font-medium"
+                >👤 {{ authService.currentUser() === 'hus' ? 'Husain' : 'Said-Husain' }}</span
+              >
+              <button
+                class="text-muted-foreground hover:text-foreground cursor-pointer text-xs font-medium underline-offset-4 transition-colors hover:underline"
+                (click)="authService.logout()"
+              >
+                Выйти
+              </button>
+            </div>
+          }
           <app-theme-toggle />
         </div>
       </div>
@@ -41,4 +54,6 @@ import { ThemeToggleComponent } from './components/theme-toggle.component';
     </main>
   `,
 })
-export class App { }
+export class App {
+  protected readonly authService = inject(AuthService);
+}
