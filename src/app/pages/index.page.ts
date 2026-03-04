@@ -1,15 +1,14 @@
 import { Component, computed, inject, signal, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { BrnSelectImports } from '@spartan-ng/brain/select';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
-import { firstValueFrom } from 'rxjs';
 import { PicksListComponent } from '../components/picks-list.component';
 import { PicksFieldComponent } from '../components/picks-field.component';
 import { PicksModel } from 'src/server/routes/api/v1/picks';
 
 import { authGuard } from '../core/auth.guard';
+import { PicksService } from '../core/picks.service';
 
 export const routeMeta = {
   canActivate: [authGuard],
@@ -178,7 +177,7 @@ export const routeMeta = {
   `,
 })
 export default class IndexPage {
-  private http = inject(HttpClient);
+  private picksService = inject(PicksService);
 
   gameweeks = signal<number[]>([]);
   selectedGameweek = signal<number | null>(null);
@@ -228,7 +227,7 @@ export default class IndexPage {
 
   async fetchGameweeks() {
     try {
-      const uniqueGws = await firstValueFrom(this.http.get<number[]>('/api/v1/gameweeks'));
+      const uniqueGws = await this.picksService.getGameweeks();
       this.gameweeks.set(uniqueGws);
       if (uniqueGws.length > 0 && !this.selectedGameweek()) {
         this.selectedGameweek.set(uniqueGws[0]);
@@ -243,9 +242,7 @@ export default class IndexPage {
     this.loading.set(true);
     this.error.set(null);
     try {
-      const data = await firstValueFrom(
-        this.http.get<PicksModel[]>('/api/v1/picks', { params: { gameweek: gw.toString() } }),
-      );
+      const data = await this.picksService.getPicks(gw);
       this.picks.set(data);
     } catch (e) {
       console.error('Error fetching picks:', e);

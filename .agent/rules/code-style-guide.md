@@ -60,6 +60,7 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 - Design services around a single responsibility
 - Use the `providedIn: 'root'` option for singleton services
 - Use the `inject()` function instead of constructor injection
+- Use 'lastValueFrom()' instead of '.toPromise()'
 
 This document provides instructions for AI agents to work with this Analog.js project.
 

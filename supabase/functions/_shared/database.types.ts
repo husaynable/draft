@@ -32,18 +32,24 @@ export type Database = {
       gameweeks: {
         Row: {
           gameweek: number
+          hus_budget: number | null
           is_processed: boolean
           last_gameday: string
+          saidhus_budget: number | null
         }
         Insert: {
           gameweek: number
+          hus_budget?: number | null
           is_processed?: boolean
           last_gameday: string
+          saidhus_budget?: number | null
         }
         Update: {
           gameweek?: number
+          hus_budget?: number | null
           is_processed?: boolean
           last_gameday?: string
+          saidhus_budget?: number | null
         }
         Relationships: []
       }
