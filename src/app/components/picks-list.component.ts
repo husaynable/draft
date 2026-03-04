@@ -22,10 +22,12 @@ import { PicksModel } from 'src/server/routes/api/v1/picks';
         >
           {{ title() }}
         </h3>
-        <div class="flex items-center justify-between pt-2">
-          <span class="text-muted-foreground text-sm">Очки</span>
-          <span class="text-2xl font-bold">{{ totalPoints() }}</span>
-        </div>
+        @if (totalPoints() !== null) {
+          <div class="flex items-center justify-between pt-2">
+            <span class="text-muted-foreground text-sm">Очки</span>
+            <span class="text-2xl font-bold">{{ totalPoints() }}</span>
+          </div>
+        }
         <div class="flex items-center justify-between">
           <span class="text-muted-foreground text-sm">Стоимость</span>
           <span class="text-sm font-medium text-green-600 dark:text-green-400"
@@ -37,8 +39,12 @@ import { PicksModel } from 'src/server/routes/api/v1/picks';
         <div class="space-y-4">
           @for (pick of picks(); track pick.name) {
             <div
-              class="border-border flex items-center justify-between border-b pb-4 last:border-0 last:pb-0 cursor-pointer hover:bg-muted/50 p-2 rounded-md transition-colors"
+              role="button"
+              tabindex="0"
+              class="border-border hover:bg-muted/50 flex cursor-pointer items-center justify-between rounded-md border-b p-2 pb-4 transition-colors last:border-0 last:pb-0"
               (click)="openStats(pick.name, $event)"
+              (keydown.enter)="openStats(pick.name, $event)"
+              (keydown.space)="openStats(pick.name, $event); $event.preventDefault()"
             >
               <div class="flex items-center gap-4">
                 @if (pick.photo_url) {
@@ -87,21 +93,22 @@ import { PicksModel } from 'src/server/routes/api/v1/picks';
 export class PicksListComponent {
   title = input.required<string>();
   variant = input.required<'red' | 'blue'>();
-  totalPoints = input.required<number>();
-  totalPrice = input.required<number>();
+  totalPoints = input<number | null>(null);
+  totalPrice = input<number>();
   picks = input.required<PicksModel[]>();
 
   private overlay = inject(Overlay);
   private overlayRef: OverlayRef | null = null;
 
-  openStats(playerName: string, event: MouseEvent) {
+  openStats(playerName: string, event: Event) {
     if (this.overlayRef) {
       this.overlayRef.dispose();
       this.overlayRef = null;
     }
 
     const target = event.currentTarget as HTMLElement;
-    const positionStrategy = this.overlay.position()
+    const positionStrategy = this.overlay
+      .position()
       .flexibleConnectedTo(target)
       .withPositions([
         {
@@ -124,7 +131,7 @@ export class PicksListComponent {
           overlayX: 'center',
           overlayY: 'top',
           offsetY: 8,
-        }
+        },
       ]);
 
     this.overlayRef = this.overlay.create({

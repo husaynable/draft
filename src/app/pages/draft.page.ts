@@ -1,10 +1,14 @@
-import { Component, inject, OnInit, OnDestroy, signal } from '@angular/core';
+import { Component, inject, OnInit, OnDestroy, signal, effect, computed } from '@angular/core';
 import { CommonModule, NgOptimizedImage } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DraftService } from '../core/draft.service';
+import { PicksService } from '../core/picks.service';
 import { AuthService } from '../core/auth.service';
 import { authGuard } from '../core/auth.guard';
 import { Router } from '@angular/router';
+import { PicksListComponent } from '../components/picks-list.component';
+import { PicksFieldComponent } from '../components/picks-field.component';
+import { PicksModel } from 'src/server/routes/api/v1/picks';
 
 export const routeMeta = {
   canActivate: [authGuard],
@@ -21,7 +25,7 @@ export interface PlayerSearchResult {
 @Component({
   selector: 'app-draft',
   standalone: true,
-  imports: [CommonModule, FormsModule, NgOptimizedImage],
+  imports: [CommonModule, FormsModule, NgOptimizedImage, PicksListComponent, PicksFieldComponent],
   template: `
     @let state = draftService.state();
     @if (state.isActive) {
@@ -163,17 +167,119 @@ export interface PlayerSearchResult {
             <p class="text-lg">Нет активного драфта.</p>
           </div>
         }
+
+        <!-- Picks Section -->
+        <div class="mt-8 border-t pt-8">
+          <div class="mb-4 flex items-center justify-between">
+            <h2 class="text-2xl font-bold tracking-tight">Выбранные игроки</h2>
+            <div class="inline-flex rounded-md shadow-sm" role="group">
+              <button
+                type="button"
+                (click)="viewMode.set('list')"
+                [class.bg-primary]="viewMode() === 'list'"
+                [class.text-primary-foreground]="viewMode() === 'list'"
+                [class.bg-card]="viewMode() !== 'list'"
+                class="rounded-s-lg border border-gray-200 px-4 py-2 text-sm font-medium hover:bg-gray-100 hover:text-blue-700 focus:z-10 focus:text-blue-700 focus:ring-2 focus:ring-blue-700 dark:border-gray-700 dark:bg-gray-800 dark:text-white dark:hover:bg-gray-700 dark:hover:text-white dark:focus:text-white dark:focus:ring-blue-500"
+              >
+                Список
+              </button>
+              <button
+                type="button"
+                (click)="viewMode.set('field')"
+                [class.bg-primary]="viewMode() === 'field'"
+                [class.text-primary-foreground]="viewMode() === 'field'"
+                [class.bg-card]="viewMode() !== 'field'"
+                class="rounded-e-lg border border-gray-200 px-4 py-2 text-sm font-medium hover:bg-gray-100 hover:text-blue-700 focus:z-10 focus:text-blue-700 focus:ring-2 focus:ring-blue-700 dark:border-gray-700 dark:bg-gray-800 dark:text-white dark:hover:bg-gray-700 dark:hover:text-white dark:focus:text-white dark:focus:ring-blue-500"
+              >
+                Поле
+              </button>
+            </div>
+          </div>
+
+          <div class="grid gap-6 md:grid-cols-2">
+            <!-- Husain Team -->
+            @if (viewMode() === 'list') {
+              <app-picks-list
+                title="Команда Хусайна"
+                variant="red"
+                [totalPrice]="myTotalPrice()"
+                [picks]="myTeam()"
+              />
+            } @else {
+              <app-picks-field
+                title="Команда Хусайна"
+                variant="red"
+                [totalPrice]="myTotalPrice()"
+                [picks]="myTeam()"
+              />
+            }
+
+            <!-- Said-Husain Team -->
+            @if (viewMode() === 'list') {
+              <app-picks-list
+                title="Команда Сайда-Хусайна"
+                variant="blue"
+                [totalPrice]="brotherTotalPrice()"
+                [picks]="brotherTeam()"
+              />
+            } @else {
+              <app-picks-field
+                title="Команда Сайда-Хусайна"
+                variant="blue"
+                [totalPrice]="brotherTotalPrice()"
+                [picks]="brotherTeam()"
+              />
+            }
+          </div>
+        </div>
       </div>
     }
   `,
 })
 export default class DraftPage implements OnInit, OnDestroy {
   protected readonly draftService = inject(DraftService);
+  protected readonly picksService = inject(PicksService);
   protected readonly authService = inject(AuthService);
   private router = inject(Router);
 
   searchQuery = '';
   searchResults = signal<PlayerSearchResult[]>([]);
+
+  // Picks State
+  picks = signal<PicksModel[]>([]);
+  viewMode = signal<'list' | 'field'>('list');
+
+  myTeam = computed(() =>
+    this.sortPicks(this.picks().filter((p) => p.owner?.toLowerCase() === 'hus')),
+  );
+  brotherTeam = computed(() =>
+    this.sortPicks(this.picks().filter((p) => p.owner?.toLowerCase() === 'saidhus')),
+  );
+
+  myTotalPrice = computed(() =>
+    parseFloat(
+      this.myTeam()
+        .reduce((sum, p) => sum + (p.price || 0), 0)
+        .toFixed(1),
+    ),
+  );
+  brotherTotalPrice = computed(() =>
+    parseFloat(
+      this.brotherTeam()
+        .reduce((sum, p) => sum + (p.price || 0), 0)
+        .toFixed(1),
+    ),
+  );
+
+  constructor() {
+    effect(() => {
+      const state = this.draftService.state();
+      if (state.isActive && state.gameweek) {
+        void state.picksCount; // Read signal to trigger effect on change
+        this.fetchPicks(state.gameweek);
+      }
+    });
+  }
 
   ngOnInit() {
     this.draftService.fetchState();
@@ -239,5 +345,43 @@ export default class DraftPage implements OnInit, OnDestroy {
     // If the draft is completely finished, nav to index.
     // State is automatically deactivated when 22 picks are reached, so we just navigate.
     this.router.navigate(['/']);
+  }
+
+  async fetchPicks(gw: number) {
+    try {
+      const data = await this.picksService.getPicks(gw);
+      this.picks.set(data);
+    } catch (e) {
+      console.error('Error fetching picks:', e);
+    }
+  }
+
+  private sortPicks(picks: PicksModel[]) {
+    const sorted = [...picks];
+    return sorted.sort((a, b) => {
+      // Primary sort: Position (asc)
+      const posDiff = this.positionOrder(a.position || '') - this.positionOrder(b.position || '');
+      if (posDiff !== 0) return posDiff;
+      // Secondary sort: Points (desc)
+      return b.points - a.points;
+    });
+  }
+
+  private positionOrder(pos: string): number {
+    const order: Record<string, number> = {
+      GK: 1,
+      LB: 2,
+      CB: 3,
+      RB: 4,
+      LM: 5,
+      CM: 6,
+      RM: 7,
+      LW: 8,
+      AM: 9,
+      RW: 10,
+      CF: 11,
+      ST: 12,
+    };
+    return order[pos] || 99;
   }
 }
