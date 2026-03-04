@@ -3,12 +3,16 @@ import { HttpClient } from '@angular/common/http';
 import { PickModel } from '../../server/routes/api/v1/draft/pick';
 import { lastValueFrom } from 'rxjs';
 import { DraftState } from '../../server/routes/api/v1/draft/state';
+import { SupabaseService } from './supabase.service';
+import { RealtimeChannel } from '@supabase/supabase-js';
 
 @Injectable({
   providedIn: 'root',
 })
 export class DraftService {
   private http = inject(HttpClient);
+  private supabaseService = inject(SupabaseService);
+  private picksChannel: RealtimeChannel | null = null;
 
   // Core state
   state = signal<DraftState>({
@@ -73,5 +77,33 @@ export class DraftService {
     return lastValueFrom(
       this.http.get<unknown[]>('/api/v1/players/search', { params: { q: query } }),
     );
+  }
+
+  listenForPicks() {
+    // Prevent multiple subscriptions
+    if (this.picksChannel) {
+      return;
+    }
+
+    this.picksChannel = this.supabaseService.supabase
+      .channel('public:draft_picks')
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'picks' }, (payload) => {
+        console.log('Realtime pick received:', payload);
+        // When a new pick is made, fetch the latest state to update UI
+        this.fetchState();
+      })
+      .subscribe((status) => {
+        if (status === 'SUBSCRIBED') {
+          console.log('Successfully subscribed to realtime draft picks!');
+        }
+      });
+  }
+
+  unsubscribeFromPicks() {
+    if (this.picksChannel) {
+      this.picksChannel.unsubscribe();
+      this.picksChannel = null;
+      console.log('Unsubscribed from realtime draft picks.');
+    }
   }
 }

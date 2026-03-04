@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, OnInit, OnDestroy, signal } from '@angular/core';
 import { CommonModule, NgOptimizedImage } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DraftService } from '../core/draft.service';
@@ -167,7 +167,7 @@ export interface PlayerSearchResult {
     }
   `,
 })
-export default class DraftPage implements OnInit {
+export default class DraftPage implements OnInit, OnDestroy {
   protected readonly draftService = inject(DraftService);
   protected readonly authService = inject(AuthService);
   private router = inject(Router);
@@ -177,6 +177,11 @@ export default class DraftPage implements OnInit {
 
   ngOnInit() {
     this.draftService.fetchState();
+    this.draftService.listenForPicks();
+  }
+
+  ngOnDestroy() {
+    this.draftService.unsubscribeFromPicks();
   }
 
   isMyTurn(turn: 'hus' | 'saidhus' | null): boolean {
