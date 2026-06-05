@@ -7,7 +7,6 @@
       "projectType": "application",
       "root": ".",
       "sourceRoot": "src",
-      "prefix": "app",
       "architect": {
         "build": {
           "builder": "@analogjs/platform:vite",
@@ -51,10 +50,7 @@
         "lint": {
           "builder": "@angular-eslint/builder:lint",
           "options": {
-            "lintFilePatterns": [
-              "./**/*.ts",
-              "./**/*.html"
-            ],
+            "lintFilePatterns": ["./**/*.ts", "./**/*.html"],
             "eslintConfig": "eslint.config.js"
           }
         }
@@ -63,8 +59,6 @@
   },
   "cli": {
     "analytics": false,
-    "schematicCollections": [
-      "angular-eslint"
-    ]
+    "schematicCollections": ["angular-eslint"]
   }
 }

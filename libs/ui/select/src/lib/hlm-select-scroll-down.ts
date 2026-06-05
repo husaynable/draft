@@ -5,7 +5,6 @@ import { HlmIcon } from '@spartan-ng/helm/icon';
 import { classes } from '@spartan-ng/helm/utils';
 
 @Component({
-  // eslint-disable-next-line @angular-eslint/component-selector
   selector: 'hlm-select-scroll-down',
   imports: [NgIcon, HlmIcon],
   providers: [provideIcons({ lucideChevronDown })],
