@@ -1,7 +1,14 @@
-import { Component, computed, inject, signal, effect } from '@angular/core';
+import {
+  Component,
+  computed,
+  inject,
+  signal,
+  effect,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { BrnSelectImports } from '@spartan-ng/brain/select';
+
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { PicksListComponent } from '../components/picks-list.component';
 import { PicksFieldComponent } from '../components/picks-field.component';
@@ -17,14 +24,8 @@ export const routeMeta = {
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [
-    CommonModule,
-    FormsModule,
-    BrnSelectImports,
-    HlmSelectImports,
-    PicksListComponent,
-    PicksFieldComponent,
-  ],
+  imports: [CommonModule, FormsModule, HlmSelectImports, PicksListComponent, PicksFieldComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="space-y-6">
       <div class="flex flex-col gap-2">
@@ -56,7 +57,7 @@ export const routeMeta = {
           @if (gameweeks().length === 0 && !loading() && !error()) {
             <div class="text-muted-foreground text-sm italic">Нет данных по игровым неделям.</div>
           } @else {
-            <brn-select
+            <hlm-select
               id="gw-select"
               class="inline-block"
               [ngModel]="selectedGameweek()"
@@ -65,12 +66,14 @@ export const routeMeta = {
               <hlm-select-trigger class="w-full min-w-45">
                 <hlm-select-value />
               </hlm-select-trigger>
-              <hlm-select-content>
-                @for (gw of gameweeks(); track gw) {
-                  <hlm-option [value]="gw">Игровая неделя {{ gw }}</hlm-option>
-                }
+              <hlm-select-content *hlmSelectPortal>
+                <hlm-select-group>
+                  @for (gw of gameweeks(); track gw) {
+                    <hlm-select-item [value]="gw">Игровая неделя {{ gw }}</hlm-select-item>
+                  }
+                </hlm-select-group>
               </hlm-select-content>
-            </brn-select>
+            </hlm-select>
           }
         </div>
 
@@ -81,7 +84,7 @@ export const routeMeta = {
               class="text-sm leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
               >Сортировать по</label
             >
-            <brn-select
+            <hlm-select
               id="sort-select"
               class="inline-block"
               [ngModel]="sortOption()"
@@ -90,13 +93,15 @@ export const routeMeta = {
               <hlm-select-trigger class="w-full min-w-45">
                 <hlm-select-value />
               </hlm-select-trigger>
-              <hlm-select-content>
-                <hlm-option value="position">Позиция</hlm-option>
-                <hlm-option value="points">Очки</hlm-option>
-                <hlm-option value="pick_order">Порядок выбора</hlm-option>
-                <hlm-option value="price">Цена</hlm-option>
+              <hlm-select-content *hlmSelectPortal>
+                <hlm-select-group>
+                  <hlm-select-item value="position">Позиция</hlm-select-item>
+                  <hlm-select-item value="points">Очки</hlm-select-item>
+                  <hlm-select-item value="pick_order">Порядок выбора</hlm-select-item>
+                  <hlm-select-item value="price">Цена</hlm-select-item>
+                </hlm-select-group>
               </hlm-select-content>
-            </brn-select>
+            </hlm-select>
           </div>
         }
       </div>

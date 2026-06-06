@@ -1,4 +1,4 @@
-import { Component, inject, Injector, OnInit } from '@angular/core';
+import { Component, inject, Injector, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { Overlay, OverlayRef } from '@angular/cdk/overlay';
 import { ComponentPortal } from '@angular/cdk/portal';
@@ -10,6 +10,7 @@ import { StartGameweekModalComponent } from './components/start-gameweek-modal.c
   selector: 'app-root',
   standalone: true,
   imports: [RouterModule, ThemeToggleComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <header
       class="bg-background/95 supports-backdrop-filter:bg-background/60 sticky top-0 z-50 w-full border-b backdrop-blur"

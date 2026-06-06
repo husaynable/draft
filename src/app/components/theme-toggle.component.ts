@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ThemeService } from '../core/theme.service';
 import { NgIcon } from '@ng-icons/core';
@@ -7,6 +7,7 @@ import { NgIcon } from '@ng-icons/core';
   selector: 'app-theme-toggle',
   standalone: true,
   imports: [CommonModule, NgIcon],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <button
       (click)="themeService.toggleTheme()"

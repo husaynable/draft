@@ -1,4 +1,13 @@
-import { Component, inject, OnInit, OnDestroy, signal, effect, computed } from '@angular/core';
+import {
+  Component,
+  inject,
+  OnInit,
+  OnDestroy,
+  signal,
+  effect,
+  computed,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { CommonModule, NgOptimizedImage } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DraftService } from '../core/draft.service';
@@ -26,6 +35,7 @@ export interface PlayerSearchResult {
   selector: 'app-draft',
   standalone: true,
   imports: [CommonModule, FormsModule, NgOptimizedImage, PicksListComponent, PicksFieldComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     @let state = draftService.state();
     @if (state.isActive) {
