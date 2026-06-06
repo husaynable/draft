@@ -63,7 +63,7 @@ export const routeMeta = {
               [ngModel]="selectedGameweek()"
               (ngModelChange)="selectedGameweek.set($event)"
             >
-              <hlm-select-trigger class="w-full min-w-45">
+              <hlm-select-trigger class="w-full min-w-50">
                 <hlm-select-value />
               </hlm-select-trigger>
               <hlm-select-content *hlmSelectPortal>
