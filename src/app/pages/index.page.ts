@@ -25,7 +25,7 @@ export const routeMeta = {
   selector: 'app-home',
   standalone: true,
   imports: [CommonModule, FormsModule, HlmSelectImports, PicksListComponent, PicksFieldComponent],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="space-y-6">
       <div class="flex flex-col gap-2">

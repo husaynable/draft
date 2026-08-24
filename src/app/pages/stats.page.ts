@@ -63,7 +63,7 @@ export const routeMeta = {
       lucideChevronDown,
     }),
   ],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container mx-auto px-4 pb-12 sm:px-0">
       <h1 class="text-foreground mb-6 text-2xl font-extrabold tracking-tight md:mb-8 md:text-3xl">

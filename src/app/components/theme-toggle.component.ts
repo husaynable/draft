@@ -7,7 +7,7 @@ import { NgIcon } from '@ng-icons/core';
   selector: 'app-theme-toggle',
   standalone: true,
   imports: [CommonModule, NgIcon],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <button
       (click)="themeService.toggleTheme()"

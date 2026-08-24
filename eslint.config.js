@@ -5,7 +5,7 @@ import tseslint from 'typescript-eslint';
 import angular from 'angular-eslint';
 
 export default defineConfig([
-  globalIgnores(['node_modules', 'dist', 'build', '.vercel', '.vscode']),
+  globalIgnores(['node_modules', 'dist', 'build', '.vercel', '.vscode', 'supabase/**']),
   {
     // Everything in this config object targets our TypeScript files (Components, Directives, Pipes etc)
     files: ['**/*.ts'],

@@ -12,7 +12,7 @@ export class ThemeService {
       const savedTheme = localStorage.getItem('theme') as 'light' | 'dark';
       if (savedTheme) {
         this.theme.set(savedTheme);
-      } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+      } else if (window.matchMedia?.('(prefers-color-scheme: dark)')?.matches) {
         this.theme.set('dark');
       }
     }

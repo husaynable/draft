@@ -35,7 +35,7 @@ export interface PlayerSearchResult {
   selector: 'app-draft',
   standalone: true,
   imports: [CommonModule, FormsModule, NgOptimizedImage, PicksListComponent, PicksFieldComponent],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let state = draftService.state();
     @if (state.isActive) {

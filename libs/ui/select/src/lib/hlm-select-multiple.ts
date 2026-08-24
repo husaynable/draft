@@ -1,8 +1,11 @@
 import { Directive } from '@angular/core';
+import {
+  BrnPopover,
+  provideBrnPopoverConfig,
+  provideBrnPopoverDefaultOptions,
+} from '@spartan-ng/brain/popover';
 import { BrnSelectMultiple } from '@spartan-ng/brain/select';
 import { classes } from '@spartan-ng/helm/utils';
-import { BrnPopover, provideBrnPopoverConfig } from '@spartan-ng/brain/popover';
-import { provideBrnDialogDefaultOptions } from '@spartan-ng/brain/dialog';
 
 @Directive({
   selector: '[hlmSelectMultiple],hlm-select-multiple',
@@ -11,9 +14,7 @@ import { provideBrnDialogDefaultOptions } from '@spartan-ng/brain/dialog';
       align: 'start',
       sideOffset: 6,
     }),
-    provideBrnDialogDefaultOptions({
-      autoFocus: 'first-heading',
-    }),
+    provideBrnPopoverDefaultOptions({ role: null }),
   ],
   hostDirectives: [
     {
@@ -23,16 +24,7 @@ import { provideBrnDialogDefaultOptions } from '@spartan-ng/brain/dialog';
     },
     {
       directive: BrnPopover,
-      inputs: [
-        'align',
-        'autoFocus',
-        'closeDelay',
-        'closeOnOutsidePointerEvents',
-        'sideOffset',
-        'state',
-        'offsetX',
-        'restoreFocus',
-      ],
+      inputs: ['align', 'closeOnOutsidePointerEvents', 'sideOffset', 'state', 'offsetX'],
       outputs: ['stateChanged', 'closed'],
     },
   ],
