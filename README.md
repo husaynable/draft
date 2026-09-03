@@ -1,6 +1,11 @@
-# draft
+# EPL Fantasy Draft
 
-This project was generated with [Analog](https://analogjs.org), the fullstack meta-framework for Angular.
+Fullstack Head-to-Head Fantasy Premier League (FPL) web application for private draft competitions between two managers: **Husain (`hus`)** and **Said-Husain (`saidhus`)**.
+
+Built with [Analog](https://analogjs.org) (Angular v22+ fullstack meta-framework with Vite & Nitro), Supabase (PostgreSQL, Realtime, Edge Functions), and Spartan UI (Tailwind CSS).
+
+For AI agent guidelines, architecture details, and coding conventions, see [AGENTS.md](AGENTS.md) and [.instructions.md](.instructions.md).
+
 
 ## Setup
 

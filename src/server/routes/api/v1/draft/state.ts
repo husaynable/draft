@@ -1,5 +1,5 @@
 import { defineEventHandler, createError } from 'h3';
-import { supabase } from '../../../../supabase';
+import { supabase, CURRENT_SEASON } from '../../../../supabase';
 
 export type DraftState =
   | {
@@ -23,6 +23,7 @@ export default defineEventHandler(async (): Promise<DraftState> => {
   const { data: gws, error: gwError } = await supabase
     .from('gameweeks')
     .select('*')
+    .eq('season', CURRENT_SEASON)
     .order('gameweek', { ascending: false })
     .limit(2);
 
@@ -46,6 +47,7 @@ export default defineEventHandler(async (): Promise<DraftState> => {
   const { data: picks, error: picksError } = await supabase
     .from('picks')
     .select('*')
+    .eq('season', CURRENT_SEASON)
     .eq('gameweek', latestGw.gameweek)
     .order('pick_order', { ascending: true });
 

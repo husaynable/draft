@@ -116,10 +116,13 @@ export class StartGameweekModalComponent {
     effect(() => {
       const state = this.draftService.state();
       if (!state.isActive) {
+        const nextGw = state.gameweek ? state.gameweek + 1 : 1;
+        const husBudget = state.gameweek ? state.husBudgetLeft + 300 : 300;
+        const saidhusBudget = state.gameweek ? state.saidhusBudgetLeft + 300 : 300;
         this.form.patchValue({
-          gameweek: (state.gameweek || 0) + 1,
-          husBudget: state.husBudgetLeft + 300,
-          saidhusBudget: state.saidhusBudgetLeft + 300,
+          gameweek: nextGw,
+          husBudget,
+          saidhusBudget,
         });
       }
     });

@@ -1,5 +1,5 @@
 import { defineEventHandler, readBody, createError } from 'h3';
-import { supabase } from '../../../../supabase';
+import { supabase, CURRENT_SEASON } from '../../../../supabase';
 
 export default defineEventHandler(async (event) => {
   const body = await readBody(event);
@@ -13,6 +13,7 @@ export default defineEventHandler(async (event) => {
     .from('gameweeks')
     .insert({
       gameweek,
+      season: CURRENT_SEASON,
       last_gameday: new Date().toISOString(),
       is_processed: false,
       hus_budget: husBudget || 300,

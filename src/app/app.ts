@@ -34,6 +34,12 @@ import { StartGameweekModalComponent } from './components/start-gameweek-modal.c
               routerLinkActive="text-foreground/80"
               >Статистика</a
             >
+            <a
+              routerLink="/players"
+              class="hover:text-foreground/80 text-foreground/60 transition-colors"
+              routerLinkActive="text-foreground/80"
+              >Игроки FPL</a
+            >
           </nav>
         </div>
         <div class="flex items-center justify-end space-x-4">

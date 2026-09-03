@@ -1,0 +1,40 @@
+# Cursor Rules for EPL Fantasy Draft
+
+You are an expert developer working on the **EPL Fantasy Draft** application — a Head-to-Head Fantasy Premier League application for two players (`hus` and `saidhus`).
+
+## Technology Stack
+- **Framework**: Analog.js v2.7+ (Angular v22+ with Vite and Nitro SSR/API server).
+- **Backend & DB**: Supabase (PostgreSQL, Realtime subscriptions, Edge Functions with Deno).
+- **UI & Styling**: Spartan UI (`@spartan-ng/brain` and `@spartan-ng/helm` in `libs/ui`) + Tailwind CSS v4 + Lucide Icons (`@ng-icons/lucide`).
+- **Testing & Tools**: Vitest, ESLint, Prettier.
+
+## Domain Knowledge
+- **Two Managers**: `hus` (Husain) and `saidhus` (Said-Husain).
+- **Current Season**: `'2026-2027'`. Always preserve season partitioning in database queries and API routes.
+- **Draft Rules**:
+  - Exactly 22 picks per gameweek (11 players each).
+  - Turns alternate: first pick goes to the winner of the previous gameweek (or `hus` for GW1).
+  - Captains get 2x points.
+  - Budgets are tracked per gameweek.
+- **Scoring**: Automated via Supabase Edge Function `gameweek_processer` querying the official FPL API (`fantasy.premierleague.com`).
+
+## Angular & TypeScript Standards
+1. **Reactivity**:
+   - Always use Angular Signals (`signal`, `computed`, `effect`, `resource`).
+   - Use `input()` and `output()` signal APIs, not `@Input()` / `@Output()`.
+   - Never call `.mutate()` on signals; use `.update()` or `.set()`.
+2. **Components**:
+   - Standalone components only. Do not explicitly specify `standalone: true`.
+   - Always specify `changeDetection: ChangeDetectionStrategy.OnPush`.
+   - Prefer inline templates for small components and external for complex ones.
+   - Use built-in control flow (`@if`, `@for (...; track ...)`, `@switch`). Avoid legacy `*ngIf`, `*ngFor`.
+   - Avoid `ngClass` and `ngStyle`; use native `[class]` and `[style]` bindings.
+3. **Services & DI**:
+   - Singleton services with `providedIn: 'root'`.
+   - Use `inject()` function instead of constructor injection.
+4. **Server Routes (`src/server/routes/api/`)**:
+   - Use Nitro's `defineEventHandler` from `h3`.
+   - Throw structured HTTP errors using `createError({ statusCode, statusMessage })`.
+5. **UI & Spartan**:
+   - Reuse existing Spartan components in `libs/ui/` rather than rolling custom elements.
+   - Use semantic Tailwind color tokens and classes.

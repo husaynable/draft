@@ -1,5 +1,5 @@
 import { defineEventHandler, readBody, createError } from 'h3';
-import { supabase } from '../../../../supabase';
+import { supabase, CURRENT_SEASON } from '../../../../supabase';
 
 export interface PickModel {
   gameweek: number;
@@ -18,6 +18,7 @@ export default defineEventHandler(async (event) => {
   const { data: existingPicks } = await supabase
     .from('picks')
     .select('id')
+    .eq('season', CURRENT_SEASON)
     .eq('gameweek', gameweek);
 
   const pick_order = (existingPicks?.length || 0) + 1;
@@ -30,6 +31,7 @@ export default defineEventHandler(async (event) => {
     .from('picks')
     .insert({
       gameweek,
+      season: CURRENT_SEASON,
       owner,
       player,
       club,
