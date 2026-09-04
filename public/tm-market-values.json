@@ -1561,8 +1561,8 @@
   },
   "279": {
     "market_value_eur": 700000,
-    "market_value_m": 1,
-    "formatted": "€1m",
+    "market_value_m": 0.7,
+    "formatted": "€700k",
     "tm_name": "Semi Ajayi"
   },
   "280": {

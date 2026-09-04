@@ -486,7 +486,7 @@ export default class DraftPage implements OnInit, OnDestroy {
         player: player.name,
         club: player.club,
         position: player.selectedPos,
-        price: player.selectedPrice,
+        price: Number(player.selectedPrice),
         is_captain: false,
       });
       this.searchQuery = '';

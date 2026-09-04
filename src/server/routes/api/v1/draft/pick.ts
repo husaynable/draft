@@ -42,8 +42,8 @@ export default defineEventHandler(async (event) => {
 
   const pick_order = ownerPicks.length + 1;
 
-  let pickPrice = price;
-  if (!pickPrice || pickPrice <= 0) {
+  let pickPrice = typeof price === 'number' ? price : parseFloat(String(price));
+  if (isNaN(pickPrice) || pickPrice <= 0) {
     const { data: playerDb } = await supabase
       .from('players')
       .select('fantasy_id')
@@ -56,6 +56,8 @@ export default defineEventHandler(async (event) => {
     } else {
       pickPrice = 5;
     }
+  } else {
+    pickPrice = Math.round(pickPrice * 10) / 10;
   }
 
   const { data, error } = await supabase
