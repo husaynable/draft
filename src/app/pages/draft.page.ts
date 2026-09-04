@@ -19,7 +19,7 @@ import { DraftService } from '../core/draft.service';
 import { PicksService } from '../core/picks.service';
 import { AuthService } from '../core/auth.service';
 import { authGuard } from '../core/auth.guard';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { PicksListComponent } from '../components/picks-list.component';
 import { PicksFieldComponent } from '../components/picks-field.component';
 import {
@@ -53,6 +53,7 @@ export interface PlayerSearchResult {
     FormsModule,
     NgOptimizedImage,
     NgIcon,
+    RouterLink,
     PicksListComponent,
     PicksFieldComponent,
     HlmSelectImports,
@@ -61,55 +62,121 @@ export interface PlayerSearchResult {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let state = draftService.state();
-    @if (state.isActive) {
+    @if (!state.gameweek) {
+      <div class="bg-card mt-8 flex flex-col items-center justify-center rounded-2xl border p-12 text-center shadow-sm max-w-md mx-auto space-y-4">
+        <h3 class="text-xl font-bold">Нет активного драфта</h3>
+        <p class="text-sm text-muted-foreground">
+          Начните новую игровую неделю через кнопку «Начать неделю» в верхнем меню.
+        </p>
+      </div>
+    } @else {
       <div class="space-y-6 pb-20">
-        <div class="flex items-center justify-between">
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b pb-4">
           <div>
-            <h1 class="text-3xl font-bold tracking-tight">Драфт</h1>
-            <p class="text-muted-foreground">Игровая неделя {{ state.gameweek }}</p>
+            <div class="flex items-center gap-2.5">
+              <h1 class="text-3xl font-bold tracking-tight">
+                {{ !state.isActive && state.picksCount >= 22 ? 'Драфт завершен' : 'Драфт' }}
+              </h1>
+              @if (!state.isActive && state.picksCount >= 22) {
+                <span class="inline-flex items-center rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                  Все 22 пика совершены
+                </span>
+              }
+            </div>
+            <p class="text-muted-foreground mt-0.5">
+              Игровая неделя {{ state.gameweek }}
+              @if (!state.isActive && state.picksCount >= 22) {
+                • Составы команд полностью сформированы
+              }
+            </p>
           </div>
 
-          @if (state.picksCount >= 22) {
+          @if (!state.isActive && state.picksCount >= 22) {
+            <a
+              routerLink="/"
+              class="ring-offset-background focus-visible:ring-ring bg-primary text-primary-foreground hover:bg-primary/90 inline-flex h-10 items-center justify-center rounded-md px-5 py-2 text-sm font-medium transition-colors shadow-xs cursor-pointer"
+            >
+              Перейти к результатам
+            </a>
+          } @else if (state.picksCount >= 22) {
             <button
               (click)="finishDraft()"
-              class="ring-offset-background focus-visible:ring-ring bg-primary text-primary-foreground hover:bg-primary/90 inline-flex h-10 items-center justify-center rounded-md px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
+              class="ring-offset-background focus-visible:ring-ring bg-primary text-primary-foreground hover:bg-primary/90 inline-flex h-10 items-center justify-center rounded-md px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 cursor-pointer"
             >
               Завершить драфт
             </button>
           }
         </div>
 
-        <!-- Turn & Budgets Info -->
-        <div class="grid gap-4 md:grid-cols-3">
-          <div
-            class="bg-card text-card-foreground flex flex-col items-center justify-center rounded-xl border p-6 shadow-sm"
-            [class.ring-2]="isMyTurn(state.currentTurn)"
-            [class.ring-primary]="isMyTurn(state.currentTurn)"
-          >
-            <h3 class="mb-2 text-lg font-semibold">Очередь</h3>
-            <p class="text-2xl font-bold" [class.text-primary]="isMyTurn(state.currentTurn)">
-              {{ getTurnDisplayName(state.currentTurn) }}
-            </p>
+        @if (state.isActive) {
+          <!-- Turn & Budgets Info во время драфта -->
+          <div class="grid gap-4 md:grid-cols-3">
+            <div
+              class="bg-card text-card-foreground flex flex-col items-center justify-center rounded-xl border p-6 shadow-sm"
+              [class.ring-2]="isMyTurn(state.currentTurn)"
+              [class.ring-primary]="isMyTurn(state.currentTurn)"
+            >
+              <h3 class="mb-2 text-lg font-semibold">Очередь</h3>
+              <p class="text-2xl font-bold" [class.text-primary]="isMyTurn(state.currentTurn)">
+                {{ getTurnDisplayName(state.currentTurn) }}
+              </p>
+            </div>
+
+            <div
+              class="bg-card text-card-foreground flex flex-col items-center justify-center rounded-xl border p-6 shadow-sm"
+            >
+              <h3 class="mb-2 text-lg font-semibold text-red-600 dark:text-red-400">
+                Бюджет Хусайна
+              </h3>
+              <p class="text-3xl font-bold">£{{ state.husBudget }}m</p>
+            </div>
+
+            <div
+              class="bg-card text-card-foreground flex flex-col items-center justify-center rounded-xl border p-6 shadow-sm"
+            >
+              <h3 class="mb-2 text-lg font-semibold text-blue-600 dark:text-blue-400">
+                Бюджет Сайда-Хусайна
+              </h3>
+              <p class="text-3xl font-bold">£{{ state.saidhusBudget }}m</p>
+            </div>
+          </div>
+        } @else {
+          <!-- Информационный баннер о завершении драфта -->
+          <div class="border border-emerald-500/20 bg-emerald-500/10 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="font-bold text-emerald-900 dark:text-emerald-300">Драфт завершен!</h3>
+              <p class="text-xs text-emerald-700 dark:text-emerald-400 mt-0.5">
+                Все 22 футболиста выбраны (по 11 игроков в каждой команде). Ниже представлены составы менеджеров.
+              </p>
+            </div>
+            <span class="text-xs font-semibold text-emerald-800 dark:text-emerald-300 bg-emerald-500/20 px-2.5 py-1 rounded-md">
+              11 / 11 игроков
+            </span>
           </div>
 
-          <div
-            class="bg-card text-card-foreground flex flex-col items-center justify-center rounded-xl border p-6 shadow-sm"
-          >
-            <h3 class="mb-2 text-lg font-semibold text-red-600 dark:text-red-400">
-              Бюджет Хусайна
-            </h3>
-            <p class="text-3xl font-bold">£{{ state.husBudget }}m</p>
-          </div>
+          <!-- Итоговые бюджеты после завершения -->
+          <div class="grid gap-4 md:grid-cols-2">
+            <div class="bg-card text-card-foreground flex flex-col items-center justify-center rounded-xl border p-6 shadow-sm">
+              <h3 class="mb-1 text-base font-semibold text-red-600 dark:text-red-400">
+                Команда Хусайна ({{ myTeam().length }}/11 игроков)
+              </h3>
+              <p class="text-2xl font-bold mt-1">Потрачено: £{{ myTotalPrice() }}m</p>
+              <p class="text-xs text-muted-foreground mt-1">
+                Остаток бюджета: £{{ state.husBudgetLeft }}m
+              </p>
+            </div>
 
-          <div
-            class="bg-card text-card-foreground flex flex-col items-center justify-center rounded-xl border p-6 shadow-sm"
-          >
-            <h3 class="mb-2 text-lg font-semibold text-blue-600 dark:text-blue-400">
-              Бюджет Сайда-Хусайна
-            </h3>
-            <p class="text-3xl font-bold">£{{ state.saidhusBudget }}m</p>
+            <div class="bg-card text-card-foreground flex flex-col items-center justify-center rounded-xl border p-6 shadow-sm">
+              <h3 class="mb-1 text-base font-semibold text-blue-600 dark:text-blue-400">
+                Команда Сайда-Хусайна ({{ brotherTeam().length }}/11 игроков)
+              </h3>
+              <p class="text-2xl font-bold mt-1">Потрачено: £{{ brotherTotalPrice() }}m</p>
+              <p class="text-xs text-muted-foreground mt-1">
+                Остаток бюджета: £{{ state.saidhusBudgetLeft }}m
+              </p>
+            </div>
           </div>
-        </div>
+        }
 
         <!-- Search Area (Only visible on current user's turn) -->
         @if (isMyTurn(state.currentTurn) && state.picksCount < 22) {
@@ -248,10 +315,6 @@ export interface PlayerSearchResult {
               </div>
             }
           </div>
-        } @else if (!state.isActive) {
-          <div class="bg-card mt-6 flex justify-center rounded-xl border p-6 text-center shadow-sm">
-            <p class="text-lg">Нет активного драфта.</p>
-          </div>
         }
 
         <!-- Picks Section -->
@@ -378,7 +441,7 @@ export default class DraftPage implements OnInit, OnDestroy {
   constructor() {
     effect(() => {
       const state = this.draftService.state();
-      if (state.isActive && state.gameweek) {
+      if (state.gameweek) {
         void state.picksCount; // Read signal to trigger effect on change
         this.fetchPicks(state.gameweek);
       }
@@ -452,6 +515,7 @@ export default class DraftPage implements OnInit, OnDestroy {
     if (turn === 'saidhus') return 'Said-Husain';
     return '-';
   }
+
 
   async search() {
     if (!this.searchQuery) return;
