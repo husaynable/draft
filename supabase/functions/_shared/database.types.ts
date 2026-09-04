@@ -127,11 +127,11 @@ export type Database = {
             referencedColumns: ["short_name"]
           },
           {
-            foreignKeyName: "picks_player_fkey"
-            columns: ["player"]
+            foreignKeyName: "picks_season_player_fkey"
+            columns: ["season", "player"]
             isOneToOne: false
             referencedRelation: "players"
-            referencedColumns: ["name"]
+            referencedColumns: ["season", "name"]
           },
         ]
       }
@@ -141,18 +141,24 @@ export type Database = {
           fantasy_id: number | null
           name: string
           photo_url: string | null
+          positions: string[]
+          season: string
         }
         Insert: {
           club?: string | null
           fantasy_id?: number | null
           name: string
           photo_url?: string | null
+          positions?: string[]
+          season?: string
         }
         Update: {
           club?: string | null
           fantasy_id?: number | null
           name?: string
           photo_url?: string | null
+          positions?: string[]
+          season?: string
         }
         Relationships: [
           {
@@ -232,18 +238,18 @@ export type Database = {
             referencedColumns: ["pick_id"]
           },
           {
-            foreignKeyName: "results_player_fkey"
-            columns: ["player"]
-            isOneToOne: false
-            referencedRelation: "players"
-            referencedColumns: ["name"]
-          },
-          {
             foreignKeyName: "results_position_fkey"
             columns: ["position"]
             isOneToOne: false
             referencedRelation: "positions"
             referencedColumns: ["position"]
+          },
+          {
+            foreignKeyName: "results_season_player_fkey"
+            columns: ["season", "player"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["season", "name"]
           },
         ]
       }
@@ -271,6 +277,7 @@ export type Database = {
           pick_order: number | null
           points: number | null
           position: string | null
+          positions: string[] | null
           price: number | null
           season: string | null
         }
@@ -287,6 +294,7 @@ export type Database = {
           pick_order: number | null
           points: number | null
           position: string | null
+          positions: string[] | null
           price: number | null
           season: string | null
         }
@@ -372,19 +380,28 @@ export type Database = {
           player: string | null
           season: string | null
         }
-        Relationships: [
-          {
-            foreignKeyName: "picks_player_fkey"
-            columns: ["player"]
-            isOneToOne: false
-            referencedRelation: "players"
-            referencedColumns: ["name"]
-          },
-        ]
+        Relationships: []
       }
     }
     Functions: {
-      [_ in never]: never
+      search_players: {
+        Args: { search_term: string; season_param: string }
+        Returns: {
+          club: string | null
+          fantasy_id: number | null
+          name: string
+          photo_url: string | null
+          positions: string[]
+          season: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "players"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      unaccent: { Args: { "": string }; Returns: string }
     }
     Enums: {
       [_ in never]: never

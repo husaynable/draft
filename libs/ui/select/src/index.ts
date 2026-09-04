@@ -24,6 +24,7 @@ export * from './lib/hlm-select-item';
 export * from './lib/hlm-select-portal';
 export * from './lib/hlm-select-multiple';
 export * from './lib/hlm-select-placeholder';
+export * from './lib/hlm-select-separator';
 
 export const HlmSelectImports = [
   HlmSelect,

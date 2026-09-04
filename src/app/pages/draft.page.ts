@@ -1,6 +1,7 @@
 import {
   Component,
   inject,
+  Injector,
   OnInit,
   OnDestroy,
   signal,
@@ -10,6 +11,10 @@ import {
 } from '@angular/core';
 import { CommonModule, NgOptimizedImage } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { Overlay, OverlayRef } from '@angular/cdk/overlay';
+import { ComponentPortal } from '@angular/cdk/portal';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideBarChart2 } from '@ng-icons/lucide';
 import { DraftService } from '../core/draft.service';
 import { PicksService } from '../core/picks.service';
 import { AuthService } from '../core/auth.service';
@@ -17,7 +22,12 @@ import { authGuard } from '../core/auth.guard';
 import { Router } from '@angular/router';
 import { PicksListComponent } from '../components/picks-list.component';
 import { PicksFieldComponent } from '../components/picks-field.component';
+import {
+  FplStatsModalComponent,
+  FPL_STATS_MODAL_DATA,
+} from '../components/fpl-stats-modal.component';
 import { PicksModel } from 'src/server/routes/api/v1/picks';
+import { HlmSelectImports } from '@spartan-ng/helm/select';
 
 export const routeMeta = {
   canActivate: [authGuard],
@@ -27,6 +37,10 @@ export interface PlayerSearchResult {
   name: string;
   club: string;
   photo_url: string;
+  fantasy_id?: number;
+  positions?: string[];
+  market_value?: number | null;
+  tm_formatted?: string | null;
   selectedPos?: string;
   selectedPrice?: number;
 }
@@ -34,7 +48,16 @@ export interface PlayerSearchResult {
 @Component({
   selector: 'app-draft',
   standalone: true,
-  imports: [CommonModule, FormsModule, NgOptimizedImage, PicksListComponent, PicksFieldComponent],
+  imports: [
+    CommonModule,
+    FormsModule,
+    NgOptimizedImage,
+    NgIcon,
+    PicksListComponent,
+    PicksFieldComponent,
+    HlmSelectImports,
+  ],
+  providers: [provideIcons({ lucideBarChart2 })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let state = draftService.state();
@@ -127,29 +150,82 @@ export interface PlayerSearchResult {
                         </div>
                       }
                       <div>
-                        <p class="text-sm font-medium">{{ player.name }}</p>
-                        <p class="text-muted-foreground text-xs">{{ player.club }}</p>
+                        <div class="flex items-center gap-2">
+                          <p class="text-sm font-medium">{{ player.name }}</p>
+                          @if (player.tm_formatted) {
+                            <span class="inline-flex items-center rounded bg-emerald-500/10 px-1.5 py-0.2 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 border border-emerald-500/20" title="Рыночная стоимость Transfermarkt">
+                              TM: {{ player.tm_formatted }}
+                            </span>
+                          }
+                        </div>
+                        <div class="flex items-center gap-1.5 mt-0.5">
+                          <span class="text-muted-foreground text-xs">{{ player.club }}</span>
+                          @if (player.positions && player.positions.length > 0) {
+                            <div class="flex flex-wrap gap-1">
+                              @for (pos of player.positions; track pos) {
+                                <span class="bg-primary/10 text-primary text-[10px] font-semibold px-1 rounded">
+                                  {{ pos }}
+                                </span>
+                              }
+                            </div>
+                          }
+                        </div>
                       </div>
                     </div>
 
-                    <div class="flex gap-2">
-                      <select
-                        class="border-input bg-background h-9 w-20 rounded-md border px-3 py-1 text-sm shadow-sm"
-                        [(ngModel)]="player.selectedPos"
-                      >
-                        <option value="GK">GK</option>
-                        <option value="LB">LB</option>
-                        <option value="CB">CB</option>
-                        <option value="RB">RB</option>
-                        <option value="LM">LM</option>
-                        <option value="CM">CM</option>
-                        <option value="RM">RM</option>
-                        <option value="LW">LW</option>
-                        <option value="AM">AM</option>
-                        <option value="RW">RW</option>
-                        <option value="CF">CF</option>
-                        <option value="ST">ST</option>
-                      </select>
+                    <div class="flex flex-wrap items-center gap-2">
+                      @if (player.fantasy_id) {
+                        <button
+                          type="button"
+                          (click)="openFplStats(player)"
+                          class="border-input bg-background hover:bg-accent hover:text-accent-foreground inline-flex h-9 items-center gap-1.5 rounded-md border px-2.5 text-xs font-medium transition-colors shadow-xs cursor-pointer whitespace-nowrap"
+                          title="Статистика игрока в Fantasy Premier League"
+                        >
+                          <ng-icon name="lucideBarChart2" class="h-3.5 w-3.5 text-primary" />
+                          <span>Статистика FPL</span>
+                        </button>
+                      }
+
+                      <hlm-select [(ngModel)]="player.selectedPos" class="inline-block">
+                        <hlm-select-trigger class="h-9 w-24 text-xs font-semibold">
+                          <hlm-select-value />
+                        </hlm-select-trigger>
+                        <hlm-select-content *hlmSelectPortal class="min-w-36 max-h-60">
+                          @if (player.positions && player.positions.length > 0) {
+                            <hlm-select-label class="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold px-2 py-1">
+                              Профильные (TM)
+                            </hlm-select-label>
+                            <hlm-select-group>
+                              @for (pos of player.positions; track pos) {
+                                <hlm-select-item [value]="pos" class="text-xs font-semibold">
+                                  {{ pos }}
+                                </hlm-select-item>
+                              }
+                            </hlm-select-group>
+                            <hlm-select-separator />
+                            <hlm-select-label class="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold px-2 py-1">
+                              Все позиции
+                            </hlm-select-label>
+                            <hlm-select-group>
+                              @for (pos of allPositions; track pos) {
+                                @if (!player.positions.includes(pos)) {
+                                  <hlm-select-item [value]="pos" class="text-xs">
+                                    {{ pos }}
+                                  </hlm-select-item>
+                                }
+                              }
+                            </hlm-select-group>
+                          } @else {
+                            <hlm-select-group>
+                              @for (pos of allPositions; track pos) {
+                                <hlm-select-item [value]="pos" class="text-xs">
+                                  {{ pos }}
+                                </hlm-select-item>
+                              }
+                            </hlm-select-group>
+                          }
+                        </hlm-select-content>
+                      </hlm-select>
 
                       <input
                         type="number"
@@ -251,6 +327,24 @@ export default class DraftPage implements OnInit, OnDestroy {
   protected readonly picksService = inject(PicksService);
   protected readonly authService = inject(AuthService);
   private router = inject(Router);
+  private overlay = inject(Overlay);
+  private injector = inject(Injector);
+  private statsOverlayRef: OverlayRef | null = null;
+
+  protected readonly allPositions = [
+    'GK',
+    'LB',
+    'CB',
+    'RB',
+    'LM',
+    'CM',
+    'RM',
+    'LW',
+    'AM',
+    'RW',
+    'CF',
+    'ST',
+  ];
 
   searchQuery = '';
   searchResults = signal<PlayerSearchResult[]>([]);
@@ -298,6 +392,55 @@ export default class DraftPage implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.draftService.unsubscribeFromPicks();
+    if (this.statsOverlayRef) {
+      this.statsOverlayRef.dispose();
+      this.statsOverlayRef = null;
+    }
+  }
+
+  openFplStats(player: PlayerSearchResult) {
+    if (!player.fantasy_id) {
+      alert('У данного игрока отсутствует fantasy_id');
+      return;
+    }
+
+    if (this.statsOverlayRef) {
+      this.statsOverlayRef.dispose();
+      this.statsOverlayRef = null;
+    }
+
+    this.statsOverlayRef = this.overlay.create({
+      hasBackdrop: true,
+      backdropClass: 'cdk-overlay-dark-backdrop',
+      positionStrategy: this.overlay.position().global().centerHorizontally().centerVertically(),
+    });
+
+    this.statsOverlayRef.backdropClick().subscribe(() => {
+      this.statsOverlayRef?.dispose();
+      this.statsOverlayRef = null;
+    });
+
+    const customInjector = Injector.create({
+      parent: this.injector,
+      providers: [
+        { provide: OverlayRef, useValue: this.statsOverlayRef },
+        {
+          provide: FPL_STATS_MODAL_DATA,
+          useValue: {
+            playerName: player.name,
+            playerClub: player.club,
+            playerPhotoUrl: player.photo_url,
+            fantasyId: player.fantasy_id,
+            positions: player.positions,
+            tmPrice: player.tm_formatted,
+          },
+        },
+      ],
+    });
+
+    this.statsOverlayRef.attach(
+      new ComponentPortal(FplStatsModalComponent, undefined, customInjector),
+    );
   }
 
   isMyTurn(turn: 'hus' | 'saidhus' | null): boolean {
@@ -316,10 +459,13 @@ export default class DraftPage implements OnInit, OnDestroy {
       const results = (await this.draftService.searchPlayers(
         this.searchQuery,
       )) as PlayerSearchResult[];
-      // add default placeholders for pos and price
+      // set primary position from TM positions if available
       for (const p of results) {
-        p.selectedPos = 'GK';
-        p.selectedPrice = 5.0;
+        p.selectedPos = p.positions && p.positions.length > 0 ? p.positions[0] : 'CM';
+        p.selectedPrice =
+          p.market_value !== null && p.market_value !== undefined && p.market_value > 0
+            ? p.market_value
+            : 5.0;
       }
       this.searchResults.set(results);
     } catch (e) {
@@ -368,13 +514,7 @@ export default class DraftPage implements OnInit, OnDestroy {
 
   private sortPicks(picks: PicksModel[]) {
     const sorted = [...picks];
-    return sorted.sort((a, b) => {
-      // Primary sort: Position (asc)
-      const posDiff = this.positionOrder(a.position || '') - this.positionOrder(b.position || '');
-      if (posDiff !== 0) return posDiff;
-      // Secondary sort: Points (desc)
-      return b.points - a.points;
-    });
+    return sorted.sort((a, b) => (a.pick_order || 0) - (b.pick_order || 0));
   }
 
   private positionOrder(pos: string): number {

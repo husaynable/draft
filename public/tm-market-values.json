@@ -1,0 +1,3614 @@
+{
+  "1": {
+    "market_value_eur": 30000000,
+    "market_value_m": 30,
+    "formatted": "€30m",
+    "tm_name": "David Raya"
+  },
+  "2": {
+    "market_value_eur": 5000000,
+    "market_value_m": 5,
+    "formatted": "€5m",
+    "tm_name": "Kepa Arrizabalaga"
+  },
+  "3": {
+    "market_value_eur": 8000000,
+    "market_value_m": 8,
+    "formatted": "€8m",
+    "tm_name": "Illan Meslier"
+  },
+  "4": {
+    "market_value_eur": 75000000,
+    "market_value_m": 75,
+    "formatted": "€75m",
+    "tm_name": "Gabriel"
+  },
+  "5": {
+    "market_value_eur": 70000000,
+    "market_value_m": 70,
+    "formatted": "€70m",
+    "tm_name": "Jurriën Timber"
+  },
+  "6": {
+    "market_value_eur": 100000000,
+    "market_value_m": 100,
+    "formatted": "€100m",
+    "tm_name": "William Saliba"
+  },
+  "7": {
+    "market_value_eur": 45000000,
+    "market_value_m": 45,
+    "formatted": "€45m",
+    "tm_name": "Myles Lewis-Skelly"
+  },
+  "8": {
+    "market_value_eur": 55000000,
+    "market_value_m": 55,
+    "formatted": "€55m",
+    "tm_name": "Riccardo Calafiori"
+  },
+  "9": {
+    "market_value_eur": 50000000,
+    "market_value_m": 50,
+    "formatted": "€50m",
+    "tm_name": "Piero Hincapié"
+  },
+  "10": {
+    "market_value_eur": 30000000,
+    "market_value_m": 30,
+    "formatted": "€30m",
+    "tm_name": "Ben White"
+  },
+  "11": {
+    "market_value_eur": 40000000,
+    "market_value_m": 40,
+    "formatted": "€40m",
+    "tm_name": "Cristhian Mosquera"
+  },
+  "12": {
+    "market_value_eur": 110000000,
+    "market_value_m": 110,
+    "formatted": "€110m",
+    "tm_name": "Bukayo Saka"
+  },
+  "13": {
+    "market_value_eur": 120000000,
+    "market_value_m": 120,
+    "formatted": "€120m",
+    "tm_name": "Declan Rice"
+  },
+  "14": {
+    "market_value_eur": 65000000,
+    "market_value_m": 65,
+    "formatted": "€65m",
+    "tm_name": "Eberechi Eze"
+  },
+  "15": {
+    "market_value_eur": 65000000,
+    "market_value_m": 65,
+    "formatted": "€65m",
+    "tm_name": "Martin Ødegaard"
+  },
+  "16": {
+    "market_value_eur": 50000000,
+    "market_value_m": 50,
+    "formatted": "€50m",
+    "tm_name": "Noni Madueke"
+  },
+  "17": {
+    "market_value_eur": 25000000,
+    "market_value_m": 25,
+    "formatted": "€25m",
+    "tm_name": "Mikel Merino"
+  },
+  "18": {
+    "market_value_eur": 45000000,
+    "market_value_m": 45,
+    "formatted": "€45m",
+    "tm_name": "Gabriel Martinelli"
+  },
+  "19": {
+    "market_value_eur": 75000000,
+    "market_value_m": 75,
+    "formatted": "€75m",
+    "tm_name": "Martín Zubimendi"
+  },
+  "20": {
+    "market_value_eur": 30000000,
+    "market_value_m": 30,
+    "formatted": "€30m",
+    "tm_name": "Max Dowman"
+  },
+  "21": {
+    "market_value_eur": 5000000,
+    "market_value_m": 5,
+    "formatted": "€5m",
+    "tm_name": "Christian Nørgaard"
+  },
+  "22": {
+    "market_value_eur": 35000000,
+    "market_value_m": 35,
+    "formatted": "€35m",
+    "tm_name": "Ethan Nwaneri"
+  },
+  "24": {
+    "market_value_eur": 8000000,
+    "market_value_m": 8,
+    "formatted": "€8m",
+    "tm_name": "Reiss Nelson"
+  },
+  "25": {
+    "market_value_eur": 65000000,
+    "market_value_m": 65,
+    "formatted": "€65m",
+    "tm_name": "Viktor Gyökeres"
+  },
+  "26": {
+    "market_value_eur": 55000000,
+    "market_value_m": 55,
+    "formatted": "€55m",
+    "tm_name": "Kai Havertz"
+  },
+  "27": {
+    "market_value_eur": 17000000,
+    "market_value_m": 17,
+    "formatted": "€17m",
+    "tm_name": "Gabriel Jesus"
+  },
+  "28": {
+    "market_value_eur": 12000000,
+    "market_value_m": 12,
+    "formatted": "€12m",
+    "tm_name": "Emiliano Martínez"
+  },
+  "29": {
+    "market_value_eur": 1500000,
+    "market_value_m": 2,
+    "formatted": "€2m",
+    "tm_name": "Marco Bizot"
+  },
+  "30": {
+    "market_value_eur": 6000000,
+    "market_value_m": 6,
+    "formatted": "€6m",
+    "tm_name": "Lucas Digne"
+  },
+  "31": {
+    "market_value_eur": 40000000,
+    "market_value_m": 40,
+    "formatted": "€40m",
+    "tm_name": "Ezri Konsa"
+  },
+  "32": {
+    "market_value_eur": 22000000,
+    "market_value_m": 22,
+    "formatted": "€22m",
+    "tm_name": "Matty Cash"
+  },
+  "33": {
+    "market_value_eur": 3000000,
+    "market_value_m": 3,
+    "formatted": "€3m",
+    "tm_name": "Tyrone Mings"
+  },
+  "34": {
+    "market_value_eur": 20000000,
+    "market_value_m": 20,
+    "formatted": "€20m",
+    "tm_name": "Pau Torres"
+  },
+  "35": {
+    "market_value_eur": 18000000,
+    "market_value_m": 18,
+    "formatted": "€18m",
+    "tm_name": "Lamare Bogarde"
+  },
+  "36": {
+    "market_value_eur": 30000000,
+    "market_value_m": 30,
+    "formatted": "€30m",
+    "tm_name": "Ian Maatsen"
+  },
+  "37": {
+    "market_value_eur": 5000000,
+    "market_value_m": 5,
+    "formatted": "€5m",
+    "tm_name": "Victor Lindelöf"
+  },
+  "38": {
+    "market_value_eur": 6000000,
+    "market_value_m": 6,
+    "formatted": "€6m",
+    "tm_name": "Andrés García"
+  },
+  "39": {
+    "market_value_eur": 6000000,
+    "market_value_m": 6,
+    "formatted": "€6m",
+    "tm_name": "Kosta Nedeljkovic"
+  },
+  "40": {
+    "market_value_eur": 90000000,
+    "market_value_m": 90,
+    "formatted": "€90m",
+    "tm_name": "Morgan Rogers"
+  },
+  "41": {
+    "market_value_eur": 16000000,
+    "market_value_m": 16,
+    "formatted": "€16m",
+    "tm_name": "Emiliano Buendía"
+  },
+  "42": {
+    "market_value_eur": 25000000,
+    "market_value_m": 25,
+    "formatted": "€25m",
+    "tm_name": "Evann Guessand"
+  },
+  "43": {
+    "market_value_eur": 30000000,
+    "market_value_m": 30,
+    "formatted": "€30m",
+    "tm_name": "Youri Tielemans"
+  },
+  "44": {
+    "market_value_eur": 14000000,
+    "market_value_m": 14,
+    "formatted": "€14m",
+    "tm_name": "Leon Bailey"
+  },
+  "45": {
+    "market_value_eur": 13000000,
+    "market_value_m": 13,
+    "formatted": "€13m",
+    "tm_name": "John McGinn"
+  },
+  "46": {
+    "market_value_eur": 4000000,
+    "market_value_m": 4,
+    "formatted": "€4m",
+    "tm_name": "Ross Barkley"
+  },
+  "47": {
+    "market_value_eur": 40000000,
+    "market_value_m": 40,
+    "formatted": "€40m",
+    "tm_name": "Boubacar Kamara"
+  },
+  "48": {
+    "market_value_eur": 45000000,
+    "market_value_m": 45,
+    "formatted": "€45m",
+    "tm_name": "Amadou Onana"
+  },
+  "49": {
+    "market_value_eur": 6500000,
+    "market_value_m": 7,
+    "formatted": "€7m",
+    "tm_name": "Samuel Iling-Junior"
+  },
+  "50": {
+    "market_value_eur": 2000000,
+    "market_value_m": 2,
+    "formatted": "€2m",
+    "tm_name": "Bradley Burrowes"
+  },
+  "52": {
+    "market_value_eur": 10000000,
+    "market_value_m": 10,
+    "formatted": "€10m",
+    "tm_name": "Alysson"
+  },
+  "53": {
+    "market_value_eur": 50000000,
+    "market_value_m": 50,
+    "formatted": "€50m",
+    "tm_name": "Johan Manzambi"
+  },
+  "54": {
+    "market_value_eur": 40000000,
+    "market_value_m": 40,
+    "formatted": "€40m",
+    "tm_name": "João Gomes"
+  },
+  "55": {
+    "market_value_eur": 25000000,
+    "market_value_m": 25,
+    "formatted": "€25m",
+    "tm_name": "Ollie Watkins"
+  },
+  "56": {
+    "market_value_eur": 18000000,
+    "market_value_m": 18,
+    "formatted": "€18m",
+    "tm_name": "Tammy Abraham"
+  },
+  "57": {
+    "market_value_eur": 28000000,
+    "market_value_m": 28,
+    "formatted": "€28m",
+    "tm_name": "Djordje Petrovic"
+  },
+  "58": {
+    "market_value_eur": 400000,
+    "market_value_m": 0,
+    "formatted": "€400k",
+    "tm_name": "Fraser Forster"
+  },
+  "59": {
+    "market_value_eur": 350000,
+    "market_value_m": 0,
+    "formatted": "€350k",
+    "tm_name": "Will Dennis"
+  },
+  "60": {
+    "market_value_eur": 23000000,
+    "market_value_m": 23,
+    "formatted": "€23m",
+    "tm_name": "James Hill"
+  },
+  "61": {
+    "market_value_eur": 30000000,
+    "market_value_m": 30,
+    "formatted": "€30m",
+    "tm_name": "Adrien Truffert"
+  },
+  "62": {
+    "market_value_eur": 25000000,
+    "market_value_m": 25,
+    "formatted": "€25m",
+    "tm_name": "Bafodé Diakité"
+  },
+  "63": {
+    "market_value_eur": 20000000,
+    "market_value_m": 20,
+    "formatted": "€20m",
+    "tm_name": "Veljko Milosavljevic"
+  },
+  "64": {
+    "market_value_eur": 300000,
+    "market_value_m": 0,
+    "formatted": "€300k",
+    "tm_name": "Adam Smith"
+  },
+  "65": {
+    "market_value_eur": 8000000,
+    "market_value_m": 8,
+    "formatted": "€8m",
+    "tm_name": "Julián Araujo"
+  },
+  "66": {
+    "market_value_eur": 8000000,
+    "market_value_m": 8,
+    "formatted": "€8m",
+    "tm_name": "Julio Soler"
+  },
+  "67": {
+    "market_value_eur": 60000000,
+    "market_value_m": 60,
+    "formatted": "€60m",
+    "tm_name": "Rayan"
+  },
+  "68": {
+    "market_value_eur": 25000000,
+    "market_value_m": 25,
+    "formatted": "€25m",
+    "tm_name": "Marcus Tavernier"
+  },
+  "69": {
+    "market_value_eur": 50000000,
+    "market_value_m": 50,
+    "formatted": "€50m",
+    "tm_name": "Alex Scott"
+  },
+  "70": {
+    "market_value_eur": 25000000,
+    "market_value_m": 25,
+    "formatted": "€25m",
+    "tm_name": "Justin Kluivert"
+  },
+  "71": {
+    "market_value_eur": 11000000,
+    "market_value_m": 11,
+    "formatted": "€11m",
+    "tm_name": "Lewis Cook"
+  },
+  "72": {
+    "market_value_eur": 15000000,
+    "market_value_m": 15,
+    "formatted": "€15m",
+    "tm_name": "Ben Gannon-Doak"
+  },
+  "73": {
+    "market_value_eur": 25000000,
+    "market_value_m": 25,
+    "formatted": "€25m",
+    "tm_name": "Tyler Adams"
+  },
+  "74": {
+    "market_value_eur": 12000000,
+    "market_value_m": 12,
+    "formatted": "€12m",
+    "tm_name": "David Brooks"
+  },
+  "75": {
+    "market_value_eur": 8000000,
+    "market_value_m": 8,
+    "formatted": "€8m",
+    "tm_name": "Ryan Christie"
+  },
+  "76": {
+    "market_value_eur": 12000000,
+    "market_value_m": 12,
+    "formatted": "€12m",
+    "tm_name": "Alex Tóth"
+  },
+  "77": {
+    "market_value_eur": 20000000,
+    "market_value_m": 20,
+    "formatted": "€20m",
+    "tm_name": "Amine Adli"
+  },
+  "78": {
+    "market_value_eur": 70000000,
+    "market_value_m": 70,
+    "formatted": "€70m",
+    "tm_name": "Junior Kroupi"
+  },
+  "79": {
+    "market_value_eur": 35000000,
+    "market_value_m": 35,
+    "formatted": "€35m",
+    "tm_name": "Evanilson"
+  },
+  "80": {
+    "market_value_eur": 7000000,
+    "market_value_m": 7,
+    "formatted": "€7m",
+    "tm_name": "Enes Ünal"
+  },
+  "81": {
+    "market_value_eur": 10000000,
+    "market_value_m": 10,
+    "formatted": "€10m",
+    "tm_name": "Álvaro Rodríguez"
+  },
+  "82": {
+    "market_value_eur": 28000000,
+    "market_value_m": 28,
+    "formatted": "€28m",
+    "tm_name": "Caoimhín Kelleher"
+  },
+  "83": {
+    "market_value_eur": 2500000,
+    "market_value_m": 3,
+    "formatted": "€3m",
+    "tm_name": "Hákon Valdimarsson"
+  },
+  "84": {
+    "market_value_eur": 30000000,
+    "market_value_m": 30,
+    "formatted": "€30m",
+    "tm_name": "Nathan Collins"
+  },
+  "85": {
+    "market_value_eur": 32000000,
+    "market_value_m": 32,
+    "formatted": "€32m",
+    "tm_name": "Sepp van den Berg"
+  },
+  "86": {
+    "market_value_eur": 25000000,
+    "market_value_m": 25,
+    "formatted": "€25m",
+    "tm_name": "Keane Lewis-Potter"
+  },
+  "87": {
+    "market_value_eur": 18000000,
+    "market_value_m": 18,
+    "formatted": "€18m",
+    "tm_name": "Kristoffer Ajer"
+  },
+  "88": {
+    "market_value_eur": 40000000,
+    "market_value_m": 40,
+    "formatted": "€40m",
+    "tm_name": "Michael Kayode"
+  },
+  "89": {
+    "market_value_eur": 13000000,
+    "market_value_m": 13,
+    "formatted": "€13m",
+    "tm_name": "Rico Henry"
+  },
+  "90": {
+    "market_value_eur": 16000000,
+    "market_value_m": 16,
+    "formatted": "€16m",
+    "tm_name": "Aaron Hickey"
+  },
+  "91": {
+    "market_value_eur": 3000000,
+    "market_value_m": 3,
+    "formatted": "€3m",
+    "tm_name": "Ethan Pinnock"
+  },
+  "92": {
+    "market_value_eur": 600000,
+    "market_value_m": 1,
+    "formatted": "€1m",
+    "tm_name": "Ji-soo Kim"
+  },
+  "93": {
+    "market_value_eur": 18000000,
+    "market_value_m": 18,
+    "formatted": "€18m",
+    "tm_name": "Jannik Schuster"
+  },
+  "94": {
+    "market_value_eur": 35000000,
+    "market_value_m": 35,
+    "formatted": "€35m",
+    "tm_name": "Kevin Schade"
+  },
+  "95": {
+    "market_value_eur": 35000000,
+    "market_value_m": 35,
+    "formatted": "€35m",
+    "tm_name": "Dango Ouattara"
+  },
+  "96": {
+    "market_value_eur": 30000000,
+    "market_value_m": 30,
+    "formatted": "€30m",
+    "tm_name": "Mikkel Damsgaard"
+  },
+  "97": {
+    "market_value_eur": 10000000,
+    "market_value_m": 10,
+    "formatted": "€10m",
+    "tm_name": "Mathias Jensen"
+  },
+  "98": {
+    "market_value_eur": 16000000,
+    "market_value_m": 16,
+    "formatted": "€16m",
+    "tm_name": "Vitaly Janelt"
+  },
+  "99": {
+    "market_value_eur": 15000000,
+    "market_value_m": 15,
+    "formatted": "€15m",
+    "tm_name": "Antoni Milambo"
+  },
+  "100": {
+    "market_value_eur": 8000000,
+    "market_value_m": 8,
+    "formatted": "€8m",
+    "tm_name": "Fábio Carvalho"
+  },
+  "101": {
+    "market_value_eur": 1200000,
+    "market_value_m": 1,
+    "formatted": "€1m",
+    "tm_name": "Jordan Henderson"
+  },
+  "102": {
+    "market_value_eur": 10000000,
+    "market_value_m": 10,
+    "formatted": "€10m",
+    "tm_name": "Yegor Yarmolyuk"
+  },
+  "103": {
+    "market_value_eur": 1500000,
+    "market_value_m": 2,
+    "formatted": "€2m",
+    "tm_name": "Josh Dasilva"
+  },
+  "104": {
+    "market_value_eur": 8000000,
+    "market_value_m": 8,
+    "formatted": "€8m",
+    "tm_name": "Frank Onyeka"
+  },
+  "105": {
+    "market_value_eur": 20000000,
+    "market_value_m": 20,
+    "formatted": "€20m",
+    "tm_name": "Jaidon Anthony"
+  },
+  "106": {
+    "market_value_eur": 65000000,
+    "market_value_m": 65,
+    "formatted": "€65m",
+    "tm_name": "Igor Thiago"
+  },
+  "107": {
+    "market_value_eur": 8000000,
+    "market_value_m": 8,
+    "formatted": "€8m",
+    "tm_name": "Kaye Furo"
+  },
+  "108": {
+    "market_value_eur": 4000000,
+    "market_value_m": 4,
+    "formatted": "€4m",
+    "tm_name": "Callum Wilson"
+  },
+  "109": {
+    "market_value_eur": 40000000,
+    "market_value_m": 40,
+    "formatted": "€40m",
+    "tm_name": "Bart Verbruggen"
+  },
+  "110": {
+    "market_value_eur": 16000000,
+    "market_value_m": 16,
+    "formatted": "€16m",
+    "tm_name": "Carl Rushworth"
+  },
+  "111": {
+    "market_value_eur": 500000,
+    "market_value_m": 1,
+    "formatted": "€1m",
+    "tm_name": "Jason Steele"
+  },
+  "112": {
+    "market_value_eur": 45000000,
+    "market_value_m": 45,
+    "formatted": "€45m",
+    "tm_name": "Jan Paul van Hecke"
+  },
+  "113": {
+    "market_value_eur": 35000000,
+    "market_value_m": 35,
+    "formatted": "€35m",
+    "tm_name": "Ferdi Kadıoğlu"
+  },
+  "114": {
+    "market_value_eur": 15000000,
+    "market_value_m": 15,
+    "formatted": "€15m",
+    "tm_name": "Olivier Boscagli"
+  },
+  "115": {
+    "market_value_eur": 22000000,
+    "market_value_m": 22,
+    "formatted": "€22m",
+    "tm_name": "Maxim De Cuyper"
+  },
+  "116": {
+    "market_value_eur": 3500000,
+    "market_value_m": 4,
+    "formatted": "€4m",
+    "tm_name": "Lewis Dunk"
+  },
+  "117": {
+    "market_value_eur": 18000000,
+    "market_value_m": 18,
+    "formatted": "€18m",
+    "tm_name": "Diego Coppola"
+  },
+  "120": {
+    "market_value_eur": 900000,
+    "market_value_m": 1,
+    "formatted": "€1m",
+    "tm_name": "Michael Svoboda"
+  },
+  "121": {
+    "market_value_eur": 22000000,
+    "market_value_m": 22,
+    "formatted": "€22m",
+    "tm_name": "Kaoru Mitoma"
+  },
+  "122": {
+    "market_value_eur": 45000000,
+    "market_value_m": 45,
+    "formatted": "€45m",
+    "tm_name": "Yankuba Minteh"
+  },
+  "123": {
+    "market_value_eur": 28000000,
+    "market_value_m": 28,
+    "formatted": "€28m",
+    "tm_name": "Jack Hinshelwood"
+  },
+  "124": {
+    "market_value_eur": 2500000,
+    "market_value_m": 3,
+    "formatted": "€3m",
+    "tm_name": "Pascal Groß"
+  },
+  "125": {
+    "market_value_eur": 30000000,
+    "market_value_m": 30,
+    "formatted": "€30m",
+    "tm_name": "Georginio Rutter"
+  },
+  "126": {
+    "market_value_eur": 18000000,
+    "market_value_m": 18,
+    "formatted": "€18m",
+    "tm_name": "Matt O'Riley"
+  },
+  "127": {
+    "market_value_eur": 25000000,
+    "market_value_m": 25,
+    "formatted": "€25m",
+    "tm_name": "Diego Gómez"
+  },
+  "128": {
+    "market_value_eur": 12000000,
+    "market_value_m": 12,
+    "formatted": "€12m",
+    "tm_name": "Facundo Buonanotte"
+  },
+  "129": {
+    "market_value_eur": 35000000,
+    "market_value_m": 35,
+    "formatted": "€35m",
+    "tm_name": "Yasin Ayari"
+  },
+  "130": {
+    "market_value_eur": 25000000,
+    "market_value_m": 25,
+    "formatted": "€25m",
+    "tm_name": "Mats Wieffer"
+  },
+  "131": {
+    "market_value_eur": 55000000,
+    "market_value_m": 55,
+    "formatted": "€55m",
+    "tm_name": "Carlos Baleba"
+  },
+  "132": {
+    "market_value_eur": 300000,
+    "market_value_m": 0,
+    "formatted": "€300k",
+    "tm_name": "Harry Howell"
+  },
+  "133": {
+    "market_value_eur": 7000000,
+    "market_value_m": 7,
+    "formatted": "€7m",
+    "tm_name": "Tom Watson"
+  },
+  "135": {
+    "market_value_eur": 500000,
+    "market_value_m": 1,
+    "formatted": "€1m",
+    "tm_name": "Zadok Yohanna"
+  },
+  "136": {
+    "market_value_eur": 3000000,
+    "market_value_m": 3,
+    "formatted": "€3m",
+    "tm_name": "Danny Welbeck"
+  },
+  "137": {
+    "market_value_eur": 18000000,
+    "market_value_m": 18,
+    "formatted": "€18m",
+    "tm_name": "Stefanos Tzimas"
+  },
+  "138": {
+    "market_value_eur": 25000000,
+    "market_value_m": 25,
+    "formatted": "€25m",
+    "tm_name": "Charalampos Kostoulas"
+  },
+  "139": {
+    "market_value_eur": 20000000,
+    "market_value_m": 20,
+    "formatted": "€20m",
+    "tm_name": "Evan Ferguson"
+  },
+  "140": {
+    "market_value_eur": 22000000,
+    "market_value_m": 22,
+    "formatted": "€22m",
+    "tm_name": "Robert Sánchez"
+  },
+  "141": {
+    "market_value_eur": 20000000,
+    "market_value_m": 20,
+    "formatted": "€20m",
+    "tm_name": "Filip Jørgensen"
+  },
+  "142": {
+    "market_value_eur": 60000000,
+    "market_value_m": 60,
+    "formatted": "€60m",
+    "tm_name": "Reece James"
+  },
+  "143": {
+    "market_value_eur": 40000000,
+    "market_value_m": 40,
+    "formatted": "€40m",
+    "tm_name": "Trevoh Chalobah"
+  },
+  "144": {
+    "market_value_eur": 35000000,
+    "market_value_m": 35,
+    "formatted": "€35m",
+    "tm_name": "Malo Gusto"
+  },
+  "145": {
+    "market_value_eur": 28000000,
+    "market_value_m": 28,
+    "formatted": "€28m",
+    "tm_name": "Wesley Fofana"
+  },
+  "146": {
+    "market_value_eur": 15000000,
+    "market_value_m": 15,
+    "formatted": "€15m",
+    "tm_name": "Benoît Badiashile"
+  },
+  "147": {
+    "market_value_eur": 16000000,
+    "market_value_m": 16,
+    "formatted": "€16m",
+    "tm_name": "Tosin Adarabioyo"
+  },
+  "148": {
+    "market_value_eur": 40000000,
+    "market_value_m": 40,
+    "formatted": "€40m",
+    "tm_name": "Jorrel Hato"
+  },
+  "149": {
+    "market_value_eur": 50000000,
+    "market_value_m": 50,
+    "formatted": "€50m",
+    "tm_name": "Levi Colwill"
+  },
+  "150": {
+    "market_value_eur": 22000000,
+    "market_value_m": 22,
+    "formatted": "€22m",
+    "tm_name": "Mamadou Sarr"
+  },
+  "151": {
+    "market_value_eur": 25000000,
+    "market_value_m": 25,
+    "formatted": "€25m",
+    "tm_name": "Josh Acheampong"
+  },
+  "152": {
+    "market_value_eur": 35000000,
+    "market_value_m": 35,
+    "formatted": "€35m",
+    "tm_name": "Marco Palestra"
+  },
+  "153": {
+    "market_value_eur": 15000000,
+    "market_value_m": 15,
+    "formatted": "€15m",
+    "tm_name": "Axel Disasi"
+  },
+  "154": {
+    "market_value_eur": 100000000,
+    "market_value_m": 100,
+    "formatted": "€100m",
+    "tm_name": "Cole Palmer"
+  },
+  "155": {
+    "market_value_eur": 90000000,
+    "market_value_m": 90,
+    "formatted": "€90m",
+    "tm_name": "Enzo Fernández"
+  },
+  "156": {
+    "market_value_eur": 60000000,
+    "market_value_m": 60,
+    "formatted": "€60m",
+    "tm_name": "Pedro Neto"
+  },
+  "157": {
+    "market_value_eur": 80000000,
+    "market_value_m": 80,
+    "formatted": "€80m",
+    "tm_name": "Estêvão"
+  },
+  "158": {
+    "market_value_eur": 30000000,
+    "market_value_m": 30,
+    "formatted": "€30m",
+    "tm_name": "Jamie Gittens"
+  },
+  "159": {
+    "market_value_eur": 100000000,
+    "market_value_m": 100,
+    "formatted": "€100m",
+    "tm_name": "Moisés Caicedo"
+  },
+  "160": {
+    "market_value_eur": 28000000,
+    "market_value_m": 28,
+    "formatted": "€28m",
+    "tm_name": "Alejandro Garnacho"
+  },
+  "161": {
+    "market_value_eur": 22000000,
+    "market_value_m": 22,
+    "formatted": "€22m",
+    "tm_name": "Roméo Lavia"
+  },
+  "163": {
+    "market_value_eur": 15000000,
+    "market_value_m": 15,
+    "formatted": "€15m",
+    "tm_name": "Dário Essugo"
+  },
+  "164": {
+    "market_value_eur": 42000000,
+    "market_value_m": 42,
+    "formatted": "€42m",
+    "tm_name": "Geovany Quenda"
+  },
+  "165": {
+    "market_value_eur": 80000000,
+    "market_value_m": 80,
+    "formatted": "€80m",
+    "tm_name": "João Pedro"
+  },
+  "166": {
+    "market_value_eur": 40000000,
+    "market_value_m": 40,
+    "formatted": "€40m",
+    "tm_name": "Nicolas Jackson"
+  },
+  "167": {
+    "market_value_eur": 28000000,
+    "market_value_m": 28,
+    "formatted": "€28m",
+    "tm_name": "Liam Delap"
+  },
+  "168": {
+    "market_value_eur": 12000000,
+    "market_value_m": 12,
+    "formatted": "€12m",
+    "tm_name": "Marc Guiu"
+  },
+  "169": {
+    "market_value_eur": 800000,
+    "market_value_m": 1,
+    "formatted": "€1m",
+    "tm_name": "Shumaira Mheuka"
+  },
+  "170": {
+    "market_value_eur": 25000000,
+    "market_value_m": 25,
+    "formatted": "€25m",
+    "tm_name": "Emmanuel Emegha"
+  },
+  "171": {
+    "market_value_eur": 2000000,
+    "market_value_m": 2,
+    "formatted": "€2m",
+    "tm_name": "Oliver Dovin"
+  },
+  "173": {
+    "market_value_eur": 2000000,
+    "market_value_m": 2,
+    "formatted": "€2m",
+    "tm_name": "Bobby Thomas"
+  },
+  "174": {
+    "market_value_eur": 2500000,
+    "market_value_m": 3,
+    "formatted": "€3m",
+    "tm_name": "Liam Kitching"
+  },
+  "175": {
+    "market_value_eur": 5000000,
+    "market_value_m": 5,
+    "formatted": "€5m",
+    "tm_name": "Milan van Ewijk"
+  },
+  "176": {
+    "market_value_eur": 9000000,
+    "market_value_m": 9,
+    "formatted": "€9m",
+    "tm_name": "Jay Dasilva"
+  },
+  "177": {
+    "market_value_eur": 2200000,
+    "market_value_m": 2,
+    "formatted": "€2m",
+    "tm_name": "Kaine Kesler-Hayden"
+  },
+  "178": {
+    "market_value_eur": 1000000,
+    "market_value_m": 1,
+    "formatted": "€1m",
+    "tm_name": "Jake Bidwell"
+  },
+  "179": {
+    "market_value_eur": 3000000,
+    "market_value_m": 3,
+    "formatted": "€3m",
+    "tm_name": "Joel Latibeaudiere"
+  },
+  "180": {
+    "market_value_eur": 2000000,
+    "market_value_m": 2,
+    "formatted": "€2m",
+    "tm_name": "Luke Woolfenden"
+  },
+  "182": {
+    "market_value_eur": 10000000,
+    "market_value_m": 10,
+    "formatted": "€10m",
+    "tm_name": "Aurèle Amenda"
+  },
+  "183": {
+    "market_value_eur": 5000000,
+    "market_value_m": 5,
+    "formatted": "€5m",
+    "tm_name": "Jack Rudoni"
+  },
+  "184": {
+    "market_value_eur": 7000000,
+    "market_value_m": 7,
+    "formatted": "€7m",
+    "tm_name": "Matt Grimes"
+  },
+  "185": {
+    "market_value_eur": 1800000,
+    "market_value_m": 2,
+    "formatted": "€2m",
+    "tm_name": "Tatsuhiro Sakamoto"
+  },
+  "186": {
+    "market_value_eur": 4000000,
+    "market_value_m": 4,
+    "formatted": "€4m",
+    "tm_name": "Ephron Mason-Clark"
+  },
+  "187": {
+    "market_value_eur": 2500000,
+    "market_value_m": 3,
+    "formatted": "€3m",
+    "tm_name": "Josh Eccles"
+  },
+  "188": {
+    "market_value_eur": 1200000,
+    "market_value_m": 1,
+    "formatted": "€1m",
+    "tm_name": "Victor Torp"
+  },
+  "190": {
+    "market_value_eur": 13000000,
+    "market_value_m": 13,
+    "formatted": "€13m",
+    "tm_name": "Loum Tchaouna"
+  },
+  "192": {
+    "market_value_eur": 500000,
+    "market_value_m": 1,
+    "formatted": "€1m",
+    "tm_name": "Kai Andrews"
+  },
+  "193": {
+    "market_value_eur": 16000000,
+    "market_value_m": 16,
+    "formatted": "€16m",
+    "tm_name": "Haji Wright"
+  },
+  "194": {
+    "market_value_eur": 3500000,
+    "market_value_m": 4,
+    "formatted": "€4m",
+    "tm_name": "Brandon Thomas-Asante"
+  },
+  "195": {
+    "market_value_eur": 6000000,
+    "market_value_m": 6,
+    "formatted": "€6m",
+    "tm_name": "Ellis Simms"
+  },
+  "196": {
+    "market_value_eur": 150000,
+    "market_value_m": 0,
+    "formatted": "€150k",
+    "tm_name": "Jahnoah Markelo"
+  },
+  "197": {
+    "market_value_eur": 1500000,
+    "market_value_m": 2,
+    "formatted": "€2m",
+    "tm_name": "Norman Bassette"
+  },
+  "198": {
+    "market_value_eur": 28000000,
+    "market_value_m": 28,
+    "formatted": "€28m",
+    "tm_name": "Dean Henderson"
+  },
+  "199": {
+    "market_value_eur": 4000000,
+    "market_value_m": 4,
+    "formatted": "€4m",
+    "tm_name": "Walter Benítez"
+  },
+  "200": {
+    "market_value_eur": 50000000,
+    "market_value_m": 50,
+    "formatted": "€50m",
+    "tm_name": "Maxence Lacroix"
+  },
+  "201": {
+    "market_value_eur": 22000000,
+    "market_value_m": 22,
+    "formatted": "€22m",
+    "tm_name": "Daniel Muñoz"
+  },
+  "202": {
+    "market_value_eur": 28000000,
+    "market_value_m": 28,
+    "formatted": "€28m",
+    "tm_name": "Chris Richards"
+  },
+  "203": {
+    "market_value_eur": 28000000,
+    "market_value_m": 28,
+    "formatted": "€28m",
+    "tm_name": "Jaydee Canvot"
+  },
+  "204": {
+    "market_value_eur": 25000000,
+    "market_value_m": 25,
+    "formatted": "€25m",
+    "tm_name": "Tyrick Mitchell"
+  },
+  "205": {
+    "market_value_eur": 3000000,
+    "market_value_m": 3,
+    "formatted": "€3m",
+    "tm_name": "Borna Sosa"
+  },
+  "206": {
+    "market_value_eur": 15000000,
+    "market_value_m": 15,
+    "formatted": "€15m",
+    "tm_name": "Chadi Riad"
+  },
+  "207": {
+    "market_value_eur": 18000000,
+    "market_value_m": 18,
+    "formatted": "€18m",
+    "tm_name": "Óscar Mingueza"
+  },
+  "208": {
+    "market_value_eur": 40000000,
+    "market_value_m": 40,
+    "formatted": "€40m",
+    "tm_name": "Ismaïla Sarr"
+  },
+  "209": {
+    "market_value_eur": 30000000,
+    "market_value_m": 30,
+    "formatted": "€30m",
+    "tm_name": "Brennan Johnson"
+  },
+  "210": {
+    "market_value_eur": 70000000,
+    "market_value_m": 70,
+    "formatted": "€70m",
+    "tm_name": "Adam Wharton"
+  },
+  "212": {
+    "market_value_eur": 5000000,
+    "market_value_m": 5,
+    "formatted": "€5m",
+    "tm_name": "Will Hughes"
+  },
+  "213": {
+    "market_value_eur": 6000000,
+    "market_value_m": 6,
+    "formatted": "€6m",
+    "tm_name": "Jefferson Lerma"
+  },
+  "214": {
+    "market_value_eur": 10000000,
+    "market_value_m": 10,
+    "formatted": "€10m",
+    "tm_name": "Daichi Kamada"
+  },
+  "215": {
+    "market_value_eur": 12000000,
+    "market_value_m": 12,
+    "formatted": "€12m",
+    "tm_name": "Justin Devenny"
+  },
+  "216": {
+    "market_value_eur": 10000000,
+    "market_value_m": 10,
+    "formatted": "€10m",
+    "tm_name": "Romain Esse"
+  },
+  "218": {
+    "market_value_eur": 10000000,
+    "market_value_m": 10,
+    "formatted": "€10m",
+    "tm_name": "Cheick Doucouré"
+  },
+  "219": {
+    "market_value_eur": 6000000,
+    "market_value_m": 6,
+    "formatted": "€6m",
+    "tm_name": "Jesurun Rak-Sakyi"
+  },
+  "220": {
+    "market_value_eur": 300000,
+    "market_value_m": 0,
+    "formatted": "€300k",
+    "tm_name": "Rio Cardines"
+  },
+  "222": {
+    "market_value_eur": 40000000,
+    "market_value_m": 40,
+    "formatted": "€40m",
+    "tm_name": "Jørgen Strand Larsen"
+  },
+  "223": {
+    "market_value_eur": 30000000,
+    "market_value_m": 30,
+    "formatted": "€30m",
+    "tm_name": "Jean-Philippe Mateta"
+  },
+  "224": {
+    "market_value_eur": 10000000,
+    "market_value_m": 10,
+    "formatted": "€10m",
+    "tm_name": "Eddie Nketiah"
+  },
+  "225": {
+    "market_value_eur": 12000000,
+    "market_value_m": 12,
+    "formatted": "€12m",
+    "tm_name": "Christantus Uche"
+  },
+  "226": {
+    "market_value_eur": 13000000,
+    "market_value_m": 13,
+    "formatted": "€13m",
+    "tm_name": "Jordan Pickford"
+  },
+  "227": {
+    "market_value_eur": 3000000,
+    "market_value_m": 3,
+    "formatted": "€3m",
+    "tm_name": "Mark Travers"
+  },
+  "228": {
+    "market_value_eur": 100000,
+    "market_value_m": 0,
+    "formatted": "€100k",
+    "tm_name": "Tom King"
+  },
+  "229": {
+    "market_value_eur": 5000000,
+    "market_value_m": 5,
+    "formatted": "€5m",
+    "tm_name": "James Tarkowski"
+  },
+  "230": {
+    "market_value_eur": 40000000,
+    "market_value_m": 40,
+    "formatted": "€40m",
+    "tm_name": "Jarrad Branthwaite"
+  },
+  "231": {
+    "market_value_eur": 3000000,
+    "market_value_m": 3,
+    "formatted": "€3m",
+    "tm_name": "Michael Keane"
+  },
+  "232": {
+    "market_value_eur": 18000000,
+    "market_value_m": 18,
+    "formatted": "€18m",
+    "tm_name": "Jake O'Brien"
+  },
+  "233": {
+    "market_value_eur": 25000000,
+    "market_value_m": 25,
+    "formatted": "€25m",
+    "tm_name": "Vitaliy Mykolenko"
+  },
+  "234": {
+    "market_value_eur": 10000000,
+    "market_value_m": 10,
+    "formatted": "€10m",
+    "tm_name": "Nathan Patterson"
+  },
+  "235": {
+    "market_value_eur": 6000000,
+    "market_value_m": 6,
+    "formatted": "€6m",
+    "tm_name": "Adam Aznou"
+  },
+  "236": {
+    "market_value_eur": 35000000,
+    "market_value_m": 35,
+    "formatted": "€35m",
+    "tm_name": "Kiernan Dewsbury-Hall"
+  },
+  "237": {
+    "market_value_eur": 55000000,
+    "market_value_m": 55,
+    "formatted": "€55m",
+    "tm_name": "Iliman Ndiaye"
+  },
+  "238": {
+    "market_value_eur": 20000000,
+    "market_value_m": 20,
+    "formatted": "€20m",
+    "tm_name": "Jack Grealish"
+  },
+  "239": {
+    "market_value_eur": 45000000,
+    "market_value_m": 45,
+    "formatted": "€45m",
+    "tm_name": "James Garner"
+  },
+  "240": {
+    "market_value_eur": 18000000,
+    "market_value_m": 18,
+    "formatted": "€18m",
+    "tm_name": "Tim Iroegbunam"
+  },
+  "241": {
+    "market_value_eur": 18000000,
+    "market_value_m": 18,
+    "formatted": "€18m",
+    "tm_name": "Dwight McNeil"
+  },
+  "242": {
+    "market_value_eur": 20000000,
+    "market_value_m": 20,
+    "formatted": "€20m",
+    "tm_name": "Tyrique George"
+  },
+  "243": {
+    "market_value_eur": 15000000,
+    "market_value_m": 15,
+    "formatted": "€15m",
+    "tm_name": "Carlos Alcaraz"
+  },
+  "244": {
+    "market_value_eur": 12000000,
+    "market_value_m": 12,
+    "formatted": "€12m",
+    "tm_name": "Harrison Armstrong"
+  },
+  "245": {
+    "market_value_eur": 17000000,
+    "market_value_m": 17,
+    "formatted": "€17m",
+    "tm_name": "Tyler Dibling"
+  },
+  "246": {
+    "market_value_eur": 16000000,
+    "market_value_m": 16,
+    "formatted": "€16m",
+    "tm_name": "Merlin Röhl"
+  },
+  "247": {
+    "market_value_eur": 12000000,
+    "market_value_m": 12,
+    "formatted": "€12m",
+    "tm_name": "Hayden Hackney"
+  },
+  "248": {
+    "market_value_eur": 18000000,
+    "market_value_m": 18,
+    "formatted": "€18m",
+    "tm_name": "Beto"
+  },
+  "249": {
+    "market_value_eur": 30000000,
+    "market_value_m": 30,
+    "formatted": "€30m",
+    "tm_name": "Thierno Barry"
+  },
+  "250": {
+    "market_value_eur": 6000000,
+    "market_value_m": 6,
+    "formatted": "€6m",
+    "tm_name": "Bernd Leno"
+  },
+  "251": {
+    "market_value_eur": 800000,
+    "market_value_m": 1,
+    "formatted": "€1m",
+    "tm_name": "Benjamin Lecomte"
+  },
+  "253": {
+    "market_value_eur": 20000000,
+    "market_value_m": 20,
+    "formatted": "€20m",
+    "tm_name": "Joachim Andersen"
+  },
+  "254": {
+    "market_value_eur": 22000000,
+    "market_value_m": 22,
+    "formatted": "€22m",
+    "tm_name": "Antonee Robinson"
+  },
+  "255": {
+    "market_value_eur": 8000000,
+    "market_value_m": 8,
+    "formatted": "€8m",
+    "tm_name": "Jorge Cuenca"
+  },
+  "256": {
+    "market_value_eur": 8000000,
+    "market_value_m": 8,
+    "formatted": "€8m",
+    "tm_name": "Kenny Tete"
+  },
+  "257": {
+    "market_value_eur": 28000000,
+    "market_value_m": 28,
+    "formatted": "€28m",
+    "tm_name": "Calvin Bassey"
+  },
+  "258": {
+    "market_value_eur": 8000000,
+    "market_value_m": 8,
+    "formatted": "€8m",
+    "tm_name": "Timothy Castagne"
+  },
+  "259": {
+    "market_value_eur": 8000000,
+    "market_value_m": 8,
+    "formatted": "€8m",
+    "tm_name": "Issa Diop"
+  },
+  "260": {
+    "market_value_eur": 25000000,
+    "market_value_m": 25,
+    "formatted": "€25m",
+    "tm_name": "Harry Wilson"
+  },
+  "261": {
+    "market_value_eur": 20000000,
+    "market_value_m": 20,
+    "formatted": "€20m",
+    "tm_name": "Alex Iwobi"
+  },
+  "262": {
+    "market_value_eur": 20000000,
+    "market_value_m": 20,
+    "formatted": "€20m",
+    "tm_name": "Emile Smith Rowe"
+  },
+  "264": {
+    "market_value_eur": 28000000,
+    "market_value_m": 28,
+    "formatted": "€28m",
+    "tm_name": "Oscar Bobb"
+  },
+  "265": {
+    "market_value_eur": 25000000,
+    "market_value_m": 25,
+    "formatted": "€25m",
+    "tm_name": "Sander Berge"
+  },
+  "266": {
+    "market_value_eur": 500000,
+    "market_value_m": 1,
+    "formatted": "€1m",
+    "tm_name": "Tom Cairney"
+  },
+  "267": {
+    "market_value_eur": 10000000,
+    "market_value_m": 10,
+    "formatted": "€10m",
+    "tm_name": "Saša Lukić"
+  },
+  "268": {
+    "market_value_eur": 25000000,
+    "market_value_m": 25,
+    "formatted": "€25m",
+    "tm_name": "Josh King"
+  },
+  "269": {
+    "market_value_eur": 22000000,
+    "market_value_m": 22,
+    "formatted": "€22m",
+    "tm_name": "Ryan Sessegnon"
+  },
+  "270": {
+    "market_value_eur": 2000000,
+    "market_value_m": 2,
+    "formatted": "€2m",
+    "tm_name": "Harrison Reed"
+  },
+  "271": {
+    "market_value_eur": 20000000,
+    "market_value_m": 20,
+    "formatted": "€20m",
+    "tm_name": "Rodrigo Muniz"
+  },
+  "272": {
+    "market_value_eur": 3000000,
+    "market_value_m": 3,
+    "formatted": "€3m",
+    "tm_name": "Jonah Kusi-Asare"
+  },
+  "273": {
+    "market_value_eur": 450000,
+    "market_value_m": 0,
+    "formatted": "€450k",
+    "tm_name": "Dillon Phillips"
+  },
+  "274": {
+    "market_value_eur": 1500000,
+    "market_value_m": 2,
+    "formatted": "€2m",
+    "tm_name": "Jack Butland"
+  },
+  "277": {
+    "market_value_eur": 1000000,
+    "market_value_m": 1,
+    "formatted": "€1m",
+    "tm_name": "John Egan"
+  },
+  "279": {
+    "market_value_eur": 700000,
+    "market_value_m": 1,
+    "formatted": "€1m",
+    "tm_name": "Semi Ajayi"
+  },
+  "280": {
+    "market_value_eur": 1500000,
+    "market_value_m": 2,
+    "formatted": "€2m",
+    "tm_name": "Lewie Coyle"
+  },
+  "281": {
+    "market_value_eur": 3500000,
+    "market_value_m": 4,
+    "formatted": "€4m",
+    "tm_name": "Cody Drameh"
+  },
+  "282": {
+    "market_value_eur": 4500000,
+    "market_value_m": 5,
+    "formatted": "€5m",
+    "tm_name": "Ryan Giles"
+  },
+  "285": {
+    "market_value_eur": 1500000,
+    "market_value_m": 2,
+    "formatted": "€2m",
+    "tm_name": "Paddy McNair"
+  },
+  "286": {
+    "market_value_eur": 4000000,
+    "market_value_m": 4,
+    "formatted": "€4m",
+    "tm_name": "Mohamed Belloumi"
+  },
+  "287": {
+    "market_value_eur": 1700000,
+    "market_value_m": 2,
+    "formatted": "€2m",
+    "tm_name": "Liam Millar"
+  },
+  "288": {
+    "market_value_eur": 1500000,
+    "market_value_m": 2,
+    "formatted": "€2m",
+    "tm_name": "Kieran Dowell"
+  },
+  "289": {
+    "market_value_eur": 1500000,
+    "market_value_m": 2,
+    "formatted": "€2m",
+    "tm_name": "Matt Crooks"
+  },
+  "290": {
+    "market_value_eur": 3500000,
+    "market_value_m": 4,
+    "formatted": "€4m",
+    "tm_name": "Regan Slater"
+  },
+  "291": {
+    "market_value_eur": 2000000,
+    "market_value_m": 2,
+    "formatted": "€2m",
+    "tm_name": "Eliot Matazo"
+  },
+  "292": {
+    "market_value_eur": 1500000,
+    "market_value_m": 2,
+    "formatted": "€2m",
+    "tm_name": "Abdülkadir Ömür"
+  },
+  "293": {
+    "market_value_eur": 2500000,
+    "market_value_m": 3,
+    "formatted": "€3m",
+    "tm_name": "Abu Kamara"
+  },
+  "294": {
+    "market_value_eur": 3000000,
+    "market_value_m": 3,
+    "formatted": "€3m",
+    "tm_name": "Óscar Zambrano"
+  },
+  "295": {
+    "market_value_eur": 2500000,
+    "market_value_m": 3,
+    "formatted": "€3m",
+    "tm_name": "Oli McBurnie"
+  },
+  "296": {
+    "market_value_eur": 1200000,
+    "market_value_m": 1,
+    "formatted": "€1m",
+    "tm_name": "David Akintola"
+  },
+  "297": {
+    "market_value_eur": 2000000,
+    "market_value_m": 2,
+    "formatted": "€2m",
+    "tm_name": "Darko Gyabi"
+  },
+  "298": {
+    "market_value_eur": 2000000,
+    "market_value_m": 2,
+    "formatted": "€2m",
+    "tm_name": "Enis Destan"
+  },
+  "299": {
+    "market_value_eur": 1800000,
+    "market_value_m": 2,
+    "formatted": "€2m",
+    "tm_name": "Mason Burstow"
+  },
+  "300": {
+    "market_value_eur": 900000,
+    "market_value_m": 1,
+    "formatted": "€1m",
+    "tm_name": "Christian Walton"
+  },
+  "301": {
+    "market_value_eur": 900000,
+    "market_value_m": 1,
+    "formatted": "€1m",
+    "tm_name": "Alex Palmer"
+  },
+  "302": {
+    "market_value_eur": 250000,
+    "market_value_m": 0,
+    "formatted": "€250k",
+    "tm_name": "David Button"
+  },
+  "303": {
+    "market_value_eur": 2200000,
+    "market_value_m": 2,
+    "formatted": "€2m",
+    "tm_name": "Cédric Kipré"
+  },
+  "304": {
+    "market_value_eur": 16000000,
+    "market_value_m": 16,
+    "formatted": "€16m",
+    "tm_name": "Dara O'Shea"
+  },
+  "305": {
+    "market_value_eur": 20000000,
+    "market_value_m": 20,
+    "formatted": "€20m",
+    "tm_name": "Leif Davis"
+  },
+  "306": {
+    "market_value_eur": 16000000,
+    "market_value_m": 16,
+    "formatted": "€16m",
+    "tm_name": "Jacob Greaves"
+  },
+  "307": {
+    "market_value_eur": 7000000,
+    "market_value_m": 7,
+    "formatted": "€7m",
+    "tm_name": "Ben Johnson"
+  },
+  "308": {
+    "market_value_eur": 3500000,
+    "market_value_m": 4,
+    "formatted": "€4m",
+    "tm_name": "Darnell Furlong"
+  },
+  "309": {
+    "market_value_eur": 14000000,
+    "market_value_m": 14,
+    "formatted": "€14m",
+    "tm_name": "Marcelino Núñez"
+  },
+  "310": {
+    "market_value_eur": 11000000,
+    "market_value_m": 11,
+    "formatted": "€11m",
+    "tm_name": "Azor Matusiwa"
+  },
+  "311": {
+    "market_value_eur": 1200000,
+    "market_value_m": 1,
+    "formatted": "€1m",
+    "tm_name": "Wes Burns"
+  },
+  "312": {
+    "market_value_eur": 3000000,
+    "market_value_m": 3,
+    "formatted": "€3m",
+    "tm_name": "Jack Taylor"
+  },
+  "313": {
+    "market_value_eur": 15000000,
+    "market_value_m": 15,
+    "formatted": "€15m",
+    "tm_name": "Jack Clarke"
+  },
+  "314": {
+    "market_value_eur": 4000000,
+    "market_value_m": 4,
+    "formatted": "€4m",
+    "tm_name": "Chiedozie Ogbene"
+  },
+  "315": {
+    "market_value_eur": 20000000,
+    "market_value_m": 20,
+    "formatted": "€20m",
+    "tm_name": "Abdul Fatawu"
+  },
+  "317": {
+    "market_value_eur": 10000000,
+    "market_value_m": 10,
+    "formatted": "€10m",
+    "tm_name": "George Hirst"
+  },
+  "318": {
+    "market_value_eur": 18000000,
+    "market_value_m": 18,
+    "formatted": "€18m",
+    "tm_name": "Jaden Philogene"
+  },
+  "319": {
+    "market_value_eur": 7000000,
+    "market_value_m": 7,
+    "formatted": "€7m",
+    "tm_name": "Sammie Szmodics"
+  },
+  "320": {
+    "market_value_eur": 6000000,
+    "market_value_m": 6,
+    "formatted": "€6m",
+    "tm_name": "Chuba Akpom"
+  },
+  "321": {
+    "market_value_eur": 250000,
+    "market_value_m": 0,
+    "formatted": "€250k",
+    "tm_name": "Sindre Walle Egeli"
+  },
+  "322": {
+    "market_value_eur": 1500000,
+    "market_value_m": 2,
+    "formatted": "€2m",
+    "tm_name": "Ali Al-Hamadi"
+  },
+  "323": {
+    "market_value_eur": 10000000,
+    "market_value_m": 10,
+    "formatted": "€10m",
+    "tm_name": "Kasey McAteer"
+  },
+  "324": {
+    "market_value_eur": 4000000,
+    "market_value_m": 4,
+    "formatted": "€4m",
+    "tm_name": "Anis Mehmeti"
+  },
+  "325": {
+    "market_value_eur": 200000,
+    "market_value_m": 0,
+    "formatted": "€200k",
+    "tm_name": "Karl Darlow"
+  },
+  "326": {
+    "market_value_eur": 10000000,
+    "market_value_m": 10,
+    "formatted": "€10m",
+    "tm_name": "Lucas Perri"
+  },
+  "327": {
+    "market_value_eur": 20000000,
+    "market_value_m": 20,
+    "formatted": "€20m",
+    "tm_name": "Jaka Bijol"
+  },
+  "328": {
+    "market_value_eur": 22000000,
+    "market_value_m": 22,
+    "formatted": "€22m",
+    "tm_name": "Pascal Struijk"
+  },
+  "329": {
+    "market_value_eur": 18000000,
+    "market_value_m": 18,
+    "formatted": "€18m",
+    "tm_name": "Joe Rodon"
+  },
+  "330": {
+    "market_value_eur": 15000000,
+    "market_value_m": 15,
+    "formatted": "€15m",
+    "tm_name": "Jayden Bogle"
+  },
+  "331": {
+    "market_value_eur": 20000000,
+    "market_value_m": 20,
+    "formatted": "€20m",
+    "tm_name": "Gabriel Gudmundsson"
+  },
+  "332": {
+    "market_value_eur": 12000000,
+    "market_value_m": 12,
+    "formatted": "€12m",
+    "tm_name": "James Justin"
+  },
+  "333": {
+    "market_value_eur": 8000000,
+    "market_value_m": 8,
+    "formatted": "€8m",
+    "tm_name": "Sebastiaan Bornauw"
+  },
+  "334": {
+    "market_value_eur": 25000000,
+    "market_value_m": 25,
+    "formatted": "€25m",
+    "tm_name": "Tarik Muharemović"
+  },
+  "335": {
+    "market_value_eur": 28000000,
+    "market_value_m": 28,
+    "formatted": "€28m",
+    "tm_name": "Anton Stach"
+  },
+  "336": {
+    "market_value_eur": 25000000,
+    "market_value_m": 25,
+    "formatted": "€25m",
+    "tm_name": "Noah Okafor"
+  },
+  "337": {
+    "market_value_eur": 22000000,
+    "market_value_m": 22,
+    "formatted": "€22m",
+    "tm_name": "Brenden Aaronson"
+  },
+  "338": {
+    "market_value_eur": 30000000,
+    "market_value_m": 30,
+    "formatted": "€30m",
+    "tm_name": "Ethan Ampadu"
+  },
+  "339": {
+    "market_value_eur": 15000000,
+    "market_value_m": 15,
+    "formatted": "€15m",
+    "tm_name": "Sean Longstaff"
+  },
+  "340": {
+    "market_value_eur": 7000000,
+    "market_value_m": 7,
+    "formatted": "€7m",
+    "tm_name": "Joe Gelhardt"
+  },
+  "341": {
+    "market_value_eur": 16000000,
+    "market_value_m": 16,
+    "formatted": "€16m",
+    "tm_name": "Wilfried Gnonto"
+  },
+  "342": {
+    "market_value_eur": 6500000,
+    "market_value_m": 7,
+    "formatted": "€7m",
+    "tm_name": "Jack Harrison"
+  },
+  "343": {
+    "market_value_eur": 10000000,
+    "market_value_m": 10,
+    "formatted": "€10m",
+    "tm_name": "Daniel James"
+  },
+  "344": {
+    "market_value_eur": 12000000,
+    "market_value_m": 12,
+    "formatted": "€12m",
+    "tm_name": "Ilia Gruev"
+  },
+  "345": {
+    "market_value_eur": 13000000,
+    "market_value_m": 13,
+    "formatted": "€13m",
+    "tm_name": "Ao Tanaka"
+  },
+  "346": {
+    "market_value_eur": 22000000,
+    "market_value_m": 22,
+    "formatted": "€22m",
+    "tm_name": "Dominic Calvert-Lewin"
+  },
+  "347": {
+    "market_value_eur": 10000000,
+    "market_value_m": 10,
+    "formatted": "€10m",
+    "tm_name": "Lukas Nmecha"
+  },
+  "348": {
+    "market_value_eur": 10000000,
+    "market_value_m": 10,
+    "formatted": "€10m",
+    "tm_name": "Joël Piroe"
+  },
+  "350": {
+    "market_value_eur": 25000000,
+    "market_value_m": 25,
+    "formatted": "€25m",
+    "tm_name": "Alisson"
+  },
+  "351": {
+    "market_value_eur": 28000000,
+    "market_value_m": 28,
+    "formatted": "€28m",
+    "tm_name": "Giorgi Mamardashvili"
+  },
+  "352": {
+    "market_value_eur": 3000000,
+    "market_value_m": 3,
+    "formatted": "€3m",
+    "tm_name": "Freddie Woodman"
+  },
+  "354": {
+    "market_value_eur": 5000000,
+    "market_value_m": 5,
+    "formatted": "€5m",
+    "tm_name": "Vitezslav Jaros"
+  },
+  "355": {
+    "market_value_eur": 500000,
+    "market_value_m": 1,
+    "formatted": "€1m",
+    "tm_name": "Harvey Davies"
+  },
+  "356": {
+    "market_value_eur": 15000000,
+    "market_value_m": 15,
+    "formatted": "€15m",
+    "tm_name": "Virgil van Dijk"
+  },
+  "357": {
+    "market_value_eur": 35000000,
+    "market_value_m": 35,
+    "formatted": "€35m",
+    "tm_name": "Jeremie Frimpong"
+  },
+  "358": {
+    "market_value_eur": 35000000,
+    "market_value_m": 35,
+    "formatted": "€35m",
+    "tm_name": "Milos Kerkez"
+  },
+  "359": {
+    "market_value_eur": 13000000,
+    "market_value_m": 13,
+    "formatted": "€13m",
+    "tm_name": "Joe Gomez"
+  },
+  "360": {
+    "market_value_eur": 25000000,
+    "market_value_m": 25,
+    "formatted": "€25m",
+    "tm_name": "Conor Bradley"
+  },
+  "362": {
+    "market_value_eur": 55000000,
+    "market_value_m": 55,
+    "formatted": "€55m",
+    "tm_name": "Jérémy Jacquet"
+  },
+  "363": {
+    "market_value_eur": 25000000,
+    "market_value_m": 25,
+    "formatted": "€25m",
+    "tm_name": "Giovanni Leoni"
+  },
+  "364": {
+    "market_value_eur": 18000000,
+    "market_value_m": 18,
+    "formatted": "€18m",
+    "tm_name": "Konstantinos Tsimikas"
+  },
+  "365": {
+    "market_value_eur": 1500000,
+    "market_value_m": 2,
+    "formatted": "€2m",
+    "tm_name": "Calvin Ramsay"
+  },
+  "366": {
+    "market_value_eur": 100000000,
+    "market_value_m": 100,
+    "formatted": "€100m",
+    "tm_name": "Florian Wirtz"
+  },
+  "367": {
+    "market_value_eur": 60000000,
+    "market_value_m": 60,
+    "formatted": "€60m",
+    "tm_name": "Cody Gakpo"
+  },
+  "368": {
+    "market_value_eur": 100000000,
+    "market_value_m": 100,
+    "formatted": "€100m",
+    "tm_name": "Dominik Szoboszlai"
+  },
+  "369": {
+    "market_value_eur": 30000000,
+    "market_value_m": 30,
+    "formatted": "€30m",
+    "tm_name": "Rio Ngumoha"
+  },
+  "370": {
+    "market_value_eur": 13000000,
+    "market_value_m": 13,
+    "formatted": "€13m",
+    "tm_name": "Federico Chiesa"
+  },
+  "371": {
+    "market_value_eur": 80000000,
+    "market_value_m": 80,
+    "formatted": "€80m",
+    "tm_name": "Ryan Gravenberch"
+  },
+  "372": {
+    "market_value_eur": 70000000,
+    "market_value_m": 70,
+    "formatted": "€70m",
+    "tm_name": "Alexis Mac Allister"
+  },
+  "373": {
+    "market_value_eur": 35000000,
+    "market_value_m": 35,
+    "formatted": "€35m",
+    "tm_name": "Curtis Jones"
+  },
+  "374": {
+    "market_value_eur": 4000000,
+    "market_value_m": 4,
+    "formatted": "€4m",
+    "tm_name": "Wataru Endo"
+  },
+  "375": {
+    "market_value_eur": 8000000,
+    "market_value_m": 8,
+    "formatted": "€8m",
+    "tm_name": "Trey Nyoni"
+  },
+  "376": {
+    "market_value_eur": 4000000,
+    "market_value_m": 4,
+    "formatted": "€4m",
+    "tm_name": "Stefan Bajcetic"
+  },
+  "377": {
+    "market_value_eur": 30000000,
+    "market_value_m": 30,
+    "formatted": "€30m",
+    "tm_name": "Víctor Muñoz"
+  },
+  "378": {
+    "market_value_eur": 2000000,
+    "market_value_m": 2,
+    "formatted": "€2m",
+    "tm_name": "James McConnell"
+  },
+  "379": {
+    "market_value_eur": 85000000,
+    "market_value_m": 85,
+    "formatted": "€85m",
+    "tm_name": "Alexander Isak"
+  },
+  "380": {
+    "market_value_eur": 80000000,
+    "market_value_m": 80,
+    "formatted": "€80m",
+    "tm_name": "Hugo Ekitiké"
+  },
+  "381": {
+    "market_value_eur": 4000000,
+    "market_value_m": 4,
+    "formatted": "€4m",
+    "tm_name": "Lewis Koumas"
+  },
+  "382": {
+    "market_value_eur": 800000,
+    "market_value_m": 1,
+    "formatted": "€1m",
+    "tm_name": "Jayden Danns"
+  },
+  "383": {
+    "market_value_eur": 20000000,
+    "market_value_m": 20,
+    "formatted": "€20m",
+    "tm_name": "Harvey Elliott"
+  },
+  "384": {
+    "market_value_eur": 45000000,
+    "market_value_m": 45,
+    "formatted": "€45m",
+    "tm_name": "Gianluigi Donnarumma"
+  },
+  "385": {
+    "market_value_eur": 25000000,
+    "market_value_m": 25,
+    "formatted": "€25m",
+    "tm_name": "James Trafford"
+  },
+  "386": {
+    "market_value_eur": 300000,
+    "market_value_m": 0,
+    "formatted": "€300k",
+    "tm_name": "Marcus Bettinelli"
+  },
+  "387": {
+    "market_value_eur": 70000000,
+    "market_value_m": 70,
+    "formatted": "€70m",
+    "tm_name": "Nico O'Reilly"
+  },
+  "388": {
+    "market_value_eur": 70000000,
+    "market_value_m": 70,
+    "formatted": "€70m",
+    "tm_name": "Marc Guéhi"
+  },
+  "389": {
+    "market_value_eur": 50000000,
+    "market_value_m": 50,
+    "formatted": "€50m",
+    "tm_name": "Matheus Nunes"
+  },
+  "390": {
+    "market_value_eur": 55000000,
+    "market_value_m": 55,
+    "formatted": "€55m",
+    "tm_name": "Rúben Dias"
+  },
+  "391": {
+    "market_value_eur": 70000000,
+    "market_value_m": 70,
+    "formatted": "€70m",
+    "tm_name": "Josko Gvardiol"
+  },
+  "392": {
+    "market_value_eur": 40000000,
+    "market_value_m": 40,
+    "formatted": "€40m",
+    "tm_name": "Rayan Aït-Nouri"
+  },
+  "393": {
+    "market_value_eur": 50000000,
+    "market_value_m": 50,
+    "formatted": "€50m",
+    "tm_name": "Abdukodir Khusanov"
+  },
+  "394": {
+    "market_value_eur": 8000000,
+    "market_value_m": 8,
+    "formatted": "€8m",
+    "tm_name": "Max Alleyne"
+  },
+  "395": {
+    "market_value_eur": 28000000,
+    "market_value_m": 28,
+    "formatted": "€28m",
+    "tm_name": "Rico Lewis"
+  },
+  "397": {
+    "market_value_eur": 80000000,
+    "market_value_m": 80,
+    "formatted": "€80m",
+    "tm_name": "Antoine Semenyo"
+  },
+  "398": {
+    "market_value_eur": 70000000,
+    "market_value_m": 70,
+    "formatted": "€70m",
+    "tm_name": "Phil Foden"
+  },
+  "399": {
+    "market_value_eur": 90000000,
+    "market_value_m": 90,
+    "formatted": "€90m",
+    "tm_name": "Rayan Cherki"
+  },
+  "400": {
+    "market_value_eur": 75000000,
+    "market_value_m": 75,
+    "formatted": "€75m",
+    "tm_name": "Jérémy Doku"
+  },
+  "401": {
+    "market_value_eur": 50000000,
+    "market_value_m": 50,
+    "formatted": "€50m",
+    "tm_name": "Omar Marmoush"
+  },
+  "404": {
+    "market_value_eur": 50000000,
+    "market_value_m": 50,
+    "formatted": "€50m",
+    "tm_name": "Tijjani Reijnders"
+  },
+  "405": {
+    "market_value_eur": 40000000,
+    "market_value_m": 40,
+    "formatted": "€40m",
+    "tm_name": "Nico González"
+  },
+  "406": {
+    "market_value_eur": 10000000,
+    "market_value_m": 10,
+    "formatted": "€10m",
+    "tm_name": "Mateo Kovacic"
+  },
+  "407": {
+    "market_value_eur": 15000000,
+    "market_value_m": 15,
+    "formatted": "€15m",
+    "tm_name": "Claudio Echeverri"
+  },
+  "408": {
+    "market_value_eur": 2500000,
+    "market_value_m": 3,
+    "formatted": "€3m",
+    "tm_name": "Kalvin Phillips"
+  },
+  "411": {
+    "market_value_eur": 200000000,
+    "market_value_m": 200,
+    "formatted": "€200m",
+    "tm_name": "Erling Haaland"
+  },
+  "412": {
+    "market_value_eur": 35000000,
+    "market_value_m": 35,
+    "formatted": "€35m",
+    "tm_name": "Senne Lammens"
+  },
+  "413": {
+    "market_value_eur": 5000000,
+    "market_value_m": 5,
+    "formatted": "€5m",
+    "tm_name": "Altay Bayındır"
+  },
+  "414": {
+    "market_value_eur": 100000,
+    "market_value_m": 0,
+    "formatted": "€100k",
+    "tm_name": "Tom Heaton"
+  },
+  "415": {
+    "market_value_eur": 35000000,
+    "market_value_m": 35,
+    "formatted": "€35m",
+    "tm_name": "Patrick Dorgu"
+  },
+  "416": {
+    "market_value_eur": 30000000,
+    "market_value_m": 30,
+    "formatted": "€30m",
+    "tm_name": "Matthijs de Ligt"
+  },
+  "417": {
+    "market_value_eur": 30000000,
+    "market_value_m": 30,
+    "formatted": "€30m",
+    "tm_name": "Diogo Dalot"
+  },
+  "418": {
+    "market_value_eur": 8000000,
+    "market_value_m": 8,
+    "formatted": "€8m",
+    "tm_name": "Harry Maguire"
+  },
+  "419": {
+    "market_value_eur": 40000000,
+    "market_value_m": 40,
+    "formatted": "€40m",
+    "tm_name": "Lisandro Martínez"
+  },
+  "420": {
+    "market_value_eur": 50000000,
+    "market_value_m": 50,
+    "formatted": "€50m",
+    "tm_name": "Leny Yoro"
+  },
+  "421": {
+    "market_value_eur": 30000000,
+    "market_value_m": 30,
+    "formatted": "€30m",
+    "tm_name": "Ayden Heaven"
+  },
+  "422": {
+    "market_value_eur": 18000000,
+    "market_value_m": 18,
+    "formatted": "€18m",
+    "tm_name": "Noussair Mazraoui"
+  },
+  "423": {
+    "market_value_eur": 8000000,
+    "market_value_m": 8,
+    "formatted": "€8m",
+    "tm_name": "Luke Shaw"
+  },
+  "424": {
+    "market_value_eur": 5000000,
+    "market_value_m": 5,
+    "formatted": "€5m",
+    "tm_name": "Harry Amass"
+  },
+  "425": {
+    "market_value_eur": 3000000,
+    "market_value_m": 3,
+    "formatted": "€3m",
+    "tm_name": "Tyler Fredricson"
+  },
+  "426": {
+    "market_value_eur": 35000000,
+    "market_value_m": 35,
+    "formatted": "€35m",
+    "tm_name": "Bruno Fernandes"
+  },
+  "427": {
+    "market_value_eur": 75000000,
+    "market_value_m": 75,
+    "formatted": "€75m",
+    "tm_name": "Bryan Mbeumo"
+  },
+  "428": {
+    "market_value_eur": 75000000,
+    "market_value_m": 75,
+    "formatted": "€75m",
+    "tm_name": "Matheus Cunha"
+  },
+  "429": {
+    "market_value_eur": 40000000,
+    "market_value_m": 40,
+    "formatted": "€40m",
+    "tm_name": "Marcus Rashford"
+  },
+  "430": {
+    "market_value_eur": 25000000,
+    "market_value_m": 25,
+    "formatted": "€25m",
+    "tm_name": "Mason Mount"
+  },
+  "431": {
+    "market_value_eur": 45000000,
+    "market_value_m": 45,
+    "formatted": "€45m",
+    "tm_name": "Amad Diallo"
+  },
+  "432": {
+    "market_value_eur": 70000000,
+    "market_value_m": 70,
+    "formatted": "€70m",
+    "tm_name": "Kobbie Mainoo"
+  },
+  "433": {
+    "market_value_eur": 25000000,
+    "market_value_m": 25,
+    "formatted": "€25m",
+    "tm_name": "Manuel Ugarte"
+  },
+  "434": {
+    "market_value_eur": 1000000,
+    "market_value_m": 1,
+    "formatted": "€1m",
+    "tm_name": "Jack Fletcher"
+  },
+  "436": {
+    "market_value_eur": 5000000,
+    "market_value_m": 5,
+    "formatted": "€5m",
+    "tm_name": "Toby Collyer"
+  },
+  "437": {
+    "market_value_eur": 400000,
+    "market_value_m": 0,
+    "formatted": "€400k",
+    "tm_name": "Bendito Mantato"
+  },
+  "438": {
+    "market_value_eur": 1000000,
+    "market_value_m": 1,
+    "formatted": "€1m",
+    "tm_name": "Jack Fletcher"
+  },
+  "439": {
+    "market_value_eur": 75000000,
+    "market_value_m": 75,
+    "formatted": "€75m",
+    "tm_name": "Benjamin Sesko"
+  },
+  "440": {
+    "market_value_eur": 20000000,
+    "market_value_m": 20,
+    "formatted": "€20m",
+    "tm_name": "Joshua Zirkzee"
+  },
+  "441": {
+    "market_value_eur": 5000000,
+    "market_value_m": 5,
+    "formatted": "€5m",
+    "tm_name": "Chido Obi"
+  },
+  "442": {
+    "market_value_eur": 5000000,
+    "market_value_m": 5,
+    "formatted": "€5m",
+    "tm_name": "Nick Pope"
+  },
+  "443": {
+    "market_value_eur": 100000,
+    "market_value_m": 0,
+    "formatted": "€100k",
+    "tm_name": "Mark Gillespie"
+  },
+  "445": {
+    "market_value_eur": 45000000,
+    "market_value_m": 45,
+    "formatted": "€45m",
+    "tm_name": "Malick Thiaw"
+  },
+  "446": {
+    "market_value_eur": 4000000,
+    "market_value_m": 4,
+    "formatted": "€4m",
+    "tm_name": "Fabian Schär"
+  },
+  "447": {
+    "market_value_eur": 35000000,
+    "market_value_m": 35,
+    "formatted": "€35m",
+    "tm_name": "Sven Botman"
+  },
+  "448": {
+    "market_value_eur": 4000000,
+    "market_value_m": 4,
+    "formatted": "€4m",
+    "tm_name": "Dan Burn"
+  },
+  "449": {
+    "market_value_eur": 40000000,
+    "market_value_m": 40,
+    "formatted": "€40m",
+    "tm_name": "Lewis Hall"
+  },
+  "450": {
+    "market_value_eur": 45000000,
+    "market_value_m": 45,
+    "formatted": "€45m",
+    "tm_name": "Tino Livramento"
+  },
+  "451": {
+    "market_value_eur": 1500000,
+    "market_value_m": 2,
+    "formatted": "€2m",
+    "tm_name": "Alex Murphy"
+  },
+  "452": {
+    "market_value_eur": 70000000,
+    "market_value_m": 70,
+    "formatted": "€70m",
+    "tm_name": "Bruno Guimarães"
+  },
+  "453": {
+    "market_value_eur": 32000000,
+    "market_value_m": 32,
+    "formatted": "€32m",
+    "tm_name": "Harvey Barnes"
+  },
+  "454": {
+    "market_value_eur": 32000000,
+    "market_value_m": 32,
+    "formatted": "€32m",
+    "tm_name": "Anthony Elanga"
+  },
+  "455": {
+    "market_value_eur": 80000000,
+    "market_value_m": 80,
+    "formatted": "€80m",
+    "tm_name": "Sandro Tonali"
+  },
+  "456": {
+    "market_value_eur": 35000000,
+    "market_value_m": 35,
+    "formatted": "€35m",
+    "tm_name": "Jacob Ramsey"
+  },
+  "457": {
+    "market_value_eur": 12000000,
+    "market_value_m": 12,
+    "formatted": "€12m",
+    "tm_name": "Jacob Murphy"
+  },
+  "458": {
+    "market_value_eur": 25000000,
+    "market_value_m": 25,
+    "formatted": "€25m",
+    "tm_name": "Joelinton"
+  },
+  "459": {
+    "market_value_eur": 25000000,
+    "market_value_m": 25,
+    "formatted": "€25m",
+    "tm_name": "Lewis Miley"
+  },
+  "460": {
+    "market_value_eur": 14000000,
+    "market_value_m": 14,
+    "formatted": "€14m",
+    "tm_name": "Joe Willock"
+  },
+  "461": {
+    "market_value_eur": 40000000,
+    "market_value_m": 40,
+    "formatted": "€40m",
+    "tm_name": "Bazoumana Touré"
+  },
+  "462": {
+    "market_value_eur": 7000000,
+    "market_value_m": 7,
+    "formatted": "€7m",
+    "tm_name": "Sean Steur"
+  },
+  "463": {
+    "market_value_eur": 55000000,
+    "market_value_m": 55,
+    "formatted": "€55m",
+    "tm_name": "Nick Woltemade"
+  },
+  "464": {
+    "market_value_eur": 25000000,
+    "market_value_m": 25,
+    "formatted": "€25m",
+    "tm_name": "Yoane Wissa"
+  },
+  "465": {
+    "market_value_eur": 28000000,
+    "market_value_m": 28,
+    "formatted": "€28m",
+    "tm_name": "William Osula"
+  },
+  "467": {
+    "market_value_eur": 3500000,
+    "market_value_m": 4,
+    "formatted": "€4m",
+    "tm_name": "Matz Sels"
+  },
+  "468": {
+    "market_value_eur": 5000000,
+    "market_value_m": 5,
+    "formatted": "€5m",
+    "tm_name": "John Victor"
+  },
+  "469": {
+    "market_value_eur": 28000000,
+    "market_value_m": 28,
+    "formatted": "€28m",
+    "tm_name": "Neco Williams"
+  },
+  "470": {
+    "market_value_eur": 14000000,
+    "market_value_m": 14,
+    "formatted": "€14m",
+    "tm_name": "Morato"
+  },
+  "471": {
+    "market_value_eur": 28000000,
+    "market_value_m": 28,
+    "formatted": "€28m",
+    "tm_name": "Nikola Milenković"
+  },
+  "472": {
+    "market_value_eur": 50000000,
+    "market_value_m": 50,
+    "formatted": "€50m",
+    "tm_name": "Murillo"
+  },
+  "473": {
+    "market_value_eur": 18000000,
+    "market_value_m": 18,
+    "formatted": "€18m",
+    "tm_name": "Ola Aina"
+  },
+  "474": {
+    "market_value_eur": 15000000,
+    "market_value_m": 15,
+    "formatted": "€15m",
+    "tm_name": "Jair Cunha"
+  },
+  "475": {
+    "market_value_eur": 15000000,
+    "market_value_m": 15,
+    "formatted": "€15m",
+    "tm_name": "Nicolò Savona"
+  },
+  "476": {
+    "market_value_eur": 2000000,
+    "market_value_m": 2,
+    "formatted": "€2m",
+    "tm_name": "Omar Richards"
+  },
+  "477": {
+    "market_value_eur": 4000000,
+    "market_value_m": 4,
+    "formatted": "€4m",
+    "tm_name": "Zach Abbott"
+  },
+  "478": {
+    "market_value_eur": 8000000,
+    "market_value_m": 8,
+    "formatted": "€8m",
+    "tm_name": "Luca Netz"
+  },
+  "479": {
+    "market_value_eur": 3500000,
+    "market_value_m": 4,
+    "formatted": "€4m",
+    "tm_name": "Tyler Bindon"
+  },
+  "480": {
+    "market_value_eur": 70000000,
+    "market_value_m": 70,
+    "formatted": "€70m",
+    "tm_name": "Morgan Gibbs-White"
+  },
+  "481": {
+    "market_value_eur": 75000000,
+    "market_value_m": 75,
+    "formatted": "€75m",
+    "tm_name": "Elliot Anderson"
+  },
+  "482": {
+    "market_value_eur": 30000000,
+    "market_value_m": 30,
+    "formatted": "€30m",
+    "tm_name": "Callum Hudson-Odoi"
+  },
+  "483": {
+    "market_value_eur": 32000000,
+    "market_value_m": 32,
+    "formatted": "€32m",
+    "tm_name": "Dan Ndoye"
+  },
+  "484": {
+    "market_value_eur": 30000000,
+    "market_value_m": 30,
+    "formatted": "€30m",
+    "tm_name": "Omari Hutchinson"
+  },
+  "485": {
+    "market_value_eur": 28000000,
+    "market_value_m": 28,
+    "formatted": "€28m",
+    "tm_name": "Dilane Bakwa"
+  },
+  "486": {
+    "market_value_eur": 18000000,
+    "market_value_m": 18,
+    "formatted": "€18m",
+    "tm_name": "James McAtee"
+  },
+  "487": {
+    "market_value_eur": 15000000,
+    "market_value_m": 15,
+    "formatted": "€15m",
+    "tm_name": "Nicolás Domínguez"
+  },
+  "488": {
+    "market_value_eur": 20000000,
+    "market_value_m": 20,
+    "formatted": "€20m",
+    "tm_name": "Ibrahim Sangaré"
+  },
+  "489": {
+    "market_value_eur": 7000000,
+    "market_value_m": 7,
+    "formatted": "€7m",
+    "tm_name": "Ryan Yates"
+  },
+  "490": {
+    "market_value_eur": 5000000,
+    "market_value_m": 5,
+    "formatted": "€5m",
+    "tm_name": "Chris Wood"
+  },
+  "491": {
+    "market_value_eur": 25000000,
+    "market_value_m": 25,
+    "formatted": "€25m",
+    "tm_name": "Igor Jesus"
+  },
+  "492": {
+    "market_value_eur": 8000000,
+    "market_value_m": 8,
+    "formatted": "€8m",
+    "tm_name": "Taiwo Awoniyi"
+  },
+  "493": {
+    "market_value_eur": 25000000,
+    "market_value_m": 25,
+    "formatted": "€25m",
+    "tm_name": "Arnaud Kalimuendo"
+  },
+  "494": {
+    "market_value_eur": 18000000,
+    "market_value_m": 18,
+    "formatted": "€18m",
+    "tm_name": "Guglielmo Vicario"
+  },
+  "495": {
+    "market_value_eur": 500000,
+    "market_value_m": 1,
+    "formatted": "€1m",
+    "tm_name": "Brandon Austin"
+  },
+  "496": {
+    "market_value_eur": 15000000,
+    "market_value_m": 15,
+    "formatted": "€15m",
+    "tm_name": "Antonín Kinský"
+  },
+  "497": {
+    "market_value_eur": 500000,
+    "market_value_m": 1,
+    "formatted": "€1m",
+    "tm_name": "Martin Dúbravka"
+  },
+  "498": {
+    "market_value_eur": 25000000,
+    "market_value_m": 25,
+    "formatted": "€25m",
+    "tm_name": "Marcos Senesi"
+  },
+  "499": {
+    "market_value_eur": 35000000,
+    "market_value_m": 35,
+    "formatted": "€35m",
+    "tm_name": "Pedro Porro"
+  },
+  "500": {
+    "market_value_eur": 45000000,
+    "market_value_m": 45,
+    "formatted": "€45m",
+    "tm_name": "Cristian Romero"
+  },
+  "501": {
+    "market_value_eur": 20000000,
+    "market_value_m": 20,
+    "formatted": "€20m",
+    "tm_name": "Kevin Danso"
+  },
+  "502": {
+    "market_value_eur": 7000000,
+    "market_value_m": 7,
+    "formatted": "€7m",
+    "tm_name": "Andrew Robertson"
+  },
+  "503": {
+    "market_value_eur": 50000000,
+    "market_value_m": 50,
+    "formatted": "€50m",
+    "tm_name": "Micky van de Ven"
+  },
+  "504": {
+    "market_value_eur": 60000000,
+    "market_value_m": 60,
+    "formatted": "€60m",
+    "tm_name": "Luka Vuskovic"
+  },
+  "505": {
+    "market_value_eur": 30000000,
+    "market_value_m": 30,
+    "formatted": "€30m",
+    "tm_name": "Djed Spence"
+  },
+  "506": {
+    "market_value_eur": 30000000,
+    "market_value_m": 30,
+    "formatted": "€30m",
+    "tm_name": "Destiny Udogie"
+  },
+  "507": {
+    "market_value_eur": 7000000,
+    "market_value_m": 7,
+    "formatted": "€7m",
+    "tm_name": "Ashley Phillips"
+  },
+  "508": {
+    "market_value_eur": 3000000,
+    "market_value_m": 3,
+    "formatted": "€3m",
+    "tm_name": "Ben Davies"
+  },
+  "511": {
+    "market_value_eur": 12000000,
+    "market_value_m": 12,
+    "formatted": "€12m",
+    "tm_name": "Souza"
+  },
+  "512": {
+    "market_value_eur": 50000000,
+    "market_value_m": 50,
+    "formatted": "€50m",
+    "tm_name": "Mohammed Kudus"
+  },
+  "513": {
+    "market_value_eur": 40000000,
+    "market_value_m": 40,
+    "formatted": "€40m",
+    "tm_name": "Xavi Simons"
+  },
+  "514": {
+    "market_value_eur": 22000000,
+    "market_value_m": 22,
+    "formatted": "€22m",
+    "tm_name": "Mathys Tel"
+  },
+  "515": {
+    "market_value_eur": 20000000,
+    "market_value_m": 20,
+    "formatted": "€20m",
+    "tm_name": "James Maddison"
+  },
+  "516": {
+    "market_value_eur": 20000000,
+    "market_value_m": 20,
+    "formatted": "€20m",
+    "tm_name": "Rodrigo Bentancur"
+  },
+  "517": {
+    "market_value_eur": 18000000,
+    "market_value_m": 18,
+    "formatted": "€18m",
+    "tm_name": "Wilson Odobert"
+  },
+  "518": {
+    "market_value_eur": 30000000,
+    "market_value_m": 30,
+    "formatted": "€30m",
+    "tm_name": "Pape Matar Sarr"
+  },
+  "519": {
+    "market_value_eur": 32000000,
+    "market_value_m": 32,
+    "formatted": "€32m",
+    "tm_name": "Conor Gallagher"
+  },
+  "520": {
+    "market_value_eur": 35000000,
+    "market_value_m": 35,
+    "formatted": "€35m",
+    "tm_name": "Lucas Bergvall"
+  },
+  "521": {
+    "market_value_eur": 17000000,
+    "market_value_m": 17,
+    "formatted": "€17m",
+    "tm_name": "Dejan Kulusevski"
+  },
+  "522": {
+    "market_value_eur": 35000000,
+    "market_value_m": 35,
+    "formatted": "€35m",
+    "tm_name": "Archie Gray"
+  },
+  "523": {
+    "market_value_eur": 18000000,
+    "market_value_m": 18,
+    "formatted": "€18m",
+    "tm_name": "Mikey Moore"
+  },
+  "524": {
+    "market_value_eur": 500000,
+    "market_value_m": 1,
+    "formatted": "€1m",
+    "tm_name": "Callum Olusesi"
+  },
+  "525": {
+    "market_value_eur": 50000000,
+    "market_value_m": 50,
+    "formatted": "€50m",
+    "tm_name": "Mateus Fernandes"
+  },
+  "526": {
+    "market_value_eur": 28000000,
+    "market_value_m": 28,
+    "formatted": "€28m",
+    "tm_name": "Dominic Solanke"
+  },
+  "527": {
+    "market_value_eur": 25000000,
+    "market_value_m": 25,
+    "formatted": "€25m",
+    "tm_name": "Richarlison"
+  },
+  "528": {
+    "market_value_eur": 1500000,
+    "market_value_m": 2,
+    "formatted": "€2m",
+    "tm_name": "Dane Scarlett"
+  },
+  "529": {
+    "market_value_eur": 28000000,
+    "market_value_m": 28,
+    "formatted": "€28m",
+    "tm_name": "Robin Roefs"
+  },
+  "531": {
+    "market_value_eur": 3000000,
+    "market_value_m": 3,
+    "formatted": "€3m",
+    "tm_name": "Melker Ellborg"
+  },
+  "532": {
+    "market_value_eur": 20000000,
+    "market_value_m": 20,
+    "formatted": "€20m",
+    "tm_name": "Dan Ballard"
+  },
+  "533": {
+    "market_value_eur": 16000000,
+    "market_value_m": 16,
+    "formatted": "€16m",
+    "tm_name": "Nordi Mukiele"
+  },
+  "534": {
+    "market_value_eur": 22000000,
+    "market_value_m": 22,
+    "formatted": "€22m",
+    "tm_name": "Trai Hume"
+  },
+  "535": {
+    "market_value_eur": 13000000,
+    "market_value_m": 13,
+    "formatted": "€13m",
+    "tm_name": "Omar Alderete"
+  },
+  "536": {
+    "market_value_eur": 4000000,
+    "market_value_m": 4,
+    "formatted": "€4m",
+    "tm_name": "Reinildo Mandava"
+  },
+  "537": {
+    "market_value_eur": 5000000,
+    "market_value_m": 5,
+    "formatted": "€5m",
+    "tm_name": "Jenson Seelt"
+  },
+  "538": {
+    "market_value_eur": 1500000,
+    "market_value_m": 2,
+    "formatted": "€2m",
+    "tm_name": "Leo Hjelde"
+  },
+  "539": {
+    "market_value_eur": 700000,
+    "market_value_m": 1,
+    "formatted": "€1m",
+    "tm_name": "Luke O'Nien"
+  },
+  "540": {
+    "market_value_eur": 2000000,
+    "market_value_m": 2,
+    "formatted": "€2m",
+    "tm_name": "Arthur Masuaku"
+  },
+  "541": {
+    "market_value_eur": 1500000,
+    "market_value_m": 2,
+    "formatted": "€2m",
+    "tm_name": "Thomas Meunier"
+  },
+  "542": {
+    "market_value_eur": 28000000,
+    "market_value_m": 28,
+    "formatted": "€28m",
+    "tm_name": "Enzo Le Fée"
+  },
+  "543": {
+    "market_value_eur": 35000000,
+    "market_value_m": 35,
+    "formatted": "€35m",
+    "tm_name": "Habib Diarra"
+  },
+  "544": {
+    "market_value_eur": 8000000,
+    "market_value_m": 8,
+    "formatted": "€8m",
+    "tm_name": "Granit Xhaka"
+  },
+  "545": {
+    "market_value_eur": 35000000,
+    "market_value_m": 35,
+    "formatted": "€35m",
+    "tm_name": "Noah Sadiki"
+  },
+  "546": {
+    "market_value_eur": 22000000,
+    "market_value_m": 22,
+    "formatted": "€22m",
+    "tm_name": "Simon Adingra"
+  },
+  "547": {
+    "market_value_eur": 7000000,
+    "market_value_m": 7,
+    "formatted": "€7m",
+    "tm_name": "Romaine Mundle"
+  },
+  "548": {
+    "market_value_eur": 25000000,
+    "market_value_m": 25,
+    "formatted": "€25m",
+    "tm_name": "Chris Rigg"
+  },
+  "549": {
+    "market_value_eur": 25000000,
+    "market_value_m": 25,
+    "formatted": "€25m",
+    "tm_name": "Chemsdine Talbi"
+  },
+  "550": {
+    "market_value_eur": 250000,
+    "market_value_m": 0,
+    "formatted": "€250k",
+    "tm_name": "Billy Jones"
+  },
+  "551": {
+    "market_value_eur": 17000000,
+    "market_value_m": 17,
+    "formatted": "€17m",
+    "tm_name": "Nilson Angulo"
+  },
+  "552": {
+    "market_value_eur": 30000000,
+    "market_value_m": 30,
+    "formatted": "€30m",
+    "tm_name": "Brian Brobbey"
+  },
+  "553": {
+    "market_value_eur": 18000000,
+    "market_value_m": 18,
+    "formatted": "€18m",
+    "tm_name": "Wilson Isidor"
+  },
+  "554": {
+    "market_value_eur": 2000000,
+    "market_value_m": 2,
+    "formatted": "€2m",
+    "tm_name": "Kayne van Oevelen"
+  },
+  "555": {
+    "market_value_eur": 200000,
+    "market_value_m": 0,
+    "formatted": "€200k",
+    "tm_name": "Remi Matthews"
+  },
+  "556": {
+    "market_value_eur": 3000000,
+    "market_value_m": 3,
+    "formatted": "€3m",
+    "tm_name": "Matt Targett"
+  },
+  "557": {
+    "market_value_eur": 40000000,
+    "market_value_m": 40,
+    "formatted": "€40m",
+    "tm_name": "Christos Tzolis"
+  },
+  "558": {
+    "market_value_eur": 10000000,
+    "market_value_m": 10,
+    "formatted": "€10m",
+    "tm_name": "Xaver Schlager"
+  },
+  "559": {
+    "market_value_eur": 18000000,
+    "market_value_m": 18,
+    "formatted": "€18m",
+    "tm_name": "Aladji Bamba"
+  },
+  "560": {
+    "market_value_eur": 25000000,
+    "market_value_m": 25,
+    "formatted": "€25m",
+    "tm_name": "Mike Penders"
+  },
+  "561": {
+    "market_value_eur": 10000000,
+    "market_value_m": 10,
+    "formatted": "€10m",
+    "tm_name": "Aarón Anselmino"
+  },
+  "562": {
+    "market_value_eur": 13000000,
+    "market_value_m": 13,
+    "formatted": "€13m",
+    "tm_name": "Daizen Maeda"
+  },
+  "563": {
+    "market_value_eur": 8000000,
+    "market_value_m": 8,
+    "formatted": "€8m",
+    "tm_name": "Hidemasa Morita"
+  },
+  "564": {
+    "market_value_eur": 8000000,
+    "market_value_m": 8,
+    "formatted": "€8m",
+    "tm_name": "Kjell Scherpen"
+  },
+  "565": {
+    "market_value_eur": 40000000,
+    "market_value_m": 40,
+    "formatted": "€40m",
+    "tm_name": "Mamadou Sangaré"
+  },
+  "566": {
+    "market_value_eur": 25000000,
+    "market_value_m": 25,
+    "formatted": "€25m",
+    "tm_name": "António Silva"
+  },
+  "567": {
+    "market_value_eur": 18000000,
+    "market_value_m": 18,
+    "formatted": "€18m",
+    "tm_name": "Lukas Hornicek"
+  },
+  "568": {
+    "market_value_eur": 40000000,
+    "market_value_m": 40,
+    "formatted": "€40m",
+    "tm_name": "Valentín Barco"
+  },
+  "569": {
+    "market_value_eur": 30000000,
+    "market_value_m": 30,
+    "formatted": "€30m",
+    "tm_name": "Gonzalo García"
+  },
+  "570": {
+    "market_value_eur": 7500000,
+    "market_value_m": 8,
+    "formatted": "€8m",
+    "tm_name": "César Palacios"
+  },
+  "572": {
+    "market_value_eur": 18000000,
+    "market_value_m": 18,
+    "formatted": "€18m",
+    "tm_name": "Konstantinos Tzolakis"
+  },
+  "573": {
+    "market_value_eur": 10000000,
+    "market_value_m": 10,
+    "formatted": "€10m",
+    "tm_name": "Juanlu Sánchez"
+  },
+  "574": {
+    "market_value_eur": 10000000,
+    "market_value_m": 10,
+    "formatted": "€10m",
+    "tm_name": "Jens Hjertø-Dahl"
+  },
+  "575": {
+    "market_value_eur": 10000000,
+    "market_value_m": 10,
+    "formatted": "€10m",
+    "tm_name": "Caleb Yirenkyi"
+  },
+  "576": {
+    "market_value_eur": 5000000,
+    "market_value_m": 5,
+    "formatted": "€5m",
+    "tm_name": "Elliot Stroud"
+  },
+  "577": {
+    "market_value_eur": 5000000,
+    "market_value_m": 5,
+    "formatted": "€5m",
+    "tm_name": "Takehiro Tomiyasu"
+  },
+  "579": {
+    "market_value_eur": 20000000,
+    "market_value_m": 20,
+    "formatted": "€20m",
+    "tm_name": "Ronald Araujo"
+  },
+  "580": {
+    "market_value_eur": 15000000,
+    "market_value_m": 15,
+    "formatted": "€15m",
+    "tm_name": "Shea Charles"
+  },
+  "581": {
+    "market_value_eur": 42000000,
+    "market_value_m": 42,
+    "formatted": "€42m",
+    "tm_name": "Ousmane Diomande"
+  },
+  "582": {
+    "market_value_eur": 12000000,
+    "market_value_m": 12,
+    "formatted": "€12m",
+    "tm_name": "Brian Madjo"
+  },
+  "583": {
+    "market_value_eur": 10000000,
+    "market_value_m": 10,
+    "formatted": "€10m",
+    "tm_name": "Pep Chavarría"
+  },
+  "584": {
+    "market_value_eur": 15000000,
+    "market_value_m": 15,
+    "formatted": "€15m",
+    "tm_name": "Gustavo Hamer"
+  },
+  "585": {
+    "market_value_eur": 4500000,
+    "market_value_m": 5,
+    "formatted": "€5m",
+    "tm_name": "Lucas Herrington"
+  },
+  "586": {
+    "market_value_eur": 7500000,
+    "market_value_m": 8,
+    "formatted": "€8m",
+    "tm_name": "Nobel Mendy"
+  },
+  "587": {
+    "market_value_eur": 6000000,
+    "market_value_m": 6,
+    "formatted": "€6m",
+    "tm_name": "Gerónimo Rulli"
+  },
+  "588": {
+    "market_value_eur": 23000000,
+    "market_value_m": 23,
+    "formatted": "€23m",
+    "tm_name": "Anan Khalaili"
+  },
+  "589": {
+    "market_value_eur": 6000000,
+    "market_value_m": 6,
+    "formatted": "€6m",
+    "tm_name": "Lucas Gourna-Douath"
+  },
+  "590": {
+    "market_value_eur": 1000000,
+    "market_value_m": 1,
+    "formatted": "€1m",
+    "tm_name": "Steven Benda"
+  },
+  "591": {
+    "market_value_eur": 25000000,
+    "market_value_m": 25,
+    "formatted": "€25m",
+    "tm_name": "Julio Enciso"
+  },
+  "592": {
+    "market_value_eur": 15000000,
+    "market_value_m": 15,
+    "formatted": "€15m",
+    "tm_name": "Abdoul Ouattara"
+  },
+  "593": {
+    "market_value_eur": 16000000,
+    "market_value_m": 16,
+    "formatted": "€16m",
+    "tm_name": "Amar Dedić"
+  },
+  "594": {
+    "market_value_eur": 17000000,
+    "market_value_m": 17,
+    "formatted": "€17m",
+    "tm_name": "Promise David"
+  },
+  "595": {
+    "market_value_eur": 6000000,
+    "market_value_m": 6,
+    "formatted": "€6m",
+    "tm_name": "Zavier Gozo"
+  },
+  "596": {
+    "market_value_eur": 28000000,
+    "market_value_m": 28,
+    "formatted": "€28m",
+    "tm_name": "Matteo Ruggeri"
+  },
+  "597": {
+    "market_value_eur": 20000000,
+    "market_value_m": 20,
+    "formatted": "€20m",
+    "tm_name": "Zion Suzuki"
+  },
+  "598": {
+    "market_value_eur": 8000000,
+    "market_value_m": 8,
+    "formatted": "€8m",
+    "tm_name": "Nico Elvedi"
+  },
+  "599": {
+    "market_value_eur": 18000000,
+    "market_value_m": 18,
+    "formatted": "€18m",
+    "tm_name": "Sidiki Chérif"
+  },
+  "600": {
+    "market_value_eur": 7000000,
+    "market_value_m": 7,
+    "formatted": "€7m",
+    "tm_name": "Ibrahim Osman"
+  },
+  "602": {
+    "market_value_eur": 1500000,
+    "market_value_m": 2,
+    "formatted": "€2m",
+    "tm_name": "Cameron Humphreys"
+  },
+  "605": {
+    "market_value_eur": 12000000,
+    "market_value_m": 12,
+    "formatted": "€12m",
+    "tm_name": "Malick Yalcouyé"
+  },
+  "606": {
+    "market_value_eur": 500000,
+    "market_value_m": 1,
+    "formatted": "€1m",
+    "tm_name": "Triston Rowe"
+  },
+  "608": {
+    "market_value_eur": 6000000,
+    "market_value_m": 6,
+    "formatted": "€6m",
+    "tm_name": "Daniel Jebbison"
+  },
+  "610": {
+    "market_value_eur": 1000000,
+    "market_value_m": 1,
+    "formatted": "€1m",
+    "tm_name": "Luc De Fougerolles"
+  },
+  "611": {
+    "market_value_eur": 15000000,
+    "market_value_m": 15,
+    "formatted": "€15m",
+    "tm_name": "Aaron Wan-Bissaka"
+  },
+  "612": {
+    "market_value_eur": 18000000,
+    "market_value_m": 18,
+    "formatted": "€18m",
+    "tm_name": "Dayann Methalie"
+  },
+  "613": {
+    "market_value_eur": 300000,
+    "market_value_m": 0,
+    "formatted": "€300k",
+    "tm_name": "Jules Ahoka"
+  },
+  "614": {
+    "market_value_eur": 7000000,
+    "market_value_m": 7,
+    "formatted": "€7m",
+    "tm_name": "Jaouen Hadjam"
+  },
+  "615": {
+    "market_value_eur": 10000000,
+    "market_value_m": 10,
+    "formatted": "€10m",
+    "tm_name": "Michele Di Gregorio"
+  },
+  "616": {
+    "market_value_eur": 50000000,
+    "market_value_m": 50,
+    "formatted": "€50m",
+    "tm_name": "Ayyoub Bouaddi"
+  },
+  "617": {
+    "market_value_eur": 15000000,
+    "market_value_m": 15,
+    "formatted": "€15m",
+    "tm_name": "Mohamed-Ali Cho"
+  },
+  "618": {
+    "market_value_eur": 12000000,
+    "market_value_m": 12,
+    "formatted": "€12m",
+    "tm_name": "Leon Goretzka"
+  },
+  "619": {
+    "market_value_eur": 25000000,
+    "market_value_m": 25,
+    "formatted": "€25m",
+    "tm_name": "Exequiel Palacios"
+  },
+  "620": {
+    "market_value_eur": 28000000,
+    "market_value_m": 28,
+    "formatted": "€28m",
+    "tm_name": "El Hadji Malick Diouf"
+  },
+  "624": {
+    "market_value_eur": 5000000,
+    "market_value_m": 5,
+    "formatted": "€5m",
+    "tm_name": "Amario Cozier-Duberry"
+  },
+  "625": {
+    "market_value_eur": 50000,
+    "market_value_m": 0,
+    "formatted": "€50k",
+    "tm_name": "Alex Cairns"
+  },
+  "627": {
+    "market_value_eur": 70000000,
+    "market_value_m": 70,
+    "formatted": "€70m",
+    "tm_name": "Bradley Barcola"
+  },
+  "629": {
+    "market_value_eur": 4000000,
+    "market_value_m": 4,
+    "formatted": "€4m",
+    "tm_name": "Michael Zetterer"
+  },
+  "630": {
+    "market_value_eur": 20000000,
+    "market_value_m": 20,
+    "formatted": "€20m",
+    "tm_name": "Taylor Harwood-Bellis"
+  },
+  "631": {
+    "market_value_eur": 30000000,
+    "market_value_m": 30,
+    "formatted": "€30m",
+    "tm_name": "Ibrahim Mbaye"
+  },
+  "632": {
+    "market_value_eur": 12000000,
+    "market_value_m": 12,
+    "formatted": "€12m",
+    "tm_name": "Ilyas Ansah"
+  },
+  "633": {
+    "market_value_eur": 30000000,
+    "market_value_m": 30,
+    "formatted": "€30m",
+    "tm_name": "Honest Ahanor"
+  },
+  "634": {
+    "market_value_eur": 35000000,
+    "market_value_m": 35,
+    "formatted": "€35m",
+    "tm_name": "Matias Fernandez-Pardo"
+  },
+  "635": {
+    "market_value_eur": 28000000,
+    "market_value_m": 28,
+    "formatted": "€28m",
+    "tm_name": "Hugo Larsson"
+  },
+  "636": {
+    "market_value_eur": 5000000,
+    "market_value_m": 5,
+    "formatted": "€5m",
+    "tm_name": "Manuel Ángel"
+  },
+  "637": {
+    "market_value_eur": 18000000,
+    "market_value_m": 18,
+    "formatted": "€18m",
+    "tm_name": "Robinio Vaz"
+  },
+  "638": {
+    "market_value_eur": 15000000,
+    "market_value_m": 15,
+    "formatted": "€15m",
+    "tm_name": "Brooke Norton-Cuffy"
+  },
+  "640": {
+    "market_value_eur": 12000000,
+    "market_value_m": 12,
+    "formatted": "€12m",
+    "tm_name": "Zian Flemming"
+  },
+  "641": {
+    "market_value_eur": 10000000,
+    "market_value_m": 10,
+    "formatted": "€10m",
+    "tm_name": "Melvin Bard"
+  },
+  "642": {
+    "market_value_eur": 14000000,
+    "market_value_m": 14,
+    "formatted": "€14m",
+    "tm_name": "Sorba Thomas"
+  },
+  "643": {
+    "market_value_eur": 10000000,
+    "market_value_m": 10,
+    "formatted": "€10m",
+    "tm_name": "Ben Chilwell"
+  },
+  "644": {
+    "market_value_eur": 25000000,
+    "market_value_m": 25,
+    "formatted": "€25m",
+    "tm_name": "Quinten Timber"
+  },
+  "645": {
+    "market_value_eur": 25000000,
+    "market_value_m": 25,
+    "formatted": "€25m",
+    "tm_name": "Christos Mouzakitis"
+  },
+  "646": {
+    "market_value_eur": 30000000,
+    "market_value_m": 30,
+    "formatted": "€30m",
+    "tm_name": "Malick Fofana"
+  },
+  "647": {
+    "market_value_eur": 15000000,
+    "market_value_m": 15,
+    "formatted": "€15m",
+    "tm_name": "Darío Osorio"
+  },
+  "648": {
+    "market_value_eur": 25000000,
+    "market_value_m": 25,
+    "formatted": "€25m",
+    "tm_name": "Jean-Mattéo Bahoya"
+  },
+  "649": {
+    "market_value_eur": 10000000,
+    "market_value_m": 10,
+    "formatted": "€10m",
+    "tm_name": "Ainsley Maitland-Niles"
+  },
+  "650": {
+    "market_value_eur": 20000000,
+    "market_value_m": 20,
+    "formatted": "€20m",
+    "tm_name": "David Affengruber"
+  }
+}
