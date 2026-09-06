@@ -1,5 +1,3 @@
-// Setup type definitions for built-in Supabase Runtime APIs
-import '@supabase/functions-js/edge-runtime.d.ts';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '../_shared/database.types.ts';
 
@@ -72,30 +70,79 @@ function json(body: Json, init: ResponseInit = {}) {
   });
 }
 
+const MAX_RETRIES = 3;
+
 async function getPlayerResult(player: UnprocessedPlayer) {
   if (!player?.fantasy_id || !player?.gameweek) {
-    throw new Error('Player has no fantasy_id or gameweek');
+    throw new Error(`Pick ${player?.pick_id ?? '?'} has no fantasy_id or gameweek`);
   }
   try {
-    const res = await fetch(
-      `https://fantasy.premierleague.com/api/element-summary/${player.fantasy_id}/`,
-      {
-        headers: {
-          'User-Agent':
-            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.3',
-        },
-      },
-    );
-    const data: { history: { round: number; total_points: number }[] } = await res.json();
-    const gwStats = data.history.find((h) => h.round === player.gameweek);
+    const data = await fetchPlayerSummary(player.fantasy_id);
+    const gwStats = data.history?.find((h) => h.round === player.gameweek);
     if (!gwStats) {
-      throw new Error('Player has no history for this gameweek');
+      throw new Error(
+        `Player ${player.player} (fantasy_id=${player.fantasy_id}) has no history for gameweek ${player.gameweek}`,
+      );
     }
     return gwStats.total_points * (player.is_captain ? 2 : 1);
   } catch (error) {
     console.error(error);
     throw error;
   }
+}
+
+async function fetchPlayerSummary(
+  fantasyId: number,
+): Promise<{ history: { round: number; total_points: number }[] }> {
+  let lastError: unknown;
+  for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
+    try {
+      return await fetchOnce(fantasyId);
+    } catch (error) {
+      lastError = error;
+      if (!isRetryable(error) || attempt === MAX_RETRIES) throw error;
+      await sleep(1000 * attempt);
+    }
+  }
+  throw lastError;
+}
+
+async function fetchOnce(fantasyId: number) {
+  const res = await fetch(`https://fantasy.premierleague.com/api/element-summary/${fantasyId}/`, {
+    headers: {
+      'User-Agent':
+        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.3',
+    },
+  });
+  const text = await res.text();
+  if (!res.ok) {
+    throw new FplApiError(`FPL API error ${res.status} for fantasy_id=${fantasyId}: ${text.slice(0, 200)}`, res.status);
+  }
+  if (!text.trim()) {
+    throw new FplApiError(`FPL API returned empty body for fantasy_id=${fantasyId}`, res.status);
+  }
+  try {
+    return JSON.parse(text);
+  } catch {
+    throw new FplApiError(
+      `FPL API returned invalid JSON for fantasy_id=${fantasyId}: ${text.slice(0, 200)}`,
+      res.status,
+    );
+  }
+}
+
+class FplApiError extends Error {
+  constructor(
+    message: string,
+    public readonly status: number,
+  ) {
+    super(message);
+  }
+}
+
+function isRetryable(error: unknown): boolean {
+  if (!(error instanceof FplApiError)) return true;
+  return error.status !== 404;
 }
 
 function sleep(ms: number) {
