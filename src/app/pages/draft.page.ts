@@ -73,8 +73,8 @@ export interface PlayerSearchResult {
       <div class="space-y-6 pb-20">
         <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b pb-4">
           <div>
-            <div class="flex items-center gap-2.5">
-              <h1 class="text-3xl font-bold tracking-tight">
+            <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+              <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">
                 {{ !state.isActive && state.picksCount >= 22 ? 'Драфт завершен' : 'Драфт' }}
               </h1>
               @if (!state.isActive && state.picksCount >= 22) {
@@ -110,34 +110,34 @@ export interface PlayerSearchResult {
 
         @if (state.isActive) {
           <!-- Turn & Budgets Info во время драфта -->
-          <div class="grid gap-4 md:grid-cols-3">
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
             <div
-              class="bg-card text-card-foreground flex flex-col items-center justify-center rounded-xl border p-6 shadow-sm"
+              class="bg-card text-card-foreground flex flex-col items-center justify-center rounded-xl border p-4 shadow-sm sm:p-6"
               [class.ring-2]="isMyTurn(state.currentTurn)"
               [class.ring-primary]="isMyTurn(state.currentTurn)"
             >
-              <h3 class="mb-2 text-lg font-semibold">Очередь</h3>
-              <p class="text-2xl font-bold" [class.text-primary]="isMyTurn(state.currentTurn)">
+              <h3 class="mb-1 text-base font-semibold sm:mb-2 sm:text-lg">Очередь</h3>
+              <p class="text-xl font-bold sm:text-2xl" [class.text-primary]="isMyTurn(state.currentTurn)">
                 {{ getTurnDisplayName(state.currentTurn) }}
               </p>
             </div>
 
             <div
-              class="bg-card text-card-foreground flex flex-col items-center justify-center rounded-xl border p-6 shadow-sm"
+              class="bg-card text-card-foreground flex flex-col items-center justify-center rounded-xl border p-4 shadow-sm sm:p-6"
             >
-              <h3 class="mb-2 text-lg font-semibold text-red-600 dark:text-red-400">
+              <h3 class="mb-1 text-base font-semibold text-red-600 dark:text-red-400 sm:mb-2 sm:text-lg">
                 Бюджет Хусайна
               </h3>
-              <p class="text-3xl font-bold">£{{ state.husBudget }}m</p>
+              <p class="text-2xl font-bold sm:text-3xl">£{{ state.husBudget }}m</p>
             </div>
 
             <div
-              class="bg-card text-card-foreground flex flex-col items-center justify-center rounded-xl border p-6 shadow-sm"
+              class="bg-card text-card-foreground flex flex-col items-center justify-center rounded-xl border p-4 shadow-sm sm:p-6"
             >
-              <h3 class="mb-2 text-lg font-semibold text-blue-600 dark:text-blue-400">
+              <h3 class="mb-1 text-base font-semibold text-blue-600 dark:text-blue-400 sm:mb-2 sm:text-lg">
                 Бюджет Сайда-Хусайна
               </h3>
-              <p class="text-3xl font-bold">£{{ state.saidhusBudget }}m</p>
+              <p class="text-2xl font-bold sm:text-3xl">£{{ state.saidhusBudget }}m</p>
             </div>
           </div>
         } @else {
@@ -155,22 +155,22 @@ export interface PlayerSearchResult {
           </div>
 
           <!-- Итоговые бюджеты после завершения -->
-          <div class="grid gap-4 md:grid-cols-2">
-            <div class="bg-card text-card-foreground flex flex-col items-center justify-center rounded-xl border p-6 shadow-sm">
-              <h3 class="mb-1 text-base font-semibold text-red-600 dark:text-red-400">
+          <div class="grid grid-cols-1 gap-3 sm:gap-4 md:grid-cols-2">
+            <div class="bg-card text-card-foreground flex flex-col items-center justify-center rounded-xl border p-4 shadow-sm sm:p-6">
+              <h3 class="mb-1 text-center text-sm font-semibold text-red-600 dark:text-red-400 sm:text-base">
                 Команда Хусайна ({{ myTeam().length }}/11 игроков)
               </h3>
-              <p class="text-2xl font-bold mt-1">Потрачено: £{{ myTotalPrice() }}m</p>
+              <p class="text-xl font-bold mt-1 sm:text-2xl">Потрачено: £{{ myTotalPrice() }}m</p>
               <p class="text-xs text-muted-foreground mt-1">
                 Остаток бюджета: £{{ state.husBudgetLeft }}m
               </p>
             </div>
 
-            <div class="bg-card text-card-foreground flex flex-col items-center justify-center rounded-xl border p-6 shadow-sm">
-              <h3 class="mb-1 text-base font-semibold text-blue-600 dark:text-blue-400">
+            <div class="bg-card text-card-foreground flex flex-col items-center justify-center rounded-xl border p-4 shadow-sm sm:p-6">
+              <h3 class="mb-1 text-center text-sm font-semibold text-blue-600 dark:text-blue-400 sm:text-base">
                 Команда Сайда-Хусайна ({{ brotherTeam().length }}/11 игроков)
               </h3>
-              <p class="text-2xl font-bold mt-1">Потрачено: £{{ brotherTotalPrice() }}m</p>
+              <p class="text-xl font-bold mt-1 sm:text-2xl">Потрачено: £{{ brotherTotalPrice() }}m</p>
               <p class="text-xs text-muted-foreground mt-1">
                 Остаток бюджета: £{{ state.saidhusBudgetLeft }}m
               </p>
@@ -180,8 +180,8 @@ export interface PlayerSearchResult {
 
         <!-- Search Area (Only visible on current user's turn) -->
         @if (isMyTurn(state.currentTurn) && state.picksCount < 22) {
-          <div class="bg-card mt-6 rounded-xl border p-6 shadow-sm">
-            <h3 class="mb-4 text-lg font-semibold">Поиск игрока</h3>
+          <div class="bg-card mt-4 rounded-xl border p-4 shadow-sm sm:mt-6 sm:p-6">
+            <h3 class="mb-3 text-base font-semibold sm:mb-4 sm:text-lg">Поиск игрока</h3>
             <div class="mb-4 flex gap-2">
               <input
                 type="text"
@@ -202,9 +202,9 @@ export interface PlayerSearchResult {
               <div class="max-h-[400px] space-y-4 overflow-y-auto">
                 @for (player of searchResults(); track player.name) {
                   <div
-                    class="flex items-center justify-between border-b pb-4 last:border-0 last:pb-0"
+                    class="flex flex-col gap-3 border-b pb-4 last:border-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
                   >
-                    <div class="flex items-center gap-4">
+                    <div class="flex min-w-0 items-center gap-3 sm:gap-4">
                       @if (player.photo_url) {
                         <div class="relative h-10 w-10 overflow-hidden rounded-full border">
                           <img
@@ -216,9 +216,9 @@ export interface PlayerSearchResult {
                           />
                         </div>
                       }
-                      <div>
-                        <div class="flex items-center gap-2">
-                          <p class="text-sm font-medium">{{ player.name }}</p>
+                      <div class="min-w-0 flex-1">
+                        <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                          <p class="text-sm font-medium break-all">{{ player.name }}</p>
                           @if (player.tm_formatted) {
                             <span class="inline-flex items-center rounded bg-emerald-500/10 px-1.5 py-0.2 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 border border-emerald-500/20" title="Рыночная стоимость Transfermarkt">
                               TM: {{ player.tm_formatted }}
@@ -240,12 +240,12 @@ export interface PlayerSearchResult {
                       </div>
                     </div>
 
-                    <div class="flex flex-wrap items-center gap-2">
+                    <div class="flex w-full flex-wrap items-center gap-2 sm:w-auto">
                       @if (player.fantasy_id) {
                         <button
                           type="button"
                           (click)="openFplStats(player)"
-                          class="border-input bg-background hover:bg-accent hover:text-accent-foreground inline-flex h-9 items-center gap-1.5 rounded-md border px-2.5 text-xs font-medium transition-colors shadow-xs cursor-pointer whitespace-nowrap"
+                          class="border-input bg-background hover:bg-accent hover:text-accent-foreground inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-md border px-2.5 text-xs font-medium transition-colors shadow-xs cursor-pointer whitespace-nowrap sm:flex-none"
                           title="Статистика игрока в Fantasy Premier League"
                         >
                           <ng-icon name="lucideBarChart2" class="h-3.5 w-3.5 text-primary" />
@@ -253,8 +253,8 @@ export interface PlayerSearchResult {
                         </button>
                       }
 
-                      <hlm-select [(ngModel)]="player.selectedPos" class="inline-block">
-                        <hlm-select-trigger class="h-9 w-24 text-xs font-semibold">
+                      <hlm-select [(ngModel)]="player.selectedPos" class="min-w-24 flex-1 sm:flex-none">
+                        <hlm-select-trigger class="h-9 w-full text-xs font-semibold sm:w-24">
                           <hlm-select-value />
                         </hlm-select-trigger>
                         <hlm-select-content *hlmSelectPortal class="min-w-36 max-h-60">
@@ -297,7 +297,7 @@ export interface PlayerSearchResult {
                       <input
                         type="number"
                         step="0.1"
-                        class="border-input bg-background h-9 w-20 rounded-md border px-3 py-1 text-sm shadow-sm"
+                        class="border-input bg-background h-9 min-w-20 flex-1 rounded-md border px-3 py-1 text-sm shadow-sm sm:w-20 sm:flex-none"
                         [(ngModel)]="player.selectedPrice"
                         placeholder="Цена"
                       />
@@ -305,7 +305,7 @@ export interface PlayerSearchResult {
                       <button
                         (click)="pick(player)"
                         [disabled]="draftService.loading()"
-                        class="ring-offset-background focus-visible:ring-ring inline-flex h-9 items-center justify-center rounded-md bg-green-600 px-3 text-sm font-medium whitespace-nowrap text-white transition-colors hover:bg-green-700 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
+                        class="ring-offset-background focus-visible:ring-ring inline-flex h-9 flex-1 items-center justify-center rounded-md bg-green-600 px-3 text-sm font-medium whitespace-nowrap text-white transition-colors hover:bg-green-700 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 sm:flex-none"
                       >
                         Забрать
                       </button>
@@ -318,9 +318,9 @@ export interface PlayerSearchResult {
         }
 
         <!-- Picks Section -->
-        <div class="mt-8 border-t pt-8">
-          <div class="mb-4 flex items-center justify-between">
-            <h2 class="text-2xl font-bold tracking-tight">Выбранные игроки</h2>
+        <div class="mt-6 border-t pt-6 sm:mt-8 sm:pt-8">
+          <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <h2 class="text-xl font-bold tracking-tight sm:text-2xl">Выбранные игроки</h2>
             <div class="inline-flex rounded-md shadow-sm" role="group">
               <button
                 type="button"
@@ -354,13 +354,13 @@ export interface PlayerSearchResult {
                 </p>
               </div>
 
-              <div class="flex flex-wrap items-center gap-2">
+              <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-2">
                 <hlm-select
                   [ngModel]="captainSelection()"
                   (ngModelChange)="captainSelection.set($event)"
-                  class="inline-block"
+                  class="w-full sm:w-56"
                 >
-                  <hlm-select-trigger class="h-9 w-56 text-xs font-semibold">
+                  <hlm-select-trigger class="h-9 w-full text-xs font-semibold sm:w-56">
                     <hlm-select-value placeholder="Выберите капитана" />
                   </hlm-select-trigger>
                   <hlm-select-content *hlmSelectPortal class="max-h-60 min-w-56">
@@ -381,7 +381,7 @@ export interface PlayerSearchResult {
                     captainSelection() === currentCaptain() ||
                     draftService.loading()
                   "
-                  class="ring-offset-background focus-visible:ring-ring inline-flex h-9 items-center justify-center rounded-md bg-yellow-500 px-4 text-sm font-medium whitespace-nowrap text-white transition-colors hover:bg-yellow-600 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
+                  class="ring-offset-background focus-visible:ring-ring inline-flex h-9 w-full items-center justify-center rounded-md bg-yellow-500 px-4 text-sm font-medium whitespace-nowrap text-white transition-colors hover:bg-yellow-600 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 sm:w-auto"
                 >
                   Назначить
                 </button>
@@ -389,7 +389,7 @@ export interface PlayerSearchResult {
             </div>
           }
 
-          <div class="grid gap-6 md:grid-cols-2">
+          <div class="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6">
             <!-- Husain Team -->
             @if (viewMode() === 'list') {
               <app-picks-list
@@ -397,6 +397,8 @@ export interface PlayerSearchResult {
                 variant="red"
                 [totalPrice]="myTotalPrice()"
                 [picks]="myTeam()"
+                [class.order-1]="isCurrentUserHusain()"
+                [class.order-2]="!isCurrentUserHusain()"
               />
             } @else {
               <app-picks-field
@@ -404,6 +406,8 @@ export interface PlayerSearchResult {
                 variant="red"
                 [totalPrice]="myTotalPrice()"
                 [picks]="myTeam()"
+                [class.order-1]="isCurrentUserHusain()"
+                [class.order-2]="!isCurrentUserHusain()"
               />
             }
 
@@ -414,6 +418,8 @@ export interface PlayerSearchResult {
                 variant="blue"
                 [totalPrice]="brotherTotalPrice()"
                 [picks]="brotherTeam()"
+                [class.order-1]="!isCurrentUserHusain()"
+                [class.order-2]="isCurrentUserHusain()"
               />
             } @else {
               <app-picks-field
@@ -421,6 +427,8 @@ export interface PlayerSearchResult {
                 variant="blue"
                 [totalPrice]="brotherTotalPrice()"
                 [picks]="brotherTeam()"
+                [class.order-1]="!isCurrentUserHusain()"
+                [class.order-2]="isCurrentUserHusain()"
               />
             }
           </div>
@@ -486,6 +494,9 @@ export default class DraftPage implements OnInit, OnDestroy {
     const owner = this.authService.currentUser()?.toLowerCase();
     return this.sortPicks(this.picks().filter((p) => p.owner?.toLowerCase() === owner));
   });
+
+  /** Команда авторизованного пользователя показывается первой (слева на десктопе, сверху на мобилке) */
+  isCurrentUserHusain = computed(() => this.authService.currentUser()?.toLowerCase() === 'hus');
 
   currentCaptain = computed(() => this.currentUserTeam().find((p) => p.is_captain)?.name ?? null);
 

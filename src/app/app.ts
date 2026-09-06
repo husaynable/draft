@@ -1,7 +1,19 @@
-import { Component, inject, Injector, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { RouterModule } from '@angular/router';
+import {
+  Component,
+  inject,
+  Injector,
+  OnInit,
+  signal,
+  computed,
+  ChangeDetectionStrategy,
+} from '@angular/core';
+import { NavigationEnd, Router, RouterModule } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { filter, map } from 'rxjs';
 import { Overlay, OverlayRef } from '@angular/cdk/overlay';
 import { ComponentPortal } from '@angular/cdk/portal';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideMenu, lucideX } from '@ng-icons/lucide';
 import { ThemeToggleComponent } from './components/theme-toggle.component';
 import { AuthService } from './core/auth.service';
 import { DraftService } from './core/draft.service';
@@ -9,18 +21,41 @@ import { StartGameweekModalComponent } from './components/start-gameweek-modal.c
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterModule, ThemeToggleComponent],
+  imports: [RouterModule, ThemeToggleComponent, NgIcon],
+  providers: [provideIcons({ lucideMenu, lucideX })],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '(document:keydown.escape)': 'closeMobileMenu()' },
   template: `
+    @if (mobileMenuOpen()) {
+      <!-- Прозрачный фон: закрытие меню по клику вне шапки -->
+      <div class="fixed inset-0 z-40 md:hidden" (click)="closeMobileMenu()" aria-hidden="true"></div>
+    }
     <header
       class="bg-background/95 supports-backdrop-filter:bg-background/60 sticky top-0 z-50 w-full border-b backdrop-blur"
     >
       <div class="container flex h-14 items-center justify-between">
-        <div class="mr-4 flex">
-          <a routerLink="/" class="mr-6 flex items-center space-x-2">
-            <span class="font-bold sm:inline-block">EPL Fantasy Draft</span>
+        <div class="flex min-w-0 items-center">
+          <!-- Кнопка мобильного меню (бургер) -->
+          <button
+            type="button"
+            (click)="toggleMobileMenu()"
+            class="hover:bg-accent hover:text-accent-foreground -ml-2 mr-1 inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-md transition-colors md:hidden"
+            [attr.aria-expanded]="mobileMenuOpen()"
+            aria-controls="mobile-nav"
+          >
+            <ng-icon [name]="mobileMenuOpen() ? 'lucideX' : 'lucideMenu'" class="h-5 w-5" />
+            <span class="sr-only">Меню</span>
+          </button>
+
+          <a
+            routerLink="/"
+            class="mr-2 flex min-w-0 items-center space-x-2 whitespace-nowrap sm:mr-6 md:mr-6"
+            (click)="closeMobileMenu()"
+          >
+            <span class="font-bold">EPL Fantasy Draft</span>
           </a>
-          <nav class="flex items-center space-x-6 text-sm font-medium">
+
+          <nav class="hidden items-center space-x-6 text-sm font-medium md:flex">
             <a
               routerLink="/"
               class="hover:text-foreground/80 text-foreground/60 transition-colors"
@@ -42,38 +77,115 @@ import { StartGameweekModalComponent } from './components/start-gameweek-modal.c
             >
           </nav>
         </div>
-        <div class="flex items-center justify-end space-x-4">
+
+        <div class="flex shrink-0 items-center justify-end space-x-2 sm:space-x-4">
           @if (authService.currentUser()) {
-            @if (draftService.state().isActive) {
+            <!-- Кнопка драфта: всегда на виду, на мобилке — кроме самой страницы драфта -->
+            @if (showDraftButton()) {
               <a
                 routerLink="/draft"
-                class="ring-offset-background focus-visible:ring-ring bg-primary text-primary-foreground hover:bg-primary/90 inline-flex h-9 items-center justify-center rounded-md px-3 text-sm font-medium whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
+                (click)="closeMobileMenu()"
+                class="ring-offset-background focus-visible:ring-ring bg-primary text-primary-foreground hover:bg-primary/90 inline-flex h-9 items-center justify-center rounded-md px-3 text-sm font-medium whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none md:hidden"
               >
-                Перейти к драфту
+                <span class="sm:hidden">Драфт</span>
+                <span class="hidden sm:inline">Перейти к драфту</span>
               </a>
-            } @else {
-              <button
-                (click)="openStartDraftModal()"
-                class="ring-offset-background focus-visible:ring-ring border-input bg-background hover:bg-accent hover:text-accent-foreground inline-flex h-9 items-center justify-center rounded-md border px-3 text-sm font-medium whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
-              >
-                Начать новый драфт
-              </button>
             }
-            <div class="flex items-center space-x-2">
-              <span class="text-sm font-medium"
-                >👤 {{ authService.currentUser() === 'hus' ? 'Husain' : 'Said-Husain' }}</span
-              >
-              <button
-                class="text-muted-foreground hover:text-foreground cursor-pointer text-xs font-medium underline-offset-4 transition-colors hover:underline"
-                (click)="authService.logout()"
-              >
-                Выйти
-              </button>
+
+            <!-- Действия драфта и профиль: на десктопе; на мобилке профиль живёт в бургер-меню -->
+            <div class="hidden items-center space-x-4 md:flex">
+              @if (draftService.state().isActive) {
+                <a
+                  routerLink="/draft"
+                  class="ring-offset-background focus-visible:ring-ring bg-primary text-primary-foreground hover:bg-primary/90 inline-flex h-9 items-center justify-center rounded-md px-3 text-sm font-medium whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
+                >
+                  Перейти к драфту
+                </a>
+              } @else {
+                <button
+                  (click)="openStartDraftModal()"
+                  class="ring-offset-background focus-visible:ring-ring border-input bg-background hover:bg-accent hover:text-accent-foreground inline-flex h-9 items-center justify-center rounded-md border px-3 text-sm font-medium whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
+                >
+                  Начать новый драфт
+                </button>
+              }
+              <div class="flex items-center space-x-2">
+                <span class="text-sm font-medium"
+                  >👤 {{ authService.currentUser() === 'hus' ? 'Husain' : 'Said-Husain' }}</span
+                >
+                <button
+                  class="text-muted-foreground hover:text-foreground cursor-pointer text-xs font-medium underline-offset-4 transition-colors hover:underline"
+                  (click)="authService.logout()"
+                >
+                  Выйти
+                </button>
+              </div>
             </div>
           }
           <app-theme-toggle />
         </div>
       </div>
+
+      <!-- Мобильное меню -->
+      @if (mobileMenuOpen()) {
+        <div
+          id="mobile-nav"
+          class="absolute inset-x-0 top-full z-50 border-b bg-background/95 shadow-lg backdrop-blur md:hidden"
+        >
+          <nav class="container flex flex-col gap-1 py-4">
+            @if (authService.currentUser() && !draftService.state().isActive) {
+              <button
+                (click)="closeMobileMenu(); openStartDraftModal()"
+                class="ring-offset-background focus-visible:ring-ring border-input bg-background hover:bg-accent hover:text-accent-foreground inline-flex h-10 w-full items-center justify-center rounded-md border px-3 text-sm font-medium transition-colors"
+              >
+                Начать новый драфт
+              </button>
+              <div class="my-3 border-t"></div>
+            }
+
+            <a
+              routerLink="/"
+              (click)="closeMobileMenu()"
+              routerLinkActive="bg-accent text-foreground font-semibold"
+              [routerLinkActiveOptions]="{ exact: true }"
+              class="hover:bg-accent hover:text-foreground rounded-md px-2 py-2.5 text-sm font-medium text-foreground/60 transition-colors"
+            >
+              Игровые недели
+            </a>
+            <a
+              routerLink="/stats"
+              (click)="closeMobileMenu()"
+              routerLinkActive="bg-accent text-foreground font-semibold"
+              class="hover:bg-accent hover:text-foreground rounded-md px-2 py-2.5 text-sm font-medium text-foreground/60 transition-colors"
+            >
+              Статистика
+            </a>
+            <a
+              routerLink="/players"
+              (click)="closeMobileMenu()"
+              routerLinkActive="bg-accent text-foreground font-semibold"
+              class="hover:bg-accent hover:text-foreground rounded-md px-2 py-2.5 text-sm font-medium text-foreground/60 transition-colors"
+            >
+              Игроки FPL
+            </a>
+
+            @if (authService.currentUser()) {
+              <div class="my-3 border-t"></div>
+              <div class="flex items-center justify-between px-2">
+                <span class="text-sm font-medium"
+                  >👤 {{ authService.currentUser() === 'hus' ? 'Husain' : 'Said-Husain' }}</span
+                >
+                <button
+                  class="text-muted-foreground hover:text-foreground cursor-pointer text-xs font-medium underline-offset-4 transition-colors hover:underline"
+                  (click)="closeMobileMenu(); authService.logout()"
+                >
+                  Выйти
+                </button>
+              </div>
+            }
+          </nav>
+        </div>
+      }
     </header>
     <main class="container py-6">
       <router-outlet />
@@ -83,13 +195,38 @@ import { StartGameweekModalComponent } from './components/start-gameweek-modal.c
 export class App implements OnInit {
   protected readonly authService = inject(AuthService);
   protected readonly draftService = inject(DraftService);
+  private router = inject(Router);
   private overlay = inject(Overlay);
   private overlayRef: OverlayRef | null = null;
+
+  protected readonly mobileMenuOpen = signal(false);
+
+  /** Реактивный текущий URL (роутер не является сигналом, поэтому мостимся через toSignal) */
+  private currentUrl = toSignal(
+    this.router.events.pipe(
+      filter((event) => event instanceof NavigationEnd),
+      map(() => this.router.url),
+    ),
+    { initialValue: this.router.url },
+  );
+
+  /** Кнопка «Перейти к драфту» видна, когда драфт активен и мы не на его странице */
+  protected readonly showDraftButton = computed(
+    () => this.draftService.state().isActive && !this.currentUrl().startsWith('/draft'),
+  );
 
   ngOnInit() {
     if (this.authService.currentUser()) {
       this.draftService.fetchState();
     }
+  }
+
+  toggleMobileMenu() {
+    this.mobileMenuOpen.update((open) => !open);
+  }
+
+  closeMobileMenu() {
+    this.mobileMenuOpen.set(false);
   }
 
   openStartDraftModal() {
