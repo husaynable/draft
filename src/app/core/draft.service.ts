@@ -26,6 +26,7 @@ export class DraftService {
 
   loading = signal(false);
   error = signal<string | null>(null);
+  picksVersion = signal(0);
 
   async fetchState() {
     this.loading.set(true);
@@ -72,6 +73,20 @@ export class DraftService {
     }
   }
 
+  async setCaptain(gameweek: number, owner: 'hus' | 'saidhus', player: string) {
+    this.loading.set(true);
+    this.error.set(null);
+    try {
+      await lastValueFrom(this.http.post('/api/v1/draft/captain', { gameweek, owner, player }));
+      await this.fetchState();
+    } catch (e) {
+      this.error.set(e instanceof Error ? e.message : 'Error setting captain');
+      throw e;
+    } finally {
+      this.loading.set(false);
+    }
+  }
+
   async searchPlayers(query: string): Promise<unknown[]> {
     if (!query || query.length < 2) return [];
     return lastValueFrom(
@@ -91,6 +106,11 @@ export class DraftService {
         console.log('Realtime pick received:', payload);
         // When a new pick is made, fetch the latest state to update UI
         this.fetchState();
+        this.picksVersion.update((v) => v + 1);
+      })
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'picks' }, (payload) => {
+        console.log('Realtime pick update received:', payload);
+        this.picksVersion.update((v) => v + 1);
       })
       .subscribe((status) => {
         if (status === 'SUBSCRIBED') {

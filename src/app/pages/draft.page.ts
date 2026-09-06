@@ -345,6 +345,50 @@ export interface PlayerSearchResult {
             </div>
           </div>
 
+          @if (currentUserTeam().length > 0) {
+            <div class="bg-card mb-6 flex flex-col gap-4 rounded-xl border p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <h3 class="text-base font-semibold">Капитан вашей команды</h3>
+                <p class="text-muted-foreground mt-0.5 text-xs">
+                  Капитан приносит двойные очки за игровую неделю
+                </p>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <hlm-select
+                  [ngModel]="captainSelection()"
+                  (ngModelChange)="captainSelection.set($event)"
+                  class="inline-block"
+                >
+                  <hlm-select-trigger class="h-9 w-56 text-xs font-semibold">
+                    <hlm-select-value placeholder="Выберите капитана" />
+                  </hlm-select-trigger>
+                  <hlm-select-content *hlmSelectPortal class="max-h-60 min-w-56">
+                    <hlm-select-group>
+                      @for (pick of currentUserTeam(); track pick.name) {
+                        <hlm-select-item [value]="pick.name" class="text-xs font-semibold">
+                          {{ pick.name }}
+                        </hlm-select-item>
+                      }
+                    </hlm-select-group>
+                  </hlm-select-content>
+                </hlm-select>
+
+                <button
+                  (click)="saveCaptain()"
+                  [disabled]="
+                    !captainSelection() ||
+                    captainSelection() === currentCaptain() ||
+                    draftService.loading()
+                  "
+                  class="ring-offset-background focus-visible:ring-ring inline-flex h-9 items-center justify-center rounded-md bg-yellow-500 px-4 text-sm font-medium whitespace-nowrap text-white transition-colors hover:bg-yellow-600 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
+                >
+                  Назначить
+                </button>
+              </div>
+            </div>
+          }
+
           <div class="grid gap-6 md:grid-cols-2">
             <!-- Husain Team -->
             @if (viewMode() === 'list') {
@@ -438,12 +482,29 @@ export default class DraftPage implements OnInit, OnDestroy {
     ),
   );
 
+  currentUserTeam = computed(() => {
+    const owner = this.authService.currentUser()?.toLowerCase();
+    return this.sortPicks(this.picks().filter((p) => p.owner?.toLowerCase() === owner));
+  });
+
+  currentCaptain = computed(() => this.currentUserTeam().find((p) => p.is_captain)?.name ?? null);
+
+  captainSelection = signal<string | null>(null);
+
   constructor() {
     effect(() => {
       const state = this.draftService.state();
       if (state.gameweek) {
         void state.picksCount; // Read signal to trigger effect on change
+        void this.draftService.picksVersion();
         this.fetchPicks(state.gameweek);
+      }
+    });
+
+    effect(() => {
+      const captain = this.currentCaptain();
+      if (captain) {
+        this.captainSelection.set(captain);
       }
     });
   }
@@ -558,6 +619,23 @@ export default class DraftPage implements OnInit, OnDestroy {
     } catch (e) {
       console.error(e);
       alert('Ошибка при выборе: ' + (e as Error).message);
+    }
+  }
+
+  async saveCaptain() {
+    const owner = this.authService.currentUser();
+    const player = this.captainSelection();
+    const gameweek = this.draftService.state().gameweek;
+    if (!owner || !player || !gameweek || player === this.currentCaptain()) {
+      return;
+    }
+
+    try {
+      await this.draftService.setCaptain(gameweek, owner, player);
+      await this.fetchPicks(gameweek);
+    } catch (e) {
+      console.error(e);
+      alert('Ошибка при смене капитана: ' + (e as Error).message);
     }
   }
 
