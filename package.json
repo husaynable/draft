@@ -19,7 +19,8 @@
     "supabase:init": "supabase init",
     "supabase:start": "supabase start",
     "supabase:types": "supabase gen types typescript > supabase/functions/_shared/database.types.ts",
-    "supabase:keep-alive": "node scripts/keep-alive.js"
+    "supabase:keep-alive": "node scripts/keep-alive.js",
+    "supabase:process-gameweek": "node scripts/process-gameweek.js"
   },
   "private": true,
   "dependencies": {
