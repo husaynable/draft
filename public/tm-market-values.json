@@ -534,9 +534,9 @@
     "tm_name": "Ethan Pinnock"
   },
   "92": {
-    "market_value_eur": 600000,
-    "market_value_m": 1,
-    "formatted": "€1m",
+    "market_value_eur": 1800000,
+    "market_value_m": 2,
+    "formatted": "€2m",
     "tm_name": "Ji-soo Kim"
   },
   "93": {
@@ -594,9 +594,9 @@
     "tm_name": "Jordan Henderson"
   },
   "102": {
-    "market_value_eur": 10000000,
-    "market_value_m": 10,
-    "formatted": "€10m",
+    "market_value_eur": 32000000,
+    "market_value_m": 32,
+    "formatted": "€32m",
     "tm_name": "Yegor Yarmolyuk"
   },
   "103": {
@@ -810,9 +810,9 @@
     "tm_name": "Robert Sánchez"
   },
   "141": {
-    "market_value_eur": 20000000,
-    "market_value_m": 20,
-    "formatted": "€20m",
+    "market_value_eur": 15000000,
+    "market_value_m": 15,
+    "formatted": "€15m",
     "tm_name": "Filip Jørgensen"
   },
   "142": {
@@ -1578,9 +1578,9 @@
     "tm_name": "Cody Drameh"
   },
   "282": {
-    "market_value_eur": 4500000,
-    "market_value_m": 5,
-    "formatted": "€5m",
+    "market_value_eur": 12000000,
+    "market_value_m": 12,
+    "formatted": "€12m",
     "tm_name": "Ryan Giles"
   },
   "285": {
@@ -1782,9 +1782,9 @@
     "tm_name": "Jaden Philogene"
   },
   "319": {
-    "market_value_eur": 7000000,
-    "market_value_m": 7,
-    "formatted": "€7m",
+    "market_value_eur": 3500000,
+    "market_value_m": 4,
+    "formatted": "€4m",
     "tm_name": "Sammie Szmodics"
   },
   "320": {
@@ -1962,9 +1962,9 @@
     "tm_name": "Joël Piroe"
   },
   "350": {
-    "market_value_eur": 25000000,
-    "market_value_m": 25,
-    "formatted": "€25m",
+    "market_value_eur": 15000000,
+    "market_value_m": 15,
+    "formatted": "€15m",
     "tm_name": "Alisson"
   },
   "351": {
@@ -2034,9 +2034,9 @@
     "tm_name": "Giovanni Leoni"
   },
   "364": {
-    "market_value_eur": 18000000,
-    "market_value_m": 18,
-    "formatted": "€18m",
+    "market_value_eur": 4500000,
+    "market_value_m": 5,
+    "formatted": "€5m",
     "tm_name": "Konstantinos Tsimikas"
   },
   "365": {
