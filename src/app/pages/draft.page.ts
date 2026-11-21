@@ -10,6 +10,7 @@ import {
   ChangeDetectionStrategy,
 } from '@angular/core';
 import { CommonModule, NgOptimizedImage } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { Overlay, OverlayRef } from '@angular/cdk/overlay';
 import { ComponentPortal } from '@angular/cdk/portal';
@@ -225,8 +226,16 @@ export interface PlayerSearchResult {
                             </span>
                           }
                         </div>
-                        <div class="flex items-center gap-1.5 mt-0.5">
+                        <div class="flex flex-wrap items-center gap-1.5 mt-0.5">
                           <span class="text-muted-foreground text-xs">{{ player.club }}</span>
+                          @if (isClubLimitReached(player.club)) {
+                            <span
+                              class="inline-flex items-center rounded bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700 dark:text-amber-400 border border-amber-500/20"
+                              title="В вашей команде уже выбрано максимум 3 игрока из этого клуба"
+                            >
+                              Лимит клуба ({{ getClubPickCount(player.club) }}/{{ maxPlayersPerClub }})
+                            </span>
+                          }
                           @if (player.positions && player.positions.length > 0) {
                             <div class="flex flex-wrap gap-1">
                               @for (pos of player.positions; track pos) {
@@ -304,7 +313,12 @@ export interface PlayerSearchResult {
 
                       <button
                         (click)="pick(player)"
-                        [disabled]="draftService.loading()"
+                        [disabled]="draftService.loading() || isClubLimitReached(player.club)"
+                        [title]="
+                          isClubLimitReached(player.club)
+                            ? 'Максимум ' + maxPlayersPerClub + ' игрока из одного клуба'
+                            : ''
+                        "
                         class="ring-offset-background focus-visible:ring-ring inline-flex h-9 flex-1 items-center justify-center rounded-md bg-green-600 px-3 text-sm font-medium whitespace-nowrap text-white transition-colors hover:bg-green-700 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 sm:flex-none"
                       >
                         Забрать
@@ -446,6 +460,8 @@ export default class DraftPage implements OnInit, OnDestroy {
   private injector = inject(Injector);
   private statsOverlayRef: OverlayRef | null = null;
 
+  protected readonly maxPlayersPerClub = 3;
+
   protected readonly allPositions = [
     'GK',
     'LB',
@@ -493,6 +509,17 @@ export default class DraftPage implements OnInit, OnDestroy {
   currentUserTeam = computed(() => {
     const owner = this.authService.currentUser()?.toLowerCase();
     return this.sortPicks(this.picks().filter((p) => p.owner?.toLowerCase() === owner));
+  });
+
+  currentUserClubCounts = computed(() => {
+    const counts = new Map<string, number>();
+    for (const pick of this.currentUserTeam()) {
+      const key = pick.club?.trim().toLowerCase();
+      if (key) {
+        counts.set(key, (counts.get(key) ?? 0) + 1);
+      }
+    }
+    return counts;
   });
 
   /** Команда авторизованного пользователя показывается первой (слева на десктопе, сверху на мобилке) */
@@ -609,9 +636,25 @@ export default class DraftPage implements OnInit, OnDestroy {
     }
   }
 
+  getClubPickCount(club: string | null | undefined): number {
+    const key = club?.trim().toLowerCase();
+    return key ? (this.currentUserClubCounts().get(key) ?? 0) : 0;
+  }
+
+  isClubLimitReached(club: string | null | undefined): boolean {
+    return this.getClubPickCount(club) >= this.maxPlayersPerClub;
+  }
+
   async pick(player: PlayerSearchResult) {
     if (!player.selectedPos || !player.selectedPrice) {
       alert('Укажите позицию и цену');
+      return;
+    }
+
+    if (this.isClubLimitReached(player.club)) {
+      alert(
+        `Нельзя выбрать больше ${this.maxPlayersPerClub} игроков из одного клуба (${player.club})`,
+      );
       return;
     }
 
@@ -629,7 +672,13 @@ export default class DraftPage implements OnInit, OnDestroy {
       this.searchResults.set([]);
     } catch (e) {
       console.error(e);
-      alert('Ошибка при выборе: ' + (e as Error).message);
+      const errorMessage =
+        e instanceof HttpErrorResponse
+          ? e.error?.statusMessage || e.error?.message || e.statusText || e.message
+          : e instanceof Error
+            ? e.message
+            : 'Неизвестная ошибка';
+      alert('Ошибка при выборе: ' + errorMessage);
     }
   }
 

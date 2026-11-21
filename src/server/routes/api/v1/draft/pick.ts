@@ -10,6 +10,8 @@ interface TmInfo {
 
 const tmRecord = tmPrices as Record<string, TmInfo>;
 
+export const MAX_PLAYERS_PER_CLUB = 3;
+
 export interface PickModel {
   gameweek: number;
   owner: 'hus' | 'saidhus';
@@ -24,20 +26,41 @@ export default defineEventHandler(async (event) => {
   const body = await readBody<PickModel>(event);
   const { gameweek, owner, player, club, position, price, is_captain } = body;
 
-  const { data: existingPicks } = await supabase
+  const { data: existingPicks, error: existingPicksError } = await supabase
     .from('picks')
-    .select('id, owner')
+    .select('id, owner, club')
     .eq('season', CURRENT_SEASON)
     .eq('gameweek', gameweek);
+
+  if (existingPicksError) {
+    throw createError({ statusCode: 500, statusMessage: existingPicksError.message });
+  }
 
   const totalPicks = existingPicks?.length || 0;
   if (totalPicks >= 22) {
     throw createError({ statusCode: 400, statusMessage: 'Draft is full' });
   }
 
-  const ownerPicks = (existingPicks || []).filter((p) => p.owner === owner);
+  const normalizedOwner = owner?.toLowerCase();
+  const ownerPicks = (existingPicks || []).filter(
+    (p) => p.owner?.toLowerCase() === normalizedOwner,
+  );
   if (ownerPicks.length >= 11) {
     throw createError({ statusCode: 400, statusMessage: 'Manager team is full (11 players)' });
+  }
+
+  const normalizedClub = club?.trim().toLowerCase();
+  if (normalizedClub) {
+    const sameClubPicksCount = ownerPicks.filter(
+      (p) => p.club?.trim().toLowerCase() === normalizedClub,
+    ).length;
+
+    if (sameClubPicksCount >= MAX_PLAYERS_PER_CLUB) {
+      throw createError({
+        statusCode: 400,
+        statusMessage: `Maximum ${MAX_PLAYERS_PER_CLUB} players from the same club (${club.trim()}) allowed per team`,
+      });
+    }
   }
 
   const pick_order = ownerPicks.length + 1;
