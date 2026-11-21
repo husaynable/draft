@@ -58,7 +58,7 @@
 ## Directory Structure
 
 ```
-├── .agents/                    # Agent skills and guidelines (e.g. spartan UI skill)
+├── .agents/                    # Agent skills and guidelines (spartan UI, tm-market-values)
 ├── libs/ui/                    # Spartan Helm UI components (customizable Tailwind primitives)
 │   ├── icon/
 │   ├── select/
@@ -104,6 +104,10 @@ npm run format
 npm run supabase:start
 npm run supabase:types      # Regenerates database.types.ts from current Supabase schema
 npm run supabase:keep-alive # Ping database to prevent pause
+
+# Refresh TM market values in public/tm-market-values.json
+# (see .agents/skills/tm-market-values/SKILL.md; respects overrides.json)
+python3 .agents/skills/tm-market-values/update_tm_prices.py
 ```
 
 ---
