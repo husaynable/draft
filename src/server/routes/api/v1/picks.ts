@@ -1,4 +1,10 @@
-import { defineEventHandler, getQuery, createError, EventHandlerRequest } from 'h3';
+import {
+  defineEventHandler,
+  getQuery,
+  createError,
+  setResponseHeader,
+  EventHandlerRequest,
+} from 'h3';
 import { supabase } from '../../../supabase';
 
 export interface PicksModel {
@@ -15,6 +21,8 @@ export interface PicksModel {
 }
 
 export default defineEventHandler<EventHandlerRequest, Promise<PicksModel[]>>(async (event) => {
+  setResponseHeader(event, 'Cache-Control', 'no-store');
+
   const query = getQuery(event);
   const gameweek = Number(query['gameweek']);
 

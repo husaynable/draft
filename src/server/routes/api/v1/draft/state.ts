@@ -1,4 +1,4 @@
-import { defineEventHandler, createError } from 'h3';
+import { defineEventHandler, createError, setResponseHeader } from 'h3';
 import { supabase, CURRENT_SEASON } from '../../../../supabase';
 
 export type DraftState =
@@ -19,7 +19,9 @@ export type DraftState =
       picksCount: number;
     };
 
-export default defineEventHandler(async (): Promise<DraftState> => {
+export default defineEventHandler(async (event): Promise<DraftState> => {
+  setResponseHeader(event, 'Cache-Control', 'no-store');
+
   const { data: gws, error: gwError } = await supabase
     .from('gameweeks')
     .select('*')
