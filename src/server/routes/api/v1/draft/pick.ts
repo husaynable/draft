@@ -1,5 +1,6 @@
 import { defineEventHandler, readBody, createError } from 'h3';
 import { supabase, CURRENT_SEASON } from '../../../../supabase';
+import { sendPickPushNotifications } from '../../../../utils/web-push';
 import tmPrices from '../../../../../../public/tm-market-values.json';
 
 interface TmInfo {
@@ -101,6 +102,20 @@ export default defineEventHandler(async (event) => {
 
   if (error) {
     throw createError({ statusCode: 500, statusMessage: error.message });
+  }
+
+  try {
+    await sendPickPushNotifications({
+      pickId: data.id,
+      owner: normalizedOwner === 'saidhus' ? 'saidhus' : 'hus',
+      player,
+      club,
+      position,
+      price: pickPrice,
+      isDraftComplete: totalPicks + 1 >= 22,
+    });
+  } catch (pushError) {
+    console.error('Unexpected error while sending pick push notification:', pushError);
   }
 
   return data;

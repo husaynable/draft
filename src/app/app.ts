@@ -2,9 +2,9 @@ import {
   Component,
   inject,
   Injector,
-  OnInit,
   signal,
   computed,
+  effect,
   ChangeDetectionStrategy,
 } from '@angular/core';
 import { NavigationEnd, Router, RouterModule } from '@angular/router';
@@ -15,13 +15,22 @@ import { ComponentPortal } from '@angular/cdk/portal';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideMenu, lucideX } from '@ng-icons/lucide';
 import { ThemeToggleComponent } from './components/theme-toggle.component';
+import { NotificationToggleComponent } from './components/notification-toggle.component';
+import { PickToastContainerComponent } from './components/pick-toast-container.component';
 import { AuthService } from './core/auth.service';
 import { DraftService } from './core/draft.service';
+import { NotificationService } from './core/notification.service';
 import { StartGameweekModalComponent } from './components/start-gameweek-modal.component';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterModule, ThemeToggleComponent, NgIcon],
+  imports: [
+    RouterModule,
+    ThemeToggleComponent,
+    NotificationToggleComponent,
+    PickToastContainerComponent,
+    NgIcon,
+  ],
   providers: [provideIcons({ lucideMenu, lucideX })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(document:keydown.escape)': 'closeMobileMenu()' },
@@ -115,12 +124,13 @@ import { StartGameweekModalComponent } from './components/start-gameweek-modal.c
                 >
                 <button
                   class="text-muted-foreground hover:text-foreground cursor-pointer text-xs font-medium underline-offset-4 transition-colors hover:underline"
-                  (click)="authService.logout()"
+                  (click)="logout()"
                 >
                   Выйти
                 </button>
               </div>
             </div>
+            <app-notification-toggle />
           }
           <app-theme-toggle />
         </div>
@@ -177,7 +187,7 @@ import { StartGameweekModalComponent } from './components/start-gameweek-modal.c
                 >
                 <button
                   class="text-muted-foreground hover:text-foreground cursor-pointer text-xs font-medium underline-offset-4 transition-colors hover:underline"
-                  (click)="closeMobileMenu(); authService.logout()"
+                  (click)="closeMobileMenu(); logout()"
                 >
                   Выйти
                 </button>
@@ -190,11 +200,13 @@ import { StartGameweekModalComponent } from './components/start-gameweek-modal.c
     <main class="container py-6">
       <router-outlet />
     </main>
+    <app-pick-toast-container />
   `,
 })
-export class App implements OnInit {
+export class App {
   protected readonly authService = inject(AuthService);
   protected readonly draftService = inject(DraftService);
+  private readonly notificationService = inject(NotificationService);
   private router = inject(Router);
   private overlay = inject(Overlay);
   private overlayRef: OverlayRef | null = null;
@@ -215,10 +227,23 @@ export class App implements OnInit {
     () => this.draftService.state().isActive && !this.currentUrl().startsWith('/draft'),
   );
 
-  ngOnInit() {
-    if (this.authService.currentUser()) {
-      this.draftService.fetchState();
-    }
+  constructor() {
+    effect(() => {
+      const user = this.authService.currentUser();
+      if (user) {
+        this.draftService.fetchState();
+        this.draftService.listenForPicks();
+        void this.notificationService.syncForUser(user);
+      } else {
+        this.draftService.unsubscribeFromPicks();
+        void this.notificationService.syncForUser(null);
+      }
+    });
+  }
+
+  logout() {
+    void this.notificationService.unsubscribeOnLogout();
+    this.authService.logout();
   }
 
   toggleMobileMenu() {

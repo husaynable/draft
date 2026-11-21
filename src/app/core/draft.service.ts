@@ -4,6 +4,7 @@ import { PickModel } from '../../server/routes/api/v1/draft/pick';
 import { lastValueFrom } from 'rxjs';
 import { DraftState } from '../../server/routes/api/v1/draft/state';
 import { SupabaseService } from './supabase.service';
+import { NotificationService, RealtimePickRecord } from './notification.service';
 import { RealtimeChannel } from '@supabase/supabase-js';
 
 @Injectable({
@@ -12,6 +13,7 @@ import { RealtimeChannel } from '@supabase/supabase-js';
 export class DraftService {
   private http = inject(HttpClient);
   private supabaseService = inject(SupabaseService);
+  private notificationService = inject(NotificationService);
   private picksChannel: RealtimeChannel | null = null;
 
   // Core state
@@ -104,6 +106,29 @@ export class DraftService {
       .channel('public:draft_picks')
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'picks' }, (payload) => {
         console.log('Realtime pick received:', payload);
+        const record = payload.new as Partial<RealtimePickRecord> | null;
+        const currentGw = this.state().gameweek;
+        if (
+          record &&
+          record.id &&
+          record.owner &&
+          record.player &&
+          (!currentGw || !record.gameweek || Number(record.gameweek) === currentGw)
+        ) {
+          const projectedTotalPicks = this.state().picksCount + 1;
+          this.notificationService.notifyOpponentPick(
+            {
+              id: Number(record.id),
+              owner: String(record.owner),
+              player: String(record.player),
+              club: String(record.club || ''),
+              position: String(record.position || ''),
+              price: Number(record.price || 0),
+              gameweek: Number(record.gameweek || currentGw || 0),
+            },
+            projectedTotalPicks >= 22,
+          );
+        }
         // When a new pick is made, fetch the latest state to update UI
         this.fetchState();
         this.picksVersion.update((v) => v + 1);

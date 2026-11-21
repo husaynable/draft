@@ -553,7 +553,6 @@ export default class DraftPage implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
-    this.draftService.unsubscribeFromPicks();
     if (this.statsOverlayRef) {
       this.statsOverlayRef.dispose();
       this.statsOverlayRef = null;

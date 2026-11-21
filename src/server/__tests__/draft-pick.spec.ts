@@ -3,6 +3,7 @@ import type { H3Event } from 'h3';
 
 const mockReadBody = vi.fn();
 const mockFrom = vi.fn();
+const mockSendPickPushNotifications = vi.fn();
 
 vi.mock('h3', async (importOriginal) => {
   const actual = await importOriginal<typeof import('h3')>();
@@ -17,6 +18,10 @@ vi.mock('../supabase', () => ({
   supabase: {
     from: (...args: unknown[]) => mockFrom(...args),
   },
+}));
+
+vi.mock('../utils/web-push', () => ({
+  sendPickPushNotifications: (...args: unknown[]) => mockSendPickPushNotifications(...args),
 }));
 
 import pickHandler, { PickModel } from '../routes/api/v1/draft/pick';
@@ -84,6 +89,15 @@ describe('POST /api/v1/draft/pick', () => {
         pick_order: 3,
       }),
     );
+    expect(mockSendPickPushNotifications).toHaveBeenCalledWith({
+      pickId: 999,
+      owner: 'hus',
+      player: 'Bukayo Saka',
+      club: 'ARS',
+      position: 'RW',
+      price: 120,
+      isDraftComplete: false,
+    });
   });
 
   it('rejects picking a 4th player from the same club for the same manager', async () => {
@@ -99,6 +113,7 @@ describe('POST /api/v1/draft/pick', () => {
       statusMessage: 'Maximum 3 players from the same club (ARS) allowed per team',
     });
     expect(insert).not.toHaveBeenCalled();
+    expect(mockSendPickPushNotifications).not.toHaveBeenCalled();
   });
 
   it('allows the other manager to pick from a club even if the opponent already has 3 players from it', async () => {
