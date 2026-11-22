@@ -8,5 +8,11 @@
     "composite": true
   },
   "files": ["src/test-setup.ts"],
-  "include": ["src/**/*.ts", "src/**/*.d.ts", "libs/**/*.ts"]
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.d.ts",
+    "libs/**/*.ts",
+    "supabase/functions/_shared/database.types.ts",
+    "supabase/functions/_shared/live-points-core.ts"
+  ]
 }

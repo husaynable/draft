@@ -1,13 +1,16 @@
 import {
   Component,
   computed,
+  DestroyRef,
   inject,
+  PLATFORM_ID,
   signal,
   effect,
   ChangeDetectionStrategy,
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RealtimeChannel } from '@supabase/supabase-js';
 
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { PicksListComponent } from '../components/picks-list.component';
@@ -16,6 +19,7 @@ import { PicksModel } from 'src/server/routes/api/v1/picks';
 
 import { authGuard } from '../core/auth.guard';
 import { PicksService } from '../core/picks.service';
+import { SupabaseService } from '../core/supabase.service';
 
 export const routeMeta = {
   canActivate: [authGuard],
@@ -23,7 +27,6 @@ export const routeMeta = {
 
 @Component({
   selector: 'app-home',
-  standalone: true,
   imports: [CommonModule, FormsModule, HlmSelectImports, PicksListComponent, PicksFieldComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -104,6 +107,27 @@ export const routeMeta = {
             </hlm-select>
           </div>
         }
+
+        @if (isLiveGameweek()) {
+          <div class="ml-auto flex items-center gap-2 self-center pt-4 sm:pt-0">
+            <span
+              class="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400"
+            >
+              <span class="relative flex h-2 w-2">
+                <span
+                  class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"
+                ></span>
+                <span class="relative inline-flex h-2 w-2 rounded-full bg-emerald-500"></span>
+              </span>
+              LIVE
+            </span>
+            @if (liveUpdatedLabel()) {
+              <span class="text-muted-foreground text-xs">
+                Обновлено {{ liveUpdatedLabel() }}
+              </span>
+            }
+          </div>
+        }
       </div>
 
       @if (loading()) {
@@ -182,7 +206,13 @@ export const routeMeta = {
   `,
 })
 export default class IndexPage {
-  private picksService = inject(PicksService);
+  private readonly picksService = inject(PicksService);
+  private readonly supabaseService = inject(SupabaseService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+
+  private liveChannel: RealtimeChannel | null = null;
+  private refreshTimer: ReturnType<typeof setTimeout> | null = null;
 
   gameweeks = signal<number[]>([]);
   selectedGameweek = signal<number | null>(null);
@@ -190,6 +220,26 @@ export default class IndexPage {
   loading = signal(false);
   error = signal<string | null>(null);
   sortOption = signal<'position' | 'points' | 'pick_order' | 'price'>('position');
+
+  isLiveGameweek = computed(() => this.picks().some((p) => p.is_live === true));
+
+  liveUpdatedLabel = computed(() => {
+    let latestIso: string | null = null;
+    for (const pick of this.picks()) {
+      if (pick.live_updated_at && (!latestIso || pick.live_updated_at > latestIso)) {
+        latestIso = pick.live_updated_at;
+      }
+    }
+    if (!latestIso) return null;
+    try {
+      return new Intl.DateTimeFormat('ru-RU', {
+        hour: '2-digit',
+        minute: '2-digit',
+      }).format(new Date(latestIso));
+    } catch {
+      return null;
+    }
+  });
 
   myTeam = computed(() =>
     this.sortPicks(this.picks().filter((p) => p.owner?.toLowerCase() === 'hus')),
@@ -199,8 +249,10 @@ export default class IndexPage {
     this.sortPicks(this.picks().filter((p) => p.owner?.toLowerCase() === 'saidhus')),
   );
 
-  myTotalPoints = computed(() => this.myTeam().reduce((sum, p) => sum + p.points, 0));
-  brotherTotalPoints = computed(() => this.brotherTeam().reduce((sum, p) => sum + p.points, 0));
+  myTotalPoints = computed(() => this.myTeam().reduce((sum, p) => sum + (p.points ?? 0), 0));
+  brotherTotalPoints = computed(() =>
+    this.brotherTeam().reduce((sum, p) => sum + (p.points ?? 0), 0),
+  );
 
   viewMode = signal<'list' | 'field'>('list');
 
@@ -224,9 +276,15 @@ export default class IndexPage {
 
     effect(() => {
       const gw = this.selectedGameweek();
+      this.teardownLiveSubscription();
       if (gw) {
-        this.fetchPicks(gw);
+        void this.fetchPicks(gw);
+        this.subscribeToLivePoints(gw);
       }
+    });
+
+    this.destroyRef.onDestroy(() => {
+      this.teardownLiveSubscription();
     });
   }
 
@@ -243,17 +301,63 @@ export default class IndexPage {
     }
   }
 
-  async fetchPicks(gw: number) {
-    this.loading.set(true);
+  async fetchPicks(gw: number, options?: { silent?: boolean }) {
+    const silent = options?.silent ?? false;
+    if (!silent) {
+      this.loading.set(true);
+    }
     this.error.set(null);
     try {
       const data = await this.picksService.getPicks(gw);
-      this.picks.set(data);
+      if (this.selectedGameweek() === gw) {
+        this.picks.set(data);
+      }
     } catch (e) {
       console.error('Error fetching picks:', e);
-      this.error.set(e instanceof Error ? e.message : 'Failed to fetch picks');
+      if (!silent) {
+        this.error.set(e instanceof Error ? e.message : 'Failed to fetch picks');
+      }
     } finally {
-      this.loading.set(false);
+      if (!silent) {
+        this.loading.set(false);
+      }
+    }
+  }
+
+  private subscribeToLivePoints(gw: number) {
+    if (!this.isBrowser) return;
+
+    this.liveChannel = this.supabaseService.supabase
+      .channel(`live-points-gw-${gw}`)
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'live_pick_points',
+          filter: `gameweek=eq.${gw}`,
+        },
+        () => {
+          if (this.refreshTimer) {
+            clearTimeout(this.refreshTimer);
+          }
+          // Debounce batch upserts from a single poll cycle into one API refresh
+          this.refreshTimer = setTimeout(() => {
+            void this.fetchPicks(gw, { silent: true });
+          }, 300);
+        },
+      )
+      .subscribe();
+  }
+
+  private teardownLiveSubscription() {
+    if (this.refreshTimer) {
+      clearTimeout(this.refreshTimer);
+      this.refreshTimer = null;
+    }
+    if (this.liveChannel) {
+      void this.supabaseService.supabase.removeChannel(this.liveChannel);
+      this.liveChannel = null;
     }
   }
 
@@ -262,23 +366,17 @@ export default class IndexPage {
     const option = this.sortOption();
     return sorted.sort((a, b) => {
       if (option === 'points') {
-        // Primary sort: Points (desc)
-        const pointDiff = b.points - a.points;
+        const pointDiff = (b.points ?? 0) - (a.points ?? 0);
         if (pointDiff !== 0) return pointDiff;
-        // Secondary sort: Position (asc)
         return this.positionOrder(a.position || '') - this.positionOrder(b.position || '');
       } else if (option === 'pick_order') {
-        // Primary sort: Pick Order (asc)
         return (a.pick_order || 999) - (b.pick_order || 999);
       } else if (option === 'price') {
-        // Primary sort: Price (desc)
         return (b.price || 0) - (a.price || 0);
       } else {
-        // Primary sort: Position (asc)
         const posDiff = this.positionOrder(a.position || '') - this.positionOrder(b.position || '');
         if (posDiff !== 0) return posDiff;
-        // Secondary sort: Points (desc)
-        return b.points - a.points;
+        return (b.points ?? 0) - (a.points ?? 0);
       }
     });
   }

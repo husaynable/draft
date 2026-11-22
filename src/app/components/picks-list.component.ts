@@ -7,7 +7,6 @@ import { PicksModel } from 'src/server/routes/api/v1/picks';
 
 @Component({
   selector: 'app-picks-list',
-  standalone: true,
   imports: [CommonModule, NgOptimizedImage],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -80,9 +79,24 @@ import { PicksModel } from 'src/server/routes/api/v1/picks';
                       <span class="text-green-600 dark:text-green-500">£{{ pick.price }}m</span>
                     }
                   </div>
+                  @if (pick.is_live && getLiveBadges(pick).length > 0) {
+                    <div class="flex flex-wrap items-center gap-1 pt-0.5 text-[11px]">
+                      @for (badge of getLiveBadges(pick); track badge) {
+                        <span class="bg-muted text-muted-foreground rounded px-1.5 py-0.5 font-medium">
+                          {{ badge }}
+                        </span>
+                      }
+                    </div>
+                  }
                 </div>
               </div>
-              <div class="text-lg font-bold tabular-nums">{{ pick.points }}</div>
+              <div
+                class="text-lg font-bold tabular-nums"
+                [class.text-emerald-600]="pick.is_live"
+                [class.dark:text-emerald-400]="pick.is_live"
+              >
+                {{ pick.points ?? '—' }}
+              </div>
             </div>
           }
         </div>
@@ -99,6 +113,38 @@ export class PicksListComponent {
 
   private overlay = inject(Overlay);
   private overlayRef: OverlayRef | null = null;
+
+  getLiveBadges(pick: PicksModel): string[] {
+    const badges: string[] = [];
+    if (pick.live_minutes && pick.live_minutes > 0) {
+      badges.push(`${pick.live_minutes}'`);
+    }
+    const stats = pick.live_stats;
+    if (!stats) return badges;
+
+    const goals = stats['goals_scored']?.value ?? 0;
+    if (goals > 0) badges.push(goals > 1 ? `⚽${goals}` : '⚽');
+
+    const assists = stats['assists']?.value ?? 0;
+    if (assists > 0) badges.push(assists > 1 ? `🎯${assists}` : '🎯');
+
+    const cs = stats['clean_sheets']?.points ?? 0;
+    if (cs > 0) badges.push('🧤');
+
+    const def = stats['defensive_contribution']?.points ?? 0;
+    if (def > 0) badges.push('🛡️');
+
+    const bonus = stats['bonus']?.points ?? 0;
+    if (bonus > 0) badges.push(`⭐${bonus}`);
+
+    const yellow = stats['yellow_cards']?.value ?? 0;
+    if (yellow > 0) badges.push('🟨');
+
+    const red = stats['red_cards']?.value ?? 0;
+    if (red > 0) badges.push('🟥');
+
+    return badges;
+  }
 
   openStats(playerName: string, event: Event) {
     if (this.overlayRef) {

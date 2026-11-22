@@ -81,6 +81,80 @@ export type Database = {
         }
         Relationships: []
       }
+      live_pick_points: {
+        Row: {
+          effective_points: number
+          gameweek: number
+          minutes: number
+          pick_id: number
+          raw_points: number
+          season: string
+          stats_json: Json
+          updated_at: string
+        }
+        Insert: {
+          effective_points?: number
+          gameweek: number
+          minutes?: number
+          pick_id: number
+          raw_points?: number
+          season?: string
+          stats_json?: Json
+          updated_at?: string
+        }
+        Update: {
+          effective_points?: number
+          gameweek?: number
+          minutes?: number
+          pick_id?: number
+          raw_points?: number
+          season?: string
+          stats_json?: Json
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "live_pick_points_pick_id_fkey"
+            columns: ["pick_id"]
+            isOneToOne: true
+            referencedRelation: "picks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      live_sync_state: {
+        Row: {
+          active_fixtures_count: number
+          fixtures_checked_at: string | null
+          gameweek: number
+          is_completed: boolean
+          last_live_poll_at: string | null
+          next_check_at: string | null
+          season: string
+          updated_at: string
+        }
+        Insert: {
+          active_fixtures_count?: number
+          fixtures_checked_at?: string | null
+          gameweek: number
+          is_completed?: boolean
+          last_live_poll_at?: string | null
+          next_check_at?: string | null
+          season?: string
+          updated_at?: string
+        }
+        Update: {
+          active_fixtures_count?: number
+          fixtures_checked_at?: string | null
+          gameweek: number
+          is_completed?: boolean
+          last_live_poll_at?: string | null
+          next_check_at?: string | null
+          season?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       picks: {
         Row: {
           club: string
@@ -434,6 +508,7 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      trigger_live_points_check: { Args: Record<PropertyKey, never>; Returns: undefined }
       unaccent: { Args: { "": string }; Returns: string }
     }
     Enums: {

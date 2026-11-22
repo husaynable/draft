@@ -20,7 +20,9 @@
     "supabase:start": "supabase start",
     "supabase:types": "supabase gen types typescript > supabase/functions/_shared/database.types.ts",
     "supabase:keep-alive": "node scripts/keep-alive.js",
-    "supabase:process-gameweek": "node scripts/process-gameweek.js"
+    "supabase:process-gameweek": "node scripts/process-gameweek.js",
+    "supabase:live-points": "node scripts/trigger-live-points.js",
+    "telegram:setup-webhook": "node scripts/setup-telegram-webhook.js"
   },
   "private": true,
   "dependencies": {

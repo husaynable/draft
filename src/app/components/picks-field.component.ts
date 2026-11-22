@@ -14,7 +14,6 @@ import { PicksModel } from 'src/server/routes/api/v1/picks';
 
 @Component({
   selector: 'app-picks-field',
-  standalone: true,
   imports: [CommonModule, NgOptimizedImage],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [
@@ -272,8 +271,11 @@ import { PicksModel } from 'src/server/routes/api/v1/picks';
         }
         <div class="player-info">
           <div class="player-name">{{ pick.name }}</div>
-          <div class="player-meta">
-            <span>{{ pick.points }}</span>
+          <div class="player-meta items-center">
+            @if (pick.is_live && (pick.live_minutes ?? 0) > 0) {
+              <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+            }
+            <span>{{ pick.points ?? '—' }}</span>
           </div>
         </div>
       </div>
