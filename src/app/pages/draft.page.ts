@@ -7,6 +7,7 @@ import {
   signal,
   effect,
   computed,
+  untracked,
   ChangeDetectionStrategy,
 } from '@angular/core';
 import { CommonModule, NgOptimizedImage } from '@angular/common';
@@ -15,7 +16,7 @@ import { FormsModule } from '@angular/forms';
 import { Overlay, OverlayRef } from '@angular/cdk/overlay';
 import { ComponentPortal } from '@angular/cdk/portal';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideBarChart2 } from '@ng-icons/lucide';
+import { lucideBarChart2, lucideUndo2 } from '@ng-icons/lucide';
 import { DraftService } from '../core/draft.service';
 import { PicksService } from '../core/picks.service';
 import { AuthService } from '../core/auth.service';
@@ -59,7 +60,7 @@ export interface PlayerSearchResult {
     PicksFieldComponent,
     HlmSelectImports,
   ],
-  providers: [provideIcons({ lucideBarChart2 })],
+  providers: [provideIcons({ lucideBarChart2, lucideUndo2 })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let state = draftService.state();
@@ -329,6 +330,36 @@ export interface PlayerSearchResult {
               </div>
             }
           </div>
+        } @else if (canUndoLastPick() && lastPick(); as recentPick) {
+          <div
+            class="bg-card mt-4 flex flex-col gap-3 rounded-xl border border-amber-500/30 p-4 shadow-sm sm:mt-6 sm:flex-row sm:items-center sm:justify-between sm:p-5"
+          >
+            <div class="min-w-0 space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="text-sm font-semibold sm:text-base">
+                  Последний выбор: {{ recentPick.player }}
+                </h3>
+                <span
+                  class="bg-muted text-muted-foreground inline-flex items-center rounded px-2 py-0.5 text-xs font-medium"
+                >
+                  {{ recentPick.club }} • {{ recentPick.position }} • £{{ recentPick.price }}m
+                </span>
+              </div>
+              <p class="text-muted-foreground text-xs sm:text-sm">
+                Очередь перешла к сопернику. Вы можете отменить свой последний пик и вернуть ход, пока соперник не сделал выбор.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              (click)="undoLastPick()"
+              [disabled]="draftService.loading() || undoing()"
+              class="ring-offset-background focus-visible:ring-ring bg-destructive text-destructive-foreground hover:bg-destructive/90 inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-md px-4 text-sm font-medium whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
+            >
+              <ng-icon name="lucideUndo2" class="h-4 w-4" />
+              <span>{{ undoing() ? 'Отмена...' : 'Отменить последний пик' }}</span>
+            </button>
+          </div>
         }
 
         <!-- Picks Section -->
@@ -528,6 +559,24 @@ export default class DraftPage implements OnInit, OnDestroy {
   currentCaptain = computed(() => this.currentUserTeam().find((p) => p.is_captain)?.name ?? null);
 
   captainSelection = signal<string | null>(null);
+  undoing = signal(false);
+
+  lastPick = computed(() => this.draftService.state().lastPick ?? null);
+
+  canUndoLastPick = computed(() => {
+    const state = this.draftService.state();
+    const user = this.authService.currentUser()?.toLowerCase();
+    const recentPick = state.lastPick;
+    if (!state.isActive || state.picksCount <= 0 || state.picksCount >= 22 || !user || !recentPick) {
+      return false;
+    }
+
+    return (
+      recentPick.owner.toLowerCase() === user &&
+      state.currentTurn !== null &&
+      state.currentTurn.toLowerCase() !== user
+    );
+  });
 
   constructor() {
     effect(() => {
@@ -541,8 +590,15 @@ export default class DraftPage implements OnInit, OnDestroy {
 
     effect(() => {
       const captain = this.currentCaptain();
+      const team = this.currentUserTeam();
       if (captain) {
         this.captainSelection.set(captain);
+        return;
+      }
+
+      const selected = untracked(() => this.captainSelection());
+      if (selected && !team.some((p) => p.name === selected)) {
+        this.captainSelection.set(null);
       }
     });
   }
@@ -678,6 +734,33 @@ export default class DraftPage implements OnInit, OnDestroy {
             ? e.message
             : 'Неизвестная ошибка';
       alert('Ошибка при выборе: ' + errorMessage);
+    }
+  }
+
+  async undoLastPick() {
+    const state = this.draftService.state();
+    const owner = this.authService.currentUser();
+    const recentPick = this.lastPick();
+
+    if (!this.canUndoLastPick() || !state.gameweek || !owner || !recentPick || this.undoing()) {
+      return;
+    }
+
+    this.undoing.set(true);
+    try {
+      await this.draftService.undoLastPick(state.gameweek, owner, recentPick.id);
+    } catch (e) {
+      console.error(e);
+      await this.draftService.fetchState({ silent: true });
+      const errorMessage =
+        e instanceof HttpErrorResponse
+          ? e.error?.statusMessage || e.error?.message || e.statusText || e.message
+          : e instanceof Error
+            ? e.message
+            : 'Неизвестная ошибка';
+      alert('Не удалось отменить последний пик: ' + errorMessage);
+    } finally {
+      this.undoing.set(false);
     }
   }
 

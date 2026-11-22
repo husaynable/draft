@@ -14,13 +14,20 @@ interface MockChannel {
   subscribe: ReturnType<typeof vi.fn>;
   unsubscribe: ReturnType<typeof vi.fn>;
   emitStatus: (status: string) => void;
+  emitChange: (event: string, payload: unknown) => void;
 }
 
 function createMockChannel(): MockChannel {
   let statusCallback: ((status: string) => void) | null = null;
+  const changeHandlers = new Map<string, (payload: unknown) => void>();
   const channel: MockChannel = {
     state: 'joined',
-    on: vi.fn(),
+    on: vi.fn((_type: string, filter: { event?: string }, cb: (payload: unknown) => void) => {
+      if (filter?.event) {
+        changeHandlers.set(filter.event, cb);
+      }
+      return channel;
+    }),
     subscribe: vi.fn((cb: (status: string) => void) => {
       statusCallback = cb;
       cb('SUBSCRIBED');
@@ -35,8 +42,10 @@ function createMockChannel(): MockChannel {
       }
       statusCallback?.(status);
     },
+    emitChange: (event: string, payload: unknown) => {
+      changeHandlers.get(event)?.(payload);
+    },
   };
-  channel.on.mockReturnValue(channel);
   return channel;
 }
 
@@ -45,6 +54,7 @@ describe('DraftService inactive tab resume & realtime recovery', () => {
   let httpMock: HttpTestingController;
   let channels: MockChannel[];
   let removeChannelSpy: ReturnType<typeof vi.fn>;
+  let dismissToastSpy: ReturnType<typeof vi.fn>;
 
   const updatedState: DraftState = {
     isActive: true,
@@ -60,6 +70,7 @@ describe('DraftService inactive tab resume & realtime recovery', () => {
     vi.setSystemTime(new Date('2026-11-21T12:00:00Z'));
     channels = [];
     removeChannelSpy = vi.fn();
+    dismissToastSpy = vi.fn();
 
     const mockSupabase = {
       channel: vi.fn(() => {
@@ -75,7 +86,10 @@ describe('DraftService inactive tab resume & realtime recovery', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: SupabaseService, useValue: { supabase: mockSupabase } },
-        { provide: NotificationService, useValue: { notifyOpponentPick: vi.fn() } },
+        {
+          provide: NotificationService,
+          useValue: { notifyOpponentPick: vi.fn(), dismissToast: dismissToastSpy },
+        },
       ],
     });
 
@@ -178,5 +192,39 @@ describe('DraftService inactive tab resume & realtime recovery', () => {
     window.dispatchEvent(new Event('online'));
 
     httpMock.expectNone('/api/v1/draft/state');
+  });
+
+  it('calls POST /api/v1/draft/undo, refreshes state, and bumps picksVersion', async () => {
+    const undoPromise = service.undoLastPick(5, 'hus', 42);
+
+    const undoReq = httpMock.expectOne('/api/v1/draft/undo');
+    expect(undoReq.request.method).toBe('POST');
+    expect(undoReq.request.body).toEqual({ gameweek: 5, owner: 'hus', pickId: 42 });
+    undoReq.flush({ success: true });
+
+    await vi.advanceTimersByTimeAsync(0);
+
+    const stateReq = httpMock.expectOne('/api/v1/draft/state');
+    stateReq.flush(updatedState);
+    await undoPromise;
+
+    expect(service.state()).toEqual(updatedState);
+    expect(service.picksVersion()).toBe(1);
+    expect(service.loading()).toBe(false);
+  });
+
+  it('dismisses stale pick toast and refreshes state when a realtime DELETE arrives', async () => {
+    service.listenForPicks();
+
+    channels[0].emitChange('DELETE', { old: { id: 77 } });
+
+    expect(dismissToastSpy).toHaveBeenCalledWith(77);
+
+    const stateReq = httpMock.expectOne('/api/v1/draft/state');
+    stateReq.flush(updatedState);
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(service.state()).toEqual(updatedState);
+    expect(service.picksVersion()).toBe(1);
   });
 });

@@ -35,6 +35,7 @@ export class DraftService {
     husBudgetLeft: 300,
     saidhusBudgetLeft: 300,
     picksCount: 0,
+    lastPick: null,
   });
 
   loading = signal(false);
@@ -101,6 +102,27 @@ export class DraftService {
       await this.fetchState();
     } catch (e) {
       this.error.set(e instanceof Error ? e.message : 'Error picking player');
+      throw e;
+    } finally {
+      this.loading.set(false);
+    }
+  }
+
+  async undoLastPick(gameweek: number, owner: 'hus' | 'saidhus', pickId?: number) {
+    this.loading.set(true);
+    this.error.set(null);
+    try {
+      await lastValueFrom(
+        this.http.post('/api/v1/draft/undo', {
+          gameweek,
+          owner,
+          ...(pickId !== undefined ? { pickId } : {}),
+        }),
+      );
+      await this.fetchState({ silent: true });
+      this.picksVersion.update((v) => v + 1);
+    } catch (e) {
+      this.error.set(e instanceof Error ? e.message : 'Error undoing last pick');
       throw e;
     } finally {
       this.loading.set(false);
@@ -230,6 +252,10 @@ export class DraftService {
       })
       .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'picks' }, (payload) => {
         console.log('Realtime pick delete received:', payload);
+        const deletedId = Number((payload.old as { id?: number } | null)?.id);
+        if (Number.isInteger(deletedId) && deletedId > 0) {
+          this.notificationService.dismissToast?.(deletedId);
+        }
         void this.fetchState({ silent: true });
         this.picksVersion.update((v) => v + 1);
       });

@@ -1,22 +1,41 @@
 import { defineEventHandler, createError, setResponseHeader } from 'h3';
 import { supabase, CURRENT_SEASON } from '../../../../supabase';
+import {
+  DraftOwner,
+  findLastPick,
+  getCurrentTurn,
+  normalizeDraftOwner,
+  resolveFirstPickOwner,
+} from '../../../../utils/draft-turn';
+
+export interface LastPickSummary {
+  id: number;
+  owner: DraftOwner;
+  player: string;
+  club: string;
+  position: string;
+  price: number;
+  pick_order: number;
+}
 
 export type DraftState =
   | {
       isActive: true;
       gameweek: number | null;
-      currentTurn: 'hus' | 'saidhus' | null;
+      currentTurn: DraftOwner | null;
       husBudget: number;
       saidhusBudget: number;
       picksCount: number;
+      lastPick?: LastPickSummary | null;
     }
   | {
       isActive: false;
       gameweek: number | null;
-      currentTurn: 'hus' | 'saidhus' | null;
+      currentTurn: DraftOwner | null;
       husBudgetLeft: number;
       saidhusBudgetLeft: number;
       picksCount: number;
+      lastPick?: LastPickSummary | null;
     };
 
 export default defineEventHandler(async (event): Promise<DraftState> => {
@@ -41,6 +60,7 @@ export default defineEventHandler(async (event): Promise<DraftState> => {
       husBudgetLeft: 300,
       saidhusBudgetLeft: 300,
       picksCount: 0,
+      lastPick: null,
     };
   }
 
@@ -78,36 +98,28 @@ export default defineEventHandler(async (event): Promise<DraftState> => {
       husBudgetLeft: Number((Number(latestGw.hus_budget || 300) - husSpent).toFixed(2)),
       saidhusBudgetLeft: Number((Number(latestGw.saidhus_budget || 300) - saidhusSpent).toFixed(2)),
       picksCount: 22,
+      lastPick: null,
     };
   }
 
-  let firstPickOwner: 'hus' | 'saidhus' = 'hus';
+  const previousGameweek = gws.length > 1 ? gws[1].gameweek : null;
+  const firstPickOwner = await resolveFirstPickOwner(latestGw.gameweek, previousGameweek);
+  const currentTurn = getCurrentTurn(firstPickOwner, picksCount);
 
-  if (latestGw.gameweek > 1 && gws.length > 1) {
-    const { data: prevResults } = await supabase
-      .from('all_results_v2')
-      .select('owner, points')
-      .eq('gameweek', gws[1].gameweek);
-
-    if (prevResults && prevResults.length > 0) {
-      const husPoints = prevResults
-        .filter((p) => p.owner === 'hus')
-        .reduce((sum, p) => sum + (p.points || 0), 0);
-      const saidhusPoints = prevResults
-        .filter((p) => p.owner === 'saidhus')
-        .reduce((sum, p) => sum + (p.points || 0), 0);
-      if (saidhusPoints > husPoints) {
-        firstPickOwner = 'saidhus';
-      }
-    }
-  }
-
-  const isFirstOwnerTurn = picksCount % 2 === 0;
-  const currentTurn = isFirstOwnerTurn
-    ? firstPickOwner
-    : firstPickOwner === 'hus'
-      ? 'saidhus'
-      : 'hus';
+  const latestPickRow = findLastPick(picks);
+  const latestPickOwner = normalizeDraftOwner(latestPickRow?.owner);
+  const lastPick: LastPickSummary | null =
+    latestPickRow && latestPickOwner
+      ? {
+          id: latestPickRow.id,
+          owner: latestPickOwner,
+          player: latestPickRow.player,
+          club: latestPickRow.club,
+          position: latestPickRow.position,
+          price: Number(latestPickRow.price || 0),
+          pick_order: latestPickRow.pick_order,
+        }
+      : null;
 
   const initialHusBudget = Number(latestGw.hus_budget) || 100;
   const initialSaidhusBudget = Number(latestGw.saidhus_budget) || 100;
@@ -119,5 +131,6 @@ export default defineEventHandler(async (event): Promise<DraftState> => {
     husBudget: Number((initialHusBudget - husSpent).toFixed(2)),
     saidhusBudget: Number((initialSaidhusBudget - saidhusSpent).toFixed(2)),
     picksCount,
+    lastPick,
   };
 });

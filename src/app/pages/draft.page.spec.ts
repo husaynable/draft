@@ -1,4 +1,5 @@
 import { signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { provideLocationMocks } from '@angular/common/testing';
@@ -36,6 +37,7 @@ describe('DraftPage club limit', () => {
     listenForPicks: ReturnType<typeof vi.fn>;
     unsubscribeFromPicks: ReturnType<typeof vi.fn>;
     pickPlayer: ReturnType<typeof vi.fn>;
+    undoLastPick: ReturnType<typeof vi.fn>;
     searchPlayers: ReturnType<typeof vi.fn>;
     setCaptain: ReturnType<typeof vi.fn>;
   };
@@ -51,6 +53,7 @@ describe('DraftPage club limit', () => {
         husBudget: 300,
         saidhusBudget: 300,
         picksCount: 3,
+        lastPick: null,
       }),
       loading: signal(false),
       picksVersion: signal(0),
@@ -58,6 +61,7 @@ describe('DraftPage club limit', () => {
       listenForPicks: vi.fn(),
       unsubscribeFromPicks: vi.fn(),
       pickPlayer: vi.fn().mockResolvedValue(undefined),
+      undoLastPick: vi.fn().mockResolvedValue(undefined),
       searchPlayers: vi.fn().mockResolvedValue([]),
       setCaptain: vi.fn().mockResolvedValue(undefined),
     };
@@ -165,5 +169,131 @@ describe('DraftPage club limit', () => {
     expect(pickButtons).toHaveLength(2);
     expect(pickButtons[0].disabled).toBe(true);
     expect(pickButtons[1].disabled).toBe(false);
+  });
+
+  it('shows undo button when current user made the last pick and turn went to opponent', () => {
+    mockDraftService.state.set({
+      isActive: true,
+      gameweek: 5,
+      currentTurn: 'saidhus',
+      husBudget: 180,
+      saidhusBudget: 300,
+      picksCount: 1,
+      lastPick: {
+        id: 88,
+        owner: 'hus',
+        player: 'Bukayo Saka',
+        club: 'ARS',
+        position: 'RW',
+        price: 120,
+        pick_order: 1,
+      },
+    });
+
+    const fixture = TestBed.createComponent(DraftPage);
+    fixture.detectChanges();
+
+    const text = fixture.nativeElement.textContent as string;
+    expect(text).toContain('Последний выбор: Bukayo Saka');
+    expect(text).toContain('Отменить последний пик');
+
+    const undoButton = Array.from(
+      fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>,
+    ).find((btn) => btn.textContent?.includes('Отменить последний пик'));
+
+    expect(undoButton).toBeTruthy();
+    undoButton?.click();
+
+    expect(mockDraftService.undoLastPick).toHaveBeenCalledWith(5, 'hus', 88);
+  });
+
+  it('hides undo button when it is current user turn, opponent made last pick, or draft finished', () => {
+    const fixture = TestBed.createComponent(DraftPage);
+
+    // Case 1: opponent made the last pick and it is current user's turn
+    mockDraftService.state.set({
+      isActive: true,
+      gameweek: 5,
+      currentTurn: 'hus',
+      husBudget: 180,
+      saidhusBudget: 120,
+      picksCount: 2,
+      lastPick: {
+        id: 89,
+        owner: 'saidhus',
+        player: 'Erling Haaland',
+        club: 'MCI',
+        position: 'ST',
+        price: 180,
+        pick_order: 1,
+      },
+    });
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).not.toContain('Отменить последний пик');
+
+    // Case 2: draft completed (22 picks)
+    mockDraftService.state.set({
+      isActive: false,
+      gameweek: 5,
+      currentTurn: null,
+      husBudgetLeft: 10,
+      saidhusBudgetLeft: 20,
+      picksCount: 22,
+      lastPick: null,
+    });
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).not.toContain('Отменить последний пик');
+  });
+
+  it('resyncs state and alerts when undoLastPick fails (e.g. opponent already picked)', async () => {
+    const alertSpy = vi.spyOn(window, 'alert').mockImplementation(() => undefined);
+    mockDraftService.state.set({
+      isActive: true,
+      gameweek: 5,
+      currentTurn: 'saidhus',
+      husBudget: 180,
+      saidhusBudget: 300,
+      picksCount: 1,
+      lastPick: {
+        id: 88,
+        owner: 'hus',
+        player: 'Bukayo Saka',
+        club: 'ARS',
+        position: 'RW',
+        price: 120,
+        pick_order: 1,
+      },
+    });
+    mockDraftService.undoLastPick.mockRejectedValueOnce(
+      new HttpErrorResponse({
+        status: 409,
+        statusText: 'Conflict',
+        error: { statusMessage: 'Cannot undo: it is already your turn' },
+      }),
+    );
+
+    const fixture = TestBed.createComponent(DraftPage);
+    await fixture.componentInstance.undoLastPick();
+
+    expect(mockDraftService.fetchState).toHaveBeenCalledWith({ silent: true });
+    expect(alertSpy).toHaveBeenCalledWith(
+      'Не удалось отменить последний пик: Cannot undo: it is already your turn',
+    );
+    alertSpy.mockRestore();
+  });
+
+  it('clears stale captainSelection when the selected captain pick is undone', () => {
+    const fixture = TestBed.createComponent(DraftPage);
+    const component = fixture.componentInstance;
+
+    component.picks.set([
+      createPick({ owner: 'hus', name: 'Saka', is_captain: true, pick_order: 1 }),
+    ]);
+    fixture.detectChanges();
+    expect(component.captainSelection()).toBe('Saka');
+
+    component.picks.set([]);
+    fixture.detectChanges();
+    expect(component.captainSelection()).toBeNull();
   });
 });
