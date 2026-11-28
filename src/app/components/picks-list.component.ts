@@ -1,13 +1,22 @@
-import { ChangeDetectionStrategy, Component, input, inject, Injector } from '@angular/core';
-import { CommonModule, NgOptimizedImage } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  Injector,
+  inject,
+  input,
+} from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { Overlay, OverlayRef } from '@angular/cdk/overlay';
 import { ComponentPortal } from '@angular/cdk/portal';
 import { PlayerStatsPopoverComponent } from './player-stats-popover.component';
 import { PicksModel } from 'src/server/routes/api/v1/picks';
+import { createPhotoFallbackState, getPlayerInitials } from '../core/player-photo';
+import { getLiveBadges } from '../core/live-badges';
 
 @Component({
   selector: 'app-picks-list',
-  imports: [CommonModule, NgOptimizedImage],
+  imports: [CommonModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="bg-card text-card-foreground rounded-xl border shadow-sm">
@@ -41,20 +50,27 @@ import { PicksModel } from 'src/server/routes/api/v1/picks';
               role="button"
               tabindex="0"
               class="border-border hover:bg-muted/50 flex cursor-pointer items-center justify-between rounded-md border-b p-2 pb-4 transition-colors last:border-0 last:pb-0"
-              (click)="openStats(pick.name, $event)"
-              (keydown.enter)="openStats(pick.name, $event)"
-              (keydown.space)="openStats(pick.name, $event); $event.preventDefault()"
+              (click)="openStats(pick, $event)"
+              (keydown.enter)="openStats(pick, $event)"
+              (keydown.space)="openStats(pick, $event); $event.preventDefault()"
             >
               <div class="flex items-center gap-4">
-                @if (pick.photo_url) {
-                  <div class="border-border relative h-10 w-10 overflow-hidden rounded-full border">
+                @if (photoFallback.resolveUrl(pick.photo_url); as photoUrl) {
+                  <div class="border-border bg-muted relative h-10 w-10 shrink-0 overflow-hidden rounded-full border">
                     <img
-                      [ngSrc]="pick.photo_url"
-                      width="40"
-                      height="40"
-                      class="h-full w-full object-cover"
-                      alt="{{ pick.name }}"
+                      [src]="photoUrl"
+                      loading="lazy"
+                      decoding="async"
+                      (error)="photoFallback.handleError(pick.photo_url)"
+                      class="h-full w-full object-cover object-top"
+                      [alt]="pick.name"
                     />
+                  </div>
+                } @else {
+                  <div
+                    class="border-border bg-secondary text-muted-foreground flex h-10 w-10 shrink-0 items-center justify-center rounded-full border text-xs font-bold"
+                  >
+                    {{ getInitials(pick.name) }}
                   </div>
                 }
                 <div class="space-y-1">
@@ -111,42 +127,22 @@ export class PicksListComponent {
   totalPrice = input<number>();
   picks = input.required<PicksModel[]>();
 
-  private overlay = inject(Overlay);
+  private readonly overlay = inject(Overlay);
+  private readonly destroyRef = inject(DestroyRef);
   private overlayRef: OverlayRef | null = null;
 
-  getLiveBadges(pick: PicksModel): string[] {
-    const badges: string[] = [];
-    if (pick.live_minutes && pick.live_minutes > 0) {
-      badges.push(`${pick.live_minutes}'`);
-    }
-    const stats = pick.live_stats;
-    if (!stats) return badges;
+  protected readonly photoFallback = createPhotoFallbackState();
+  protected readonly getInitials = getPlayerInitials;
+  protected readonly getLiveBadges = getLiveBadges;
 
-    const goals = stats['goals_scored']?.value ?? 0;
-    if (goals > 0) badges.push(goals > 1 ? `⚽${goals}` : '⚽');
-
-    const assists = stats['assists']?.value ?? 0;
-    if (assists > 0) badges.push(assists > 1 ? `🎯${assists}` : '🎯');
-
-    const cs = stats['clean_sheets']?.points ?? 0;
-    if (cs > 0) badges.push('🧤');
-
-    const def = stats['defensive_contribution']?.points ?? 0;
-    if (def > 0) badges.push('🛡️');
-
-    const bonus = stats['bonus']?.points ?? 0;
-    if (bonus > 0) badges.push(`⭐${bonus}`);
-
-    const yellow = stats['yellow_cards']?.value ?? 0;
-    if (yellow > 0) badges.push('🟨');
-
-    const red = stats['red_cards']?.value ?? 0;
-    if (red > 0) badges.push('🟥');
-
-    return badges;
+  constructor() {
+    this.destroyRef.onDestroy(() => {
+      this.overlayRef?.dispose();
+      this.overlayRef = null;
+    });
   }
 
-  openStats(playerName: string, event: Event) {
+  openStats(pick: PicksModel, event: Event) {
     if (this.overlayRef) {
       this.overlayRef.dispose();
       this.overlayRef = null;
@@ -198,7 +194,8 @@ export class PicksListComponent {
 
     const portal = new ComponentPortal(PlayerStatsPopoverComponent, null, injector);
     const componentRef = this.overlayRef.attach(portal);
-    componentRef.setInput('playerName', playerName);
+    componentRef.setInput('playerName', pick.name);
+    componentRef.setInput('livePick', pick.is_live ? pick : null);
 
     event.stopPropagation();
   }

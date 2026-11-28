@@ -3,7 +3,6 @@ import { AuthService } from '../core/auth.service';
 
 @Component({
   selector: 'app-login-page',
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="flex min-h-[calc(100vh-8rem)] items-center justify-center">

@@ -129,4 +129,34 @@ describe('GET /api/v1/draft/state', () => {
     expect(state.isActive).toBe(false);
     expect(state.lastPick).toBeNull();
   });
+
+  it('preserves explicit zero budgets and falls back consistently to 300 when null', async () => {
+    const gwLimit = vi.fn().mockResolvedValue({
+      data: [{ gameweek: 1, season: '2026-2027', hus_budget: 0, saidhus_budget: null }],
+      error: null,
+    });
+    const gwOrder = vi.fn().mockReturnValue({ limit: gwLimit });
+    const gwEq = vi.fn().mockReturnValue({ order: gwOrder });
+
+    const picksOrder = vi.fn().mockResolvedValue({ data: [], error: null });
+    const picksEqGw = vi.fn().mockReturnValue({ order: picksOrder });
+    const picksEqSeason = vi.fn().mockReturnValue({ eq: picksEqGw });
+
+    mockFrom.mockImplementation((table: string) => {
+      if (table === 'gameweeks') {
+        return { select: vi.fn().mockReturnValue({ eq: gwEq }) };
+      }
+      if (table === 'picks') {
+        return { select: vi.fn().mockReturnValue({ eq: picksEqSeason }) };
+      }
+      throw new Error(`Unexpected table: ${table}`);
+    });
+
+    const state = await stateHandler({} as H3Event);
+    expect(state.isActive).toBe(true);
+    if (state.isActive) {
+      expect(state.husBudget).toBe(0);
+      expect(state.saidhusBudget).toBe(300);
+    }
+  });
 });

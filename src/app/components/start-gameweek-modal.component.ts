@@ -7,7 +7,6 @@ import { DraftService } from '../core/draft.service';
 
 @Component({
   selector: 'app-start-gameweek-modal',
-  standalone: true,
   imports: [CommonModule, ReactiveFormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `

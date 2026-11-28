@@ -7,7 +7,7 @@ import {
   OnInit,
   InjectionToken,
 } from '@angular/core';
-import { CommonModule, NgOptimizedImage } from '@angular/common';
+import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { OverlayRef } from '@angular/cdk/overlay';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -20,6 +20,7 @@ import {
   FplElementSummaryResponse,
   FplHistoryItem,
 } from '../../server/routes/api/v1/players/summary';
+import { createPhotoFallbackState, getPlayerInitials } from '../core/player-photo';
 
 export interface FplStatsModalData {
   playerName: string;
@@ -57,7 +58,7 @@ const TEAM_NAMES: Record<number, string> = {
 
 @Component({
   selector: 'app-fpl-stats-modal',
-  imports: [CommonModule, NgOptimizedImage, NgIcon],
+  imports: [CommonModule, NgIcon],
   providers: [
     provideIcons({
       lucideX,
@@ -73,15 +74,20 @@ const TEAM_NAMES: Record<number, string> = {
       <!-- Header -->
       <div class="border-b border-border p-4 sm:p-5 flex items-center justify-between bg-muted/30">
         <div class="flex items-center gap-3.5 min-w-0">
-          @if (data.playerPhotoUrl) {
+          @if (photoFallback.resolveUrl(data.playerPhotoUrl); as photoUrl) {
             <div class="border-border relative h-13 w-13 shrink-0 overflow-hidden rounded-full border bg-muted/60 shadow-xs">
               <img
-                [ngSrc]="data.playerPhotoUrl"
-                width="52"
-                height="52"
-                class="h-full w-full object-cover"
+                [src]="photoUrl"
+                loading="lazy"
+                decoding="async"
+                (error)="photoFallback.handleError(data.playerPhotoUrl)"
+                class="h-full w-full object-cover object-top"
                 [alt]="data.playerName"
               />
+            </div>
+          } @else {
+            <div class="border-border bg-secondary text-muted-foreground flex h-13 w-13 shrink-0 items-center justify-center rounded-full border text-sm font-bold shadow-xs">
+              {{ getInitials(data.playerName) }}
             </div>
           }
           <div class="min-w-0">
@@ -306,6 +312,8 @@ const TEAM_NAMES: Record<number, string> = {
 })
 export class FplStatsModalComponent implements OnInit {
   protected readonly data = inject<FplStatsModalData>(FPL_STATS_MODAL_DATA);
+  protected readonly photoFallback = createPhotoFallbackState();
+  protected readonly getInitials = getPlayerInitials;
   private readonly overlayRef = inject(OverlayRef);
   private readonly http = inject(HttpClient);
 

@@ -5,7 +5,6 @@ import { NgIcon } from '@ng-icons/core';
 
 @Component({
   selector: 'app-theme-toggle',
-  standalone: true,
   imports: [CommonModule, NgIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `

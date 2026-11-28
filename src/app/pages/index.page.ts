@@ -8,18 +8,27 @@ import {
   effect,
   ChangeDetectionStrategy,
 } from '@angular/core';
-import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RealtimeChannel } from '@supabase/supabase-js';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideChevronLeft, lucideChevronRight } from '@ng-icons/lucide';
 
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { PicksListComponent } from '../components/picks-list.component';
 import { PicksFieldComponent } from '../components/picks-field.component';
+import {
+  PicksViewMode,
+  ViewModeToggleComponent,
+  readStoredViewMode,
+  saveStoredViewMode,
+} from '../components/view-mode-toggle.component';
 import { PicksModel } from 'src/server/routes/api/v1/picks';
 
 import { authGuard } from '../core/auth.guard';
 import { PicksService } from '../core/picks.service';
 import { SupabaseService } from '../core/supabase.service';
+import { getPositionOrder } from '../core/positions';
 
 export const routeMeta = {
   canActivate: [authGuard],
@@ -27,7 +36,15 @@ export const routeMeta = {
 
 @Component({
   selector: 'app-home',
-  imports: [CommonModule, FormsModule, HlmSelectImports, PicksListComponent, PicksFieldComponent],
+  imports: [
+    FormsModule,
+    HlmSelectImports,
+    NgIcon,
+    PicksListComponent,
+    PicksFieldComponent,
+    ViewModeToggleComponent,
+  ],
+  providers: [provideIcons({ lucideChevronLeft, lucideChevronRight })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="space-y-6">
@@ -44,13 +61,13 @@ export const routeMeta = {
           role="alert"
         >
           <div class="flex items-center gap-2 font-semibold">
-            <span>Error</span>
+            <span>Ошибка</span>
           </div>
           <div class="text-sm opacity-90">{{ error() }}</div>
         </div>
       }
 
-      <div class="bg-card flex flex-wrap items-end gap-4 rounded-lg border p-4 shadow-sm">
+      <div class="bg-card flex flex-wrap items-end gap-4 rounded-xl border p-4 shadow-sm">
         <div class="flex flex-col space-y-1.5">
           <label
             for="gw-select"
@@ -60,27 +77,51 @@ export const routeMeta = {
           @if (gameweeks().length === 0 && !loading() && !error()) {
             <div class="text-muted-foreground text-sm italic">Нет данных по игровым неделям.</div>
           } @else {
-            <hlm-select
-              id="gw-select"
-              class="inline-block"
-              [ngModel]="selectedGameweek()"
-              (ngModelChange)="selectedGameweek.set($event)"
-            >
-              <hlm-select-trigger class="w-full min-w-50">
-                <hlm-select-value />
-              </hlm-select-trigger>
-              <hlm-select-content *hlmSelectPortal>
-                <hlm-select-group>
-                  @for (gw of gameweeks(); track gw) {
-                    <hlm-select-item [value]="gw">Игровая неделя {{ gw }}</hlm-select-item>
-                  }
-                </hlm-select-group>
-              </hlm-select-content>
-            </hlm-select>
+            <div class="flex items-center gap-1.5">
+              <button
+                type="button"
+                (click)="stepGameweek(1)"
+                [disabled]="!canGoOlderGw()"
+                aria-label="Предыдущая игровая неделя"
+                title="Предыдущая неделя"
+                class="border-input bg-background hover:bg-accent hover:text-accent-foreground inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-md border transition-colors disabled:pointer-events-none disabled:opacity-40"
+              >
+                <ng-icon name="lucideChevronLeft" class="h-4 w-4" />
+              </button>
+
+              <hlm-select
+                id="gw-select"
+                class="inline-block"
+                [ngModel]="selectedGameweek()"
+                (ngModelChange)="selectedGameweek.set($event)"
+              >
+                <hlm-select-trigger class="w-full min-w-44">
+                  <hlm-select-value />
+                </hlm-select-trigger>
+                <hlm-select-content *hlmSelectPortal>
+                  <hlm-select-group>
+                    @for (gw of gameweeks(); track gw) {
+                      <hlm-select-item [value]="gw">Игровая неделя {{ gw }}</hlm-select-item>
+                    }
+                  </hlm-select-group>
+                </hlm-select-content>
+              </hlm-select>
+
+              <button
+                type="button"
+                (click)="stepGameweek(-1)"
+                [disabled]="!canGoNewerGw()"
+                aria-label="Следующая игровая неделя"
+                title="Следующая неделя"
+                class="border-input bg-background hover:bg-accent hover:text-accent-foreground inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-md border transition-colors disabled:pointer-events-none disabled:opacity-40"
+              >
+                <ng-icon name="lucideChevronRight" class="h-4 w-4" />
+              </button>
+            </div>
           }
         </div>
 
-        @if (gameweeks().length > 0) {
+        @if (gameweeks().length > 0 && viewMode() === 'list') {
           <div class="flex flex-col space-y-1.5">
             <label
               for="sort-select"
@@ -108,26 +149,30 @@ export const routeMeta = {
           </div>
         }
 
-        @if (isLiveGameweek()) {
-          <div class="ml-auto flex items-center gap-2 self-center pt-4 sm:pt-0">
-            <span
-              class="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400"
-            >
-              <span class="relative flex h-2 w-2">
-                <span
-                  class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"
-                ></span>
-                <span class="relative inline-flex h-2 w-2 rounded-full bg-emerald-500"></span>
+        <div class="ml-auto flex flex-wrap items-center gap-3 self-end">
+          @if (isLiveGameweek()) {
+            <div class="flex items-center gap-2">
+              <span
+                class="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400"
+              >
+                <span class="relative flex h-2 w-2">
+                  <span
+                    class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"
+                  ></span>
+                  <span class="relative inline-flex h-2 w-2 rounded-full bg-emerald-500"></span>
+                </span>
+                LIVE
               </span>
-              LIVE
-            </span>
-            @if (liveUpdatedLabel()) {
-              <span class="text-muted-foreground text-xs">
-                Обновлено {{ liveUpdatedLabel() }}
-              </span>
-            }
-          </div>
-        }
+              @if (liveUpdatedLabel()) {
+                <span class="text-muted-foreground text-xs">
+                  Обновлено {{ liveUpdatedLabel() }}
+                </span>
+              }
+            </div>
+          }
+
+          <app-view-mode-toggle [(mode)]="viewMode" />
+        </div>
       </div>
 
       @if (loading()) {
@@ -137,30 +182,84 @@ export const routeMeta = {
           ></div>
         </div>
       } @else {
-        <div class="mb-4 flex justify-end">
-          <div class="inline-flex rounded-md shadow-sm" role="group">
-            <button
-              type="button"
-              (click)="viewMode.set('list')"
-              [class.bg-primary]="viewMode() === 'list'"
-              [class.text-primary-foreground]="viewMode() === 'list'"
-              [class.bg-card]="viewMode() !== 'list'"
-              class="rounded-s-lg border border-gray-200 px-4 py-2 text-sm font-medium hover:bg-gray-100 hover:text-blue-700 focus:z-10 focus:text-blue-700 focus:ring-2 focus:ring-blue-700 dark:border-gray-700 dark:bg-gray-800 dark:text-white dark:hover:bg-gray-700 dark:hover:text-white dark:focus:text-white dark:focus:ring-blue-500"
-            >
-              Список
-            </button>
-            <button
-              type="button"
-              (click)="viewMode.set('field')"
-              [class.bg-primary]="viewMode() === 'field'"
-              [class.text-primary-foreground]="viewMode() === 'field'"
-              [class.bg-card]="viewMode() !== 'field'"
-              class="rounded-e-lg border border-gray-200 px-4 py-2 text-sm font-medium hover:bg-gray-100 hover:text-blue-700 focus:z-10 focus:text-blue-700 focus:ring-2 focus:ring-blue-700 dark:border-gray-700 dark:bg-gray-800 dark:text-white dark:hover:bg-gray-700 dark:hover:text-white dark:focus:text-white dark:focus:ring-blue-500"
-            >
-              Поле
-            </button>
+        @if (picks().length > 0) {
+          <!-- Head-to-Head Matchday Scoreboard -->
+          <div class="bg-card text-card-foreground rounded-xl border p-4 shadow-sm sm:p-5">
+            <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-3 sm:gap-6">
+              <div class="min-w-0">
+                <div class="text-xs font-semibold text-red-600 sm:text-sm dark:text-red-400">
+                  Хусайн
+                </div>
+                <div class="mt-0.5 flex items-baseline gap-2">
+                  <span class="text-3xl font-extrabold tracking-tight tabular-nums sm:text-4xl">
+                    {{ hasAnyPoints() ? myTotalPoints() : '—' }}
+                  </span>
+                  <span class="text-muted-foreground hidden text-xs tabular-nums sm:inline">
+                    £{{ myTotalPrice() }}m
+                  </span>
+                </div>
+              </div>
+
+              <div class="flex flex-col items-center gap-1 text-center">
+                <span class="text-muted-foreground text-[11px] font-semibold uppercase tracking-wide">
+                  GW {{ selectedGameweek() }}
+                </span>
+                @if (!hasAnyPoints()) {
+                  <span
+                    class="bg-muted text-muted-foreground rounded-full px-2.5 py-0.5 text-xs font-medium"
+                  >
+                    Нет очков
+                  </span>
+                } @else if (pointsDiff() > 0) {
+                  <span
+                    class="rounded-full bg-red-500/12 px-2.5 py-0.5 text-xs font-semibold text-red-700 tabular-nums dark:text-red-300"
+                  >
+                    Хусайн +{{ pointsDiff() }}
+                  </span>
+                } @else if (pointsDiff() < 0) {
+                  <span
+                    class="rounded-full bg-blue-500/12 px-2.5 py-0.5 text-xs font-semibold text-blue-700 tabular-nums dark:text-blue-300"
+                  >
+                    Сайд-Хусайн +{{ -pointsDiff() }}
+                  </span>
+                } @else {
+                  <span
+                    class="bg-muted text-muted-foreground rounded-full px-2.5 py-0.5 text-xs font-semibold"
+                  >
+                    Ничья
+                  </span>
+                }
+              </div>
+
+              <div class="min-w-0 text-right">
+                <div class="text-xs font-semibold text-blue-600 sm:text-sm dark:text-blue-400">
+                  Сайд-Хусайн
+                </div>
+                <div class="mt-0.5 flex items-baseline justify-end gap-2">
+                  <span class="text-muted-foreground hidden text-xs tabular-nums sm:inline">
+                    £{{ brotherTotalPrice() }}m
+                  </span>
+                  <span class="text-3xl font-extrabold tracking-tight tabular-nums sm:text-4xl">
+                    {{ hasAnyPoints() ? brotherTotalPoints() : '—' }}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            @if (hasAnyPoints()) {
+              <div class="bg-muted mt-3 flex h-1.5 w-full overflow-hidden rounded-full">
+                <div
+                  class="bg-red-500 transition-all duration-300"
+                  [style.width.%]="husScoreShare()"
+                ></div>
+                <div
+                  class="bg-blue-500 transition-all duration-300"
+                  [style.width.%]="100 - husScoreShare()"
+                ></div>
+              </div>
+            }
           </div>
-        </div>
+        }
 
         <div class="grid gap-6 md:grid-cols-2">
           <!-- Husain Team -->
@@ -220,8 +319,25 @@ export default class IndexPage {
   loading = signal(false);
   error = signal<string | null>(null);
   sortOption = signal<'position' | 'points' | 'pick_order' | 'price'>('position');
+  viewMode = signal<PicksViewMode>(readStoredViewMode(this.isBrowser));
+
+  selectedGwIndex = computed(() => {
+    const gw = this.selectedGameweek();
+    return gw === null ? -1 : this.gameweeks().indexOf(gw);
+  });
+
+  canGoOlderGw = computed(() => {
+    const idx = this.selectedGwIndex();
+    return idx >= 0 && idx < this.gameweeks().length - 1;
+  });
+
+  canGoNewerGw = computed(() => this.selectedGwIndex() > 0);
 
   isLiveGameweek = computed(() => this.picks().some((p) => p.is_live === true));
+
+  hasAnyPoints = computed(() =>
+    this.picks().some((p) => p.points !== null && p.points !== undefined),
+  );
 
   liveUpdatedLabel = computed(() => {
     let latestIso: string | null = null;
@@ -253,8 +369,15 @@ export default class IndexPage {
   brotherTotalPoints = computed(() =>
     this.brotherTeam().reduce((sum, p) => sum + (p.points ?? 0), 0),
   );
+  pointsDiff = computed(() => this.myTotalPoints() - this.brotherTotalPoints());
 
-  viewMode = signal<'list' | 'field'>('list');
+  husScoreShare = computed(() => {
+    const hus = Math.max(0, this.myTotalPoints());
+    const said = Math.max(0, this.brotherTotalPoints());
+    const sum = hus + said;
+    if (sum === 0) return 50;
+    return Number(((hus / sum) * 100).toFixed(1));
+  });
 
   myTotalPrice = computed(() =>
     parseFloat(
@@ -275,6 +398,10 @@ export default class IndexPage {
     this.fetchGameweeks();
 
     effect(() => {
+      saveStoredViewMode(this.isBrowser, this.viewMode());
+    });
+
+    effect(() => {
       const gw = this.selectedGameweek();
       this.teardownLiveSubscription();
       if (gw) {
@@ -286,6 +413,15 @@ export default class IndexPage {
     this.destroyRef.onDestroy(() => {
       this.teardownLiveSubscription();
     });
+  }
+
+  stepGameweek(deltaIndex: number) {
+    const idx = this.selectedGwIndex();
+    const list = this.gameweeks();
+    const nextIdx = idx + deltaIndex;
+    if (idx >= 0 && nextIdx >= 0 && nextIdx < list.length) {
+      this.selectedGameweek.set(list[nextIdx]);
+    }
   }
 
   async fetchGameweeks() {
@@ -368,34 +504,16 @@ export default class IndexPage {
       if (option === 'points') {
         const pointDiff = (b.points ?? 0) - (a.points ?? 0);
         if (pointDiff !== 0) return pointDiff;
-        return this.positionOrder(a.position || '') - this.positionOrder(b.position || '');
+        return getPositionOrder(a.position) - getPositionOrder(b.position);
       } else if (option === 'pick_order') {
         return (a.pick_order || 999) - (b.pick_order || 999);
       } else if (option === 'price') {
         return (b.price || 0) - (a.price || 0);
       } else {
-        const posDiff = this.positionOrder(a.position || '') - this.positionOrder(b.position || '');
+        const posDiff = getPositionOrder(a.position) - getPositionOrder(b.position);
         if (posDiff !== 0) return posDiff;
         return (b.points ?? 0) - (a.points ?? 0);
       }
     });
-  }
-
-  private positionOrder(pos: string): number {
-    const order: Record<string, number> = {
-      GK: 1,
-      LB: 2,
-      CB: 3,
-      RB: 4,
-      LM: 5,
-      CM: 6,
-      RM: 7,
-      LW: 8,
-      AM: 9,
-      RW: 10,
-      CF: 11,
-      ST: 12,
-    };
-    return order[pos] || 99;
   }
 }

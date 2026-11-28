@@ -28,7 +28,7 @@ function createPick(overrides: Partial<PicksModel>): PicksModel {
   };
 }
 
-describe('DraftPage club limit', () => {
+describe('DraftPage safeguards and UX', () => {
   let mockDraftService: {
     state: ReturnType<typeof signal<DraftState>>;
     loading: ReturnType<typeof signal<boolean>>;
@@ -105,10 +105,9 @@ describe('DraftPage club limit', () => {
     expect(component.isClubLimitReached('MCI')).toBe(false);
   });
 
-  it('prevents calling pickPlayer when the current user already has 3 players from that club', async () => {
+  it('prevents picking a 4th club player and sets an inline error banner', async () => {
     const fixture = TestBed.createComponent(DraftPage);
     const component = fixture.componentInstance;
-    const alertSpy = vi.spyOn(window, 'alert').mockImplementation(() => undefined);
 
     component.picks.set([
       createPick({ owner: 'hus', name: 'Saka', club: 'ARS', pick_order: 1 }),
@@ -127,11 +126,20 @@ describe('DraftPage club limit', () => {
     await component.pick(fourthArsenalPlayer);
 
     expect(mockDraftService.pickPlayer).not.toHaveBeenCalled();
-    expect(alertSpy).toHaveBeenCalledWith('Нельзя выбрать больше 3 игроков из одного клуба (ARS)');
-    alertSpy.mockRestore();
+    expect(component.actionError()).toBe('Нельзя выбрать больше 3 игроков из одного клуба (ARS)');
   });
 
-  it('disables the pick button and renders the club limit badge in search results', () => {
+  it('disables already-drafted, club-limited, and over-budget players in search results', () => {
+    mockDraftService.state.set({
+      isActive: true,
+      gameweek: 5,
+      currentTurn: 'hus',
+      husBudget: 100,
+      saidhusBudget: 200,
+      picksCount: 4,
+      lastPick: null,
+    });
+
     const fixture = TestBed.createComponent(DraftPage);
     const component = fixture.componentInstance;
 
@@ -139,6 +147,7 @@ describe('DraftPage club limit', () => {
       createPick({ owner: 'hus', name: 'Saka', club: 'ARS', pick_order: 1 }),
       createPick({ owner: 'hus', name: 'Odegaard', club: 'ARS', pick_order: 2 }),
       createPick({ owner: 'hus', name: 'Saliba', club: 'ARS', pick_order: 3 }),
+      createPick({ owner: 'saidhus', name: 'Cole Palmer', club: 'CHE', pick_order: 1 }),
     ]);
     component.searchResults.set([
       {
@@ -146,7 +155,14 @@ describe('DraftPage club limit', () => {
         club: 'ARS',
         photo_url: '',
         selectedPos: 'CM',
-        selectedPrice: 110,
+        selectedPrice: 80,
+      },
+      {
+        name: 'Cole Palmer',
+        club: 'CHE',
+        photo_url: '',
+        selectedPos: 'AM',
+        selectedPrice: 80,
       },
       {
         name: 'Erling Haaland',
@@ -155,20 +171,31 @@ describe('DraftPage club limit', () => {
         selectedPos: 'ST',
         selectedPrice: 180,
       },
+      {
+        name: 'Jarrod Bowen',
+        club: 'WHU',
+        photo_url: '',
+        selectedPos: 'RW',
+        selectedPrice: 45,
+      },
     ]);
 
     fixture.detectChanges();
 
     const text = fixture.nativeElement.textContent as string;
     expect(text).toContain('Лимит клуба (3/3)');
+    expect(text).toContain('Выбран (Сайд-Хусайн)');
+    expect(text).toContain('Не хватает бюджета');
 
     const pickButtons = Array.from(
       fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>,
     ).filter((btn) => btn.textContent?.trim() === 'Забрать');
 
-    expect(pickButtons).toHaveLength(2);
-    expect(pickButtons[0].disabled).toBe(true);
-    expect(pickButtons[1].disabled).toBe(false);
+    expect(pickButtons).toHaveLength(4);
+    expect(pickButtons[0].disabled).toBe(true); // club limit
+    expect(pickButtons[1].disabled).toBe(true); // already drafted
+    expect(pickButtons[2].disabled).toBe(true); // over budget
+    expect(pickButtons[3].disabled).toBe(false); // valid pick
   });
 
   it('shows undo button when current user made the last pick and turn went to opponent', () => {
@@ -210,7 +237,6 @@ describe('DraftPage club limit', () => {
   it('hides undo button when it is current user turn, opponent made last pick, or draft finished', () => {
     const fixture = TestBed.createComponent(DraftPage);
 
-    // Case 1: opponent made the last pick and it is current user's turn
     mockDraftService.state.set({
       isActive: true,
       gameweek: 5,
@@ -231,7 +257,6 @@ describe('DraftPage club limit', () => {
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).not.toContain('Отменить последний пик');
 
-    // Case 2: draft completed (22 picks)
     mockDraftService.state.set({
       isActive: false,
       gameweek: 5,
@@ -245,8 +270,7 @@ describe('DraftPage club limit', () => {
     expect(fixture.nativeElement.textContent).not.toContain('Отменить последний пик');
   });
 
-  it('resyncs state and alerts when undoLastPick fails (e.g. opponent already picked)', async () => {
-    const alertSpy = vi.spyOn(window, 'alert').mockImplementation(() => undefined);
+  it('resyncs state and shows inline error when undoLastPick fails', async () => {
     mockDraftService.state.set({
       isActive: true,
       gameweek: 5,
@@ -276,10 +300,9 @@ describe('DraftPage club limit', () => {
     await fixture.componentInstance.undoLastPick();
 
     expect(mockDraftService.fetchState).toHaveBeenCalledWith({ silent: true });
-    expect(alertSpy).toHaveBeenCalledWith(
+    expect(fixture.componentInstance.actionError()).toBe(
       'Не удалось отменить последний пик: Cannot undo: it is already your turn',
     );
-    alertSpy.mockRestore();
   });
 
   it('clears stale captainSelection when the selected captain pick is undone', () => {

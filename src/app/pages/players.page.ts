@@ -22,6 +22,11 @@ import {
   lucideTrendingUp,
 } from '@ng-icons/lucide';
 import { authGuard } from '../core/auth.guard';
+import {
+  PL_MISSING_PHOTO_URL,
+  getFallbackPlayerPhotoUrl,
+  getFplPlayerPhotoUrl,
+} from '../core/player-photo';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 
 export const routeMeta = {
@@ -570,14 +575,23 @@ export default class PlayersPage implements OnInit {
   }
 
   getPlayerPhotoUrl(photo: string): string {
-    const photoId = photo.replace('.jpg', '');
-    return `https://resources.premierleague.com/premierleague/photos/players/110x140/p${photoId}.png`;
+    return getFplPlayerPhotoUrl(photo);
   }
 
   onPhotoError(event: Event) {
     const img = event.target as HTMLImageElement;
-    img.src =
-      'https://resources.premierleague.com/premierleague/photos/players/110x140/Photo-Missing.png';
+    if (img.dataset['fallbackTried']) {
+      img.src = PL_MISSING_PHOTO_URL;
+      return;
+    }
+
+    const fallbackUrl = getFallbackPlayerPhotoUrl(img.src);
+    if (fallbackUrl) {
+      img.dataset['fallbackTried'] = '1';
+      img.src = fallbackUrl;
+    } else {
+      img.src = PL_MISSING_PHOTO_URL;
+    }
   }
 
   async copyPlayerId(player: FplElement) {

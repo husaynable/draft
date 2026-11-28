@@ -1,6 +1,12 @@
 import { defineEventHandler, createError } from 'h3';
 import { supabase } from '../../../../supabase';
 
+export interface GameweekBreakdown {
+  gameweek: number;
+  hus: number;
+  saidhus: number;
+}
+
 export default defineEventHandler(async () => {
   const { data, error } = await supabase
     .from('all_results_with_gw')
@@ -14,51 +20,52 @@ export default defineEventHandler(async () => {
   }
 
   const wins: Record<string, number> = {};
-
-  // Group results by gameweek
   const byGameweek: Record<number, { owner: string; points: number }[]> = {};
 
-  // data is typed as any[] with custom shape from select, so we cast to expected shape
-  const results = data as unknown as { gameweek: number; owner: string; points: number }[];
+  const results = (data ?? []) as unknown as {
+    gameweek: number;
+    owner: string;
+    points: number | null;
+  }[];
 
   results.forEach((r) => {
     if (!byGameweek[r.gameweek]) byGameweek[r.gameweek] = [];
-    byGameweek[r.gameweek].push(r);
+    byGameweek[r.gameweek].push({
+      owner: r.owner,
+      points: Number(r.points) || 0,
+    });
   });
 
-  Object.values(byGameweek).forEach((gwResults) => {
-    if (gwResults.length === 0) return;
+  let draws = 0;
+  const gameweeks: GameweekBreakdown[] = [];
 
-    let maxPoints = -1;
-    gwResults.forEach((r) => {
-      if (r.points > maxPoints) maxPoints = r.points;
+  Object.entries(byGameweek)
+    .map(([gw, entries]) => ({ gameweek: Number(gw), entries }))
+    .sort((a, b) => a.gameweek - b.gameweek)
+    .forEach(({ gameweek, entries }) => {
+      if (entries.length === 0) return;
+
+      const hus = entries.find((e) => e.owner.toLowerCase() === 'hus')?.points ?? 0;
+      const saidhus = entries.find((e) => e.owner.toLowerCase() === 'saidhus')?.points ?? 0;
+
+      if (hus > 0 || saidhus > 0) {
+        gameweeks.push({ gameweek, hus, saidhus });
+      }
+
+      const maxPoints = Math.max(...entries.map((r) => r.points));
+      const winners = entries.filter((r) => r.points === maxPoints);
+
+      if (winners.length === 1 && maxPoints > 0) {
+        const winner = winners[0].owner;
+        wins[winner] = (wins[winner] || 0) + 1;
+      } else if (winners.length > 1 && maxPoints > 0) {
+        draws++;
+      }
     });
 
-    const winners = gwResults.filter((r) => r.points === maxPoints);
-
-    if (winners.length === 1 && maxPoints > 0) {
-      const winner = winners[0].owner;
-      wins[winner] = (wins[winner] || 0) + 1;
-    } else if (winners.length > 1 && maxPoints > 0) {
-      // It involves a draw
-      // But wait, drawCount is global count of drawn gameweeks
-    }
-  });
-
-  // Re-calculate to get draw count properly
-  let draws = 0;
-  Object.values(byGameweek).forEach((gwResults) => {
-    if (gwResults.length === 0) return;
-    const maxPoints = Math.max(...gwResults.map((r) => r.points));
-    const winners = gwResults.filter((r) => r.points === maxPoints);
-    if (winners.length > 1 && maxPoints > 0) {
-      draws++;
-    }
-  });
-
   const sortedWins = Object.entries(wins)
-    .map(([owner, wins]) => ({ owner, wins }))
+    .map(([owner, count]) => ({ owner, wins: count }))
     .sort((a, b) => b.wins - a.wins);
 
-  return { stats: sortedWins, draws };
+  return { stats: sortedWins, draws, gameweeks };
 });

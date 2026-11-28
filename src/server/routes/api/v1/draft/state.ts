@@ -90,13 +90,26 @@ export default defineEventHandler(async (event): Promise<DraftState> => {
       .reduce((sum, p) => sum + (p.price || 0), 0);
   }
 
+  const initialHusBudget =
+    latestGw.hus_budget !== null &&
+    latestGw.hus_budget !== undefined &&
+    !Number.isNaN(Number(latestGw.hus_budget))
+      ? Number(latestGw.hus_budget)
+      : 300;
+  const initialSaidhusBudget =
+    latestGw.saidhus_budget !== null &&
+    latestGw.saidhus_budget !== undefined &&
+    !Number.isNaN(Number(latestGw.saidhus_budget))
+      ? Number(latestGw.saidhus_budget)
+      : 300;
+
   if (!isActive) {
     return {
       isActive: false,
       gameweek: latestGw.gameweek,
       currentTurn: null,
-      husBudgetLeft: Number((Number(latestGw.hus_budget || 300) - husSpent).toFixed(2)),
-      saidhusBudgetLeft: Number((Number(latestGw.saidhus_budget || 300) - saidhusSpent).toFixed(2)),
+      husBudgetLeft: Number((initialHusBudget - husSpent).toFixed(2)),
+      saidhusBudgetLeft: Number((initialSaidhusBudget - saidhusSpent).toFixed(2)),
       picksCount: 22,
       lastPick: null,
     };
@@ -120,9 +133,6 @@ export default defineEventHandler(async (event): Promise<DraftState> => {
           pick_order: latestPickRow.pick_order,
         }
       : null;
-
-  const initialHusBudget = Number(latestGw.hus_budget) || 100;
-  const initialSaidhusBudget = Number(latestGw.saidhus_budget) || 100;
 
   return {
     isActive: true,

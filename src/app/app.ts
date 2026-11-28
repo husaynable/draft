@@ -1,5 +1,6 @@
 import {
   Component,
+  DestroyRef,
   inject,
   Injector,
   signal,
@@ -23,7 +24,6 @@ import { NotificationService } from './core/notification.service';
 import { StartGameweekModalComponent } from './components/start-gameweek-modal.component';
 @Component({
   selector: 'app-root',
-  standalone: true,
   imports: [
     RouterModule,
     ThemeToggleComponent,
@@ -207,8 +207,9 @@ export class App {
   protected readonly authService = inject(AuthService);
   protected readonly draftService = inject(DraftService);
   private readonly notificationService = inject(NotificationService);
-  private router = inject(Router);
-  private overlay = inject(Overlay);
+  private readonly router = inject(Router);
+  private readonly overlay = inject(Overlay);
+  private readonly destroyRef = inject(DestroyRef);
   private overlayRef: OverlayRef | null = null;
 
   protected readonly mobileMenuOpen = signal(false);
@@ -238,6 +239,10 @@ export class App {
         this.draftService.unsubscribeFromPicks();
         void this.notificationService.syncForUser(null);
       }
+    });
+    this.destroyRef.onDestroy(() => {
+      this.overlayRef?.dispose();
+      this.overlayRef = null;
     });
   }
 
