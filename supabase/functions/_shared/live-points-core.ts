@@ -240,6 +240,8 @@ export function evaluatePickPointDiff(
 
   const identifiers = new Set([...Object.keys(prevStats), ...Object.keys(currStats)]);
   const statDiffs: StatEventDiff[] = [];
+  let bonusPointsDiff = 0;
+  let hasAnyStatDiff = false;
 
   for (const identifier of identifiers) {
     if (identifier === 'bps') continue;
@@ -249,6 +251,12 @@ export function evaluatePickPointDiff(
     const valueDiff = currEntry.value - prevEntry.value;
 
     if (pointsDiff !== 0) {
+      hasAnyStatDiff = true;
+      if (identifier === 'bonus') {
+        // Persist bonus updates to the live snapshot, but suppress noisy bonus alerts
+        bonusPointsDiff += pointsDiff;
+        continue;
+      }
       statDiffs.push({
         identifier,
         prevValue: prevEntry.value,
@@ -264,16 +272,17 @@ export function evaluatePickPointDiff(
   // Sort stat diffs so major scoring events appear before appearance minutes
   statDiffs.sort((a, b) => Math.abs(b.pointsDiff) - Math.abs(a.pointsDiff));
 
-  const deltaRaw = currRaw - prevRaw;
-  const deltaEffective = currEffective - prevEffective;
-  const hasPointOrStatEvent = deltaEffective !== 0 || statDiffs.length > 0;
+  const deltaRaw = currRaw - prevRaw - bonusPointsDiff;
+  const deltaEffective = currEffective - prevEffective - bonusPointsDiff * multiplier;
+  const hasNotifiableEvent = deltaEffective !== 0 || statDiffs.length > 0;
   const shouldPersist =
     !prev ||
-    hasPointOrStatEvent ||
-    prev.minutes !== currMinutes ||
-    prev.effective_points !== currEffective;
+    hasAnyStatDiff ||
+    prevRaw !== currRaw ||
+    prevEffective !== currEffective ||
+    prev.minutes !== currMinutes;
 
-  if (!hasPointOrStatEvent) {
+  if (!hasNotifiableEvent) {
     return { snapshot, shouldPersist, diff: null };
   }
 
@@ -668,7 +677,7 @@ export function formatHelpMessage(): string {
   return [
     '<b>🤖 EPL Fantasy Draft Bot</b>',
     '',
-    'Бот в реальном времени присылает обновления по очкам выбранных игроков (голы, ассисты, карточки, сухие матчи, оборонительный вклад, бонусы и пересчёты).',
+    'Бот в реальном времени присылает обновления по очкам выбранных игроков (голы, ассисты, карточки, сухие матчи, оборонительный вклад и пересчёты).',
     '',
     '<b>Команды:</b>',
     '/score [тур] — текущий счёт и лидеры тура',

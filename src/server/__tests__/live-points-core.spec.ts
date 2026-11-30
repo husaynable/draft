@@ -197,6 +197,100 @@ describe('live-points-core', () => {
       expect(res.shouldPersist).toBe(true);
       expect(res.snapshot.minutes).toBe(40);
     });
+
+    it('filters out pure bonus point fluctuations while still persisting snapshot points', () => {
+      const prev: StoredLivePointSnapshot = {
+        pick_id: 2,
+        raw_points: 1,
+        effective_points: 1,
+        minutes: 45,
+        stats_json: { minutes: { value: 45, points: 1 } },
+      };
+
+      // Bonus +1 added
+      const added = evaluatePickPointDiff(defenderPick, prev, {
+        id: 12,
+        stats: { minutes: 48, total_points: 2 },
+        explain: [
+          {
+            fixture: 51,
+            stats: [
+              { identifier: 'minutes', points: 1, value: 48 },
+              { identifier: 'bonus', points: 1, value: 1 },
+            ],
+          },
+        ],
+      });
+
+      expect(added.diff).toBeNull();
+      expect(added.shouldPersist).toBe(true);
+      expect(added.snapshot.raw_points).toBe(2);
+      expect(added.snapshot.effective_points).toBe(2);
+      expect(added.snapshot.stats_json['bonus']).toEqual({ value: 1, points: 1 });
+
+      // Bonus -1 removed on next poll (also verify captain multiplier handling)
+      const capPrev: StoredLivePointSnapshot = {
+        pick_id: 1,
+        raw_points: 7,
+        effective_points: 14,
+        minutes: 70,
+        stats_json: {
+          minutes: { value: 70, points: 2 },
+          goals_scored: { value: 1, points: 4 },
+          bonus: { value: 1, points: 1 },
+        },
+      };
+
+      const removed = evaluatePickPointDiff(captainPick, capPrev, {
+        id: 351,
+        stats: { minutes: 74, total_points: 6 },
+        explain: [
+          {
+            fixture: 50,
+            stats: [
+              { identifier: 'minutes', points: 2, value: 74 },
+              { identifier: 'goals_scored', points: 4, value: 1 },
+            ],
+          },
+        ],
+      });
+
+      expect(removed.diff).toBeNull();
+      expect(removed.shouldPersist).toBe(true);
+      expect(removed.snapshot.effective_points).toBe(12);
+    });
+
+    it('excludes bonus delta from combined goal + bonus events while keeping total points accurate', () => {
+      const prev: StoredLivePointSnapshot = {
+        pick_id: 1,
+        raw_points: 2,
+        effective_points: 4,
+        minutes: 62,
+        stats_json: { minutes: { value: 62, points: 2 } },
+      };
+
+      const res = evaluatePickPointDiff(captainPick, prev, {
+        id: 351,
+        stats: { minutes: 68, total_points: 8 },
+        explain: [
+          {
+            fixture: 50,
+            stats: [
+              { identifier: 'minutes', points: 2, value: 68 },
+              { identifier: 'goals_scored', points: 4, value: 1 },
+              { identifier: 'bonus', points: 2, value: 2 },
+            ],
+          },
+        ],
+      });
+
+      expect(res.shouldPersist).toBe(true);
+      expect(res.diff).not.toBeNull();
+      expect(res.diff?.deltaRaw).toBe(4);
+      expect(res.diff?.deltaEffective).toBe(8);
+      expect(res.diff?.currEffectivePoints).toBe(16);
+      expect(res.diff?.statDiffs.map((s) => s.identifier)).toEqual(['goals_scored']);
+    });
   });
 
   describe('Russian Telegram formatting', () => {
