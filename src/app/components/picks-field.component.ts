@@ -12,7 +12,7 @@ import { ComponentPortal } from '@angular/cdk/portal';
 import { PlayerStatsPopoverComponent } from './player-stats-popover.component';
 import { PicksModel } from 'src/server/routes/api/v1/picks';
 import { createPhotoFallbackState } from '../core/player-photo';
-import { getCompactLiveEvents } from '../core/live-badges';
+import { getCompactLiveEvents, getLiveBadges } from '../core/live-badges';
 import { buildFieldLayout } from './picks-field-layout';
 
 @Component({
@@ -421,7 +421,7 @@ import { buildFieldLayout } from './picks-field-layout';
                 [attr.aria-label]="slot.pick.name + ', ' + slot.positionLabel"
                 (click)="openStats(slot.pick, $event)"
               >
-                @if (slot.pick.is_live && getLiveEvents(slot.pick).length > 0) {
+                @if (getLiveEvents(slot.pick).length > 0) {
                   <span class="live-events-strip" aria-hidden="true">
                     {{ getLiveEvents(slot.pick).slice(0, 3).join('') }}
                   </span>
@@ -561,6 +561,6 @@ export class PicksFieldComponent {
     const portal = new ComponentPortal(PlayerStatsPopoverComponent, null, injector);
     const componentRef = this.overlayRef.attach(portal);
     componentRef.setInput('playerName', pick.name);
-    componentRef.setInput('livePick', pick.is_live ? pick : null);
+    componentRef.setInput('livePick', pick.is_live || getLiveBadges(pick).length > 0 ? pick : null);
   }
 }

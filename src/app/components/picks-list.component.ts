@@ -95,7 +95,7 @@ import { getLiveBadges } from '../core/live-badges';
                       <span class="text-green-600 dark:text-green-500">£{{ pick.price }}m</span>
                     }
                   </div>
-                  @if (pick.is_live && getLiveBadges(pick).length > 0) {
+                  @if (getLiveBadges(pick).length > 0) {
                     <div class="flex flex-wrap items-center gap-1 pt-0.5 text-[11px]">
                       @for (badge of getLiveBadges(pick); track badge) {
                         <span class="bg-muted text-muted-foreground rounded px-1.5 py-0.5 font-medium">
@@ -195,7 +195,7 @@ export class PicksListComponent {
     const portal = new ComponentPortal(PlayerStatsPopoverComponent, null, injector);
     const componentRef = this.overlayRef.attach(portal);
     componentRef.setInput('playerName', pick.name);
-    componentRef.setInput('livePick', pick.is_live ? pick : null);
+    componentRef.setInput('livePick', pick.is_live || getLiveBadges(pick).length > 0 ? pick : null);
 
     event.stopPropagation();
   }

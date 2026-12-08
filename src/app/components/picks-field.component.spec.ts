@@ -240,5 +240,28 @@ describe('PicksFieldComponent', () => {
     expect(updatedLb.querySelector('.live-dot')).toBeTruthy();
     expect(updatedLb.querySelector('.live-events-strip')?.textContent).toContain('🎯');
     expect(updatedLb.querySelector('.live-events-strip')?.textContent).toContain('🧤');
+
+    // Finalized pick with stored stats renders event strip without live dot
+    fixture.componentRef.setInput('picks', [
+      makePick({
+        name: 'Andrew Robertson',
+        position: 'LB',
+        points: 10,
+        is_live: false,
+        live_minutes: 90,
+        live_stats: {
+          clean_sheets: { value: 1, points: 4 },
+          bonus: { value: 3, points: 3 },
+        },
+      }),
+    ]);
+    fixture.detectChanges();
+
+    const finalizedLb = fixture.nativeElement.querySelector(
+      '.player-node[data-position="LB"]',
+    ) as HTMLElement;
+    expect(finalizedLb.querySelector('.live-dot')).toBeFalsy();
+    expect(finalizedLb.querySelector('.live-events-strip')?.textContent).toContain('🧤');
+    expect(finalizedLb.querySelector('.live-events-strip')?.textContent).toContain('⭐3');
   });
 });

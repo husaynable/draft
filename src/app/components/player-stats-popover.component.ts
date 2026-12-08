@@ -15,7 +15,7 @@ import { OverlayRef } from '@angular/cdk/overlay';
 import { PlayerHistoryModel } from 'src/server/routes/api/v1/stats/player-history';
 import { PicksModel } from 'src/server/routes/api/v1/picks';
 import { getOwnerDisplayName } from '../core/positions';
-import { getLiveBadges } from '../core/live-badges';
+import { getLiveBadges, getStatBreakdownItems } from '../core/live-badges';
 
 @Component({
   selector: 'app-player-stats-popover',
@@ -37,24 +37,62 @@ import { getLiveBadges } from '../core/live-badges';
         }
       </div>
 
-      @if (livePick(); as live) {
-        @if (live.is_live && liveBadges().length > 0) {
-          <div class="mt-3 rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-2.5">
+      @if (livePick(); as pick) {
+        @if (statBreakdown().length > 0 || liveBadges().length > 0) {
+          <div
+            class="mt-3 rounded-lg border p-2.5"
+            [class.border-emerald-500/20]="pick.is_live"
+            [class.bg-emerald-500/5]="pick.is_live"
+            [class.border-border]="!pick.is_live"
+            [class.bg-muted/40]="!pick.is_live"
+          >
             <div class="mb-1.5 flex items-center justify-between text-xs">
-              <span class="font-medium text-emerald-700 dark:text-emerald-400">
-                Текущий тур (GW {{ live.gameweek }})
+              <span
+                class="font-medium"
+                [class.text-emerald-700]="pick.is_live"
+                [class.dark:text-emerald-400]="pick.is_live"
+                [class.text-muted-foreground]="!pick.is_live"
+              >
+                {{ pick.is_live ? 'Текущий тур' : 'Действия' }} (GW {{ pick.gameweek }})
+                @if (pick.is_captain) {
+                  <span class="ml-1 font-bold text-yellow-600 dark:text-yellow-400">© ×2</span>
+                }
               </span>
-              <span class="font-bold text-emerald-700 tabular-nums dark:text-emerald-300">
-                {{ live.points ?? 0 }} очк.
+              <span
+                class="font-bold tabular-nums"
+                [class.text-emerald-700]="pick.is_live"
+                [class.dark:text-emerald-300]="pick.is_live"
+              >
+                {{ pick.points ?? 0 }} очк.
               </span>
             </div>
-            <div class="flex flex-wrap gap-1 text-xs">
-              @for (badge of liveBadges(); track badge) {
-                <span class="bg-card text-foreground rounded border px-1.5 py-0.5 font-medium">
-                  {{ badge }}
-                </span>
-              }
-            </div>
+            @if (statBreakdown().length > 0) {
+              <div class="space-y-1 text-xs">
+                @for (item of statBreakdown(); track item.identifier) {
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-foreground">{{ item.label }}</span>
+                    <span
+                      class="font-semibold tabular-nums"
+                      [class.text-emerald-600]="item.effectivePoints > 0"
+                      [class.dark:text-emerald-400]="item.effectivePoints > 0"
+                      [class.text-red-600]="item.effectivePoints < 0"
+                      [class.dark:text-red-400]="item.effectivePoints < 0"
+                      [class.text-muted-foreground]="item.effectivePoints === 0"
+                    >
+                      {{ item.effectivePoints > 0 ? '+' + item.effectivePoints : item.effectivePoints }}
+                    </span>
+                  </div>
+                }
+              </div>
+            } @else {
+              <div class="flex flex-wrap gap-1 text-xs">
+                @for (badge of liveBadges(); track badge) {
+                  <span class="bg-card text-foreground rounded border px-1.5 py-0.5 font-medium">
+                    {{ badge }}
+                  </span>
+                }
+              </div>
+            }
           </div>
         }
       }
@@ -166,6 +204,11 @@ export class PlayerStatsPopoverComponent {
   liveBadges = computed(() => {
     const live = this.livePick();
     return live ? getLiveBadges(live) : [];
+  });
+
+  statBreakdown = computed(() => {
+    const pick = this.livePick();
+    return pick ? getStatBreakdownItems(pick) : [];
   });
 
   scoredEntries = computed(() =>

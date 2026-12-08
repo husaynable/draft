@@ -86,15 +86,22 @@ async function loadGameweekPicksWithPoints(
   // Check finalized results first
   const { data: resultRows, error: resultsError } = await admin
     .from('results')
-    .select('pick_id, points')
+    .select('pick_id, points, minutes, stats_json')
     .in('pick_id', pickIds);
 
   if (resultsError) throw resultsError;
 
-  const resultByPickId = new Map<number, number>();
+  const resultByPickId = new Map<
+    number,
+    { points: number; minutes: number | null; stats_json: unknown }
+  >();
   for (const r of resultRows ?? []) {
     if (r.pick_id !== null) {
-      resultByPickId.set(r.pick_id, r.points);
+      resultByPickId.set(r.pick_id, {
+        points: r.points,
+        minutes: r.minutes,
+        stats_json: r.stats_json,
+      });
     }
   }
 
@@ -103,14 +110,19 @@ async function loadGameweekPicksWithPoints(
     return {
       isLive: false,
       updatedAt: null,
-      picks: (pickRows ?? []).map((p) => ({
-        name: p.player,
-        club: p.club,
-        position: p.position,
-        owner: p.owner,
-        is_captain: p.is_captain,
-        points: resultByPickId.get(p.id) ?? 0,
-      })),
+      picks: (pickRows ?? []).map((p) => {
+        const res = resultByPickId.get(p.id);
+        return {
+          name: p.player,
+          club: p.club,
+          position: p.position,
+          owner: p.owner,
+          is_captain: p.is_captain,
+          points: res?.points ?? 0,
+          live_minutes: res?.minutes ?? undefined,
+          live_stats: res?.stats_json ? parseStoredStats(res.stats_json) : undefined,
+        };
+      }),
     };
   }
 
@@ -167,7 +179,7 @@ async function loadGameweekPicksWithPoints(
     isLive: true,
     updatedAt: latestUpdatedAt,
     picks: (pickRows ?? []).map((p) => {
-      const finalPts = resultByPickId.get(p.id);
+      const finalRes = resultByPickId.get(p.id);
       const live = liveByPickId.get(p.id);
       let matchStatus: TelegramScorePickRow['match_status'];
 
@@ -185,9 +197,13 @@ async function loadGameweekPicksWithPoints(
         position: p.position,
         owner: p.owner,
         is_captain: p.is_captain,
-        points: finalPts ?? live?.effective_points ?? null,
-        live_minutes: live?.minutes ?? 0,
-        live_stats: live ? parseStoredStats(live.stats_json) : undefined,
+        points: finalRes?.points ?? live?.effective_points ?? null,
+        live_minutes: finalRes?.minutes ?? live?.minutes ?? 0,
+        live_stats: finalRes?.stats_json
+          ? parseStoredStats(finalRes.stats_json)
+          : live
+            ? parseStoredStats(live.stats_json)
+            : undefined,
         match_status: matchStatus,
       };
     }),

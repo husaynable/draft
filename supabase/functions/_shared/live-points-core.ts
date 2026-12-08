@@ -840,3 +840,180 @@ function formatMoscowDateTime(iso: string): string {
     return iso;
   }
 }
+
+export interface UnprocessedPlayerRow {
+  pick_id: number | null;
+  player: string | null;
+  gameweek: number | null;
+  fantasy_id: number | null;
+  is_captain: boolean | null;
+  season?: string | null;
+}
+
+export interface LivePickPointsFallbackRow {
+  pick_id: number;
+  raw_points: number;
+  minutes?: number | null;
+  stats_json?: unknown;
+}
+
+export interface PlayerGameweekPerformance {
+  total_points: number;
+  minutes: number;
+  stats_json: LiveStatsMap;
+}
+
+export interface ComputedPickResult {
+  pick_id: number;
+  points: number;
+  minutes: number;
+  stats_json: LiveStatsMap;
+}
+
+export function extractUnprocessedGameweeks(players: UnprocessedPlayerRow[]): number[] {
+  const gameweeks = new Set<number>();
+  for (const player of players) {
+    if (!player?.pick_id || !player?.fantasy_id || !player?.gameweek) {
+      throw new Error(`Pick ${player?.pick_id ?? '?'} has no pick_id, fantasy_id, or gameweek`);
+    }
+    gameweeks.add(player.gameweek);
+  }
+  return [...gameweeks];
+}
+
+export function indexLivePerformanceByFantasyId(
+  gameweek: number,
+  elements: FplLiveElement[] | undefined,
+): Map<number, PlayerGameweekPerformance> {
+  if (!elements || elements.length === 0) {
+    throw new Error(`FPL API returned no live elements for gameweek ${gameweek}`);
+  }
+  const map = new Map<number, PlayerGameweekPerformance>();
+  for (const el of elements) {
+    if (typeof el.stats?.total_points === 'number' && Number.isFinite(el.stats.total_points)) {
+      const minutes =
+        typeof el.stats.minutes === 'number' && Number.isFinite(el.stats.minutes)
+          ? el.stats.minutes
+          : 0;
+      map.set(el.id, {
+        total_points: el.stats.total_points,
+        minutes,
+        stats_json: normalizeExplainStats(el.explain),
+      });
+    }
+  }
+  return map;
+}
+
+export function parsePerformanceByGameweekPayload(
+  raw: unknown,
+): Map<number, Map<number, PlayerGameweekPerformance>> {
+  const result = new Map<number, Map<number, PlayerGameweekPerformance>>();
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    return result;
+  }
+
+  for (const [gwKey, playersRaw] of Object.entries(raw as Record<string, unknown>)) {
+    const gw = Number(gwKey);
+    if (!Number.isInteger(gw) || gw <= 0) continue;
+    if (!playersRaw || typeof playersRaw !== 'object' || Array.isArray(playersRaw)) continue;
+
+    const gwMap = new Map<number, PlayerGameweekPerformance>();
+    for (const [fantasyIdKey, entryVal] of Object.entries(playersRaw as Record<string, unknown>)) {
+      const fantasyId = Number(fantasyIdKey);
+      if (!Number.isInteger(fantasyId) || fantasyId <= 0) continue;
+
+      if (typeof entryVal === 'number' && Number.isFinite(entryVal)) {
+        gwMap.set(fantasyId, { total_points: entryVal, minutes: 0, stats_json: {} });
+        continue;
+      }
+
+      if (entryVal && typeof entryVal === 'object' && !Array.isArray(entryVal)) {
+        const obj = entryVal as Record<string, unknown>;
+        const totalPoints = obj['total_points'];
+        if (typeof totalPoints !== 'number' || !Number.isFinite(totalPoints)) continue;
+
+        const minutes =
+          typeof obj['minutes'] === 'number' && Number.isFinite(obj['minutes'])
+            ? obj['minutes']
+            : 0;
+        const statsJson = Array.isArray(obj['explain'])
+          ? normalizeExplainStats(obj['explain'] as FplExplainEntry[])
+          : parseStoredStats(obj['stats_json']);
+
+        gwMap.set(fantasyId, {
+          total_points: totalPoints,
+          minutes,
+          stats_json: statsJson,
+        });
+      }
+    }
+
+    if (gwMap.size > 0) {
+      result.set(gw, gwMap);
+    }
+  }
+
+  return result;
+}
+
+export function buildFallbackPerformanceMap(
+  players: UnprocessedPlayerRow[],
+  livePickRows: LivePickPointsFallbackRow[],
+): Map<number, PlayerGameweekPerformance> | null {
+  if (players.length === 0 || livePickRows.length === 0) {
+    return null;
+  }
+
+  const byPickId = new Map<number, LivePickPointsFallbackRow>();
+  for (const row of livePickRows) {
+    if (typeof row.raw_points === 'number' && Number.isFinite(row.raw_points)) {
+      byPickId.set(row.pick_id, row);
+    }
+  }
+
+  const map = new Map<number, PlayerGameweekPerformance>();
+  for (const player of players) {
+    if (!player.pick_id || !player.fantasy_id) return null;
+    const row = byPickId.get(player.pick_id);
+    if (!row) {
+      return null;
+    }
+    map.set(player.fantasy_id, {
+      total_points: row.raw_points,
+      minutes: typeof row.minutes === 'number' && Number.isFinite(row.minutes) ? row.minutes : 0,
+      stats_json: parseStoredStats(row.stats_json),
+    });
+  }
+
+  return map;
+}
+
+export function computeGameweekResults(
+  players: UnprocessedPlayerRow[],
+  performanceByGameweek: Map<number, Map<number, PlayerGameweekPerformance>>,
+): ComputedPickResult[] {
+  const results: ComputedPickResult[] = [];
+
+  for (const player of players) {
+    if (!player?.pick_id || !player?.fantasy_id || !player?.gameweek) {
+      throw new Error(`Pick ${player?.pick_id ?? '?'} has no pick_id, fantasy_id, or gameweek`);
+    }
+
+    const perf = performanceByGameweek.get(player.gameweek)?.get(player.fantasy_id);
+    if (!perf || typeof perf.total_points !== 'number' || !Number.isFinite(perf.total_points)) {
+      throw new Error(
+        `Player ${player.player} (fantasy_id=${player.fantasy_id}) not found in FPL live data for gameweek ${player.gameweek}`,
+      );
+    }
+
+    results.push({
+      pick_id: player.pick_id,
+      points: perf.total_points * (player.is_captain ? 2 : 1),
+      minutes: perf.minutes,
+      stats_json: perf.stats_json,
+    });
+  }
+
+  return results;
+}

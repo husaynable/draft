@@ -28,6 +28,11 @@ export interface PicksModel {
   live_updated_at?: string | null;
 }
 
+export interface RawPickResultRow extends PicksModel {
+  minutes?: number | null;
+  stats_json?: unknown;
+}
+
 export interface LiveOverlayInput {
   player: string;
   owner: string;
@@ -35,6 +40,22 @@ export interface LiveOverlayInput {
   minutes: number;
   stats_json: unknown;
   updated_at: string;
+}
+
+export function hydrateStoredPickStats(rows: RawPickResultRow[]): PicksModel[] {
+  return rows.map((row) => {
+    const { minutes, stats_json, ...rest } = row;
+    const hasStoredMinutes = typeof minutes === 'number' && Number.isFinite(minutes);
+    const parsedStats =
+      stats_json !== null && stats_json !== undefined ? parseStoredStats(stats_json) : undefined;
+    const hasStoredStats = parsedStats !== undefined && Object.keys(parsedStats).length > 0;
+
+    return {
+      ...rest,
+      ...(hasStoredMinutes ? { live_minutes: minutes } : {}),
+      ...(hasStoredStats ? { live_stats: parsedStats } : {}),
+    };
+  });
 }
 
 export function overlayLivePointsOnPicks(
@@ -97,7 +118,7 @@ export default defineEventHandler<EventHandlerRequest, Promise<PicksModel[]>>(as
     });
   }
 
-  const rows = (data ?? []) as PicksModel[];
+  const rows = hydrateStoredPickStats((data ?? []) as RawPickResultRow[]);
   const hasUnprocessedPicks = rows.some((row) => row.points === null || row.points === undefined);
 
   if (!hasUnprocessedPicks) {

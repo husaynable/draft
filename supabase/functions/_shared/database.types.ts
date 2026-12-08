@@ -294,6 +294,7 @@ export type Database = {
           gameweek: number | null
           id: number
           is_captain: boolean | null
+          minutes: number | null
           owner: string | null
           pick_id: number | null
           pick_order: number | null
@@ -302,11 +303,13 @@ export type Database = {
           position: string | null
           price: number | null
           season: string
+          stats_json: Json | null
         }
         Insert: {
           gameweek?: number | null
           id?: number
           is_captain?: boolean | null
+          minutes?: number | null
           owner?: string | null
           pick_id?: number | null
           pick_order?: number | null
@@ -315,11 +318,13 @@ export type Database = {
           position?: string | null
           price?: number | null
           season?: string
+          stats_json?: Json | null
         }
         Update: {
           gameweek?: number | null
           id?: number
           is_captain?: boolean | null
+          minutes?: number | null
           owner?: string | null
           pick_id?: number | null
           pick_order?: number | null
@@ -328,6 +333,7 @@ export type Database = {
           position?: string | null
           price?: number | null
           season?: string
+          stats_json?: Json | null
         }
         Relationships: [
           {
@@ -378,6 +384,7 @@ export type Database = {
           club: string | null
           gameweek: number | null
           is_captain: boolean | null
+          minutes: number | null
           name: string | null
           owner: string | null
           photo_url: string | null
@@ -387,6 +394,7 @@ export type Database = {
           positions: string[] | null
           price: number | null
           season: string | null
+          stats_json: Json | null
         }
         Relationships: []
       }
@@ -395,6 +403,7 @@ export type Database = {
           club: string | null
           gameweek: number | null
           is_captain: boolean | null
+          minutes: number | null
           name: string | null
           owner: string | null
           photo_url: string | null
@@ -404,6 +413,7 @@ export type Database = {
           positions: string[] | null
           price: number | null
           season: string | null
+          stats_json: Json | null
         }
         Relationships: []
       }
