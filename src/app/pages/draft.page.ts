@@ -17,7 +17,18 @@ import { FormsModule } from '@angular/forms';
 import { Overlay, OverlayRef } from '@angular/cdk/overlay';
 import { ComponentPortal } from '@angular/cdk/portal';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideBarChart2, lucideUndo2, lucideX } from '@ng-icons/lucide';
+import {
+  lucideAlertCircle,
+  lucideArrowRight,
+  lucideBarChart2,
+  lucideCheckCircle2,
+  lucideClock,
+  lucideCrown,
+  lucideSearch,
+  lucideUndo2,
+  lucideUsers,
+  lucideX,
+} from '@ng-icons/lucide';
 import { DraftService } from '../core/draft.service';
 import { PicksService } from '../core/picks.service';
 import { AuthService } from '../core/auth.service';
@@ -61,6 +72,14 @@ export interface PlayerSearchResult {
   selectedPrice?: number;
 }
 
+export type MobileSquadTab = 'mine' | 'opponent';
+
+interface TimelineSlot {
+  index: number;
+  state: 'hus' | 'saidhus' | 'active' | 'empty';
+  activeOwner: 'hus' | 'saidhus' | null;
+}
+
 @Component({
   selector: 'app-draft',
   imports: [
@@ -73,360 +92,645 @@ export interface PlayerSearchResult {
     ViewModeToggleComponent,
     HlmSelectImports,
   ],
-  providers: [provideIcons({ lucideBarChart2, lucideUndo2, lucideX })],
+  providers: [
+    provideIcons({
+      lucideAlertCircle,
+      lucideArrowRight,
+      lucideBarChart2,
+      lucideCheckCircle2,
+      lucideClock,
+      lucideCrown,
+      lucideSearch,
+      lucideUndo2,
+      lucideUsers,
+      lucideX,
+    }),
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let state = draftService.state();
     @if (!state.gameweek) {
       <div
-        class="bg-card mx-auto mt-8 flex max-w-md flex-col items-center justify-center space-y-4 rounded-2xl border p-12 text-center shadow-sm"
+        class="bg-card mx-auto mt-6 flex max-w-md flex-col items-center justify-center gap-3 rounded-2xl border p-8 text-center shadow-xs sm:mt-10 sm:p-12"
       >
-        <h3 class="text-xl font-bold">Нет активного драфта</h3>
+        <div
+          class="bg-muted text-muted-foreground flex size-12 items-center justify-center rounded-full"
+        >
+          <ng-icon name="lucideUsers" class="size-6" />
+        </div>
+        <h3 class="text-lg font-bold sm:text-xl">Нет активного драфта</h3>
         <p class="text-muted-foreground text-sm">
           Начните новую игровую неделю через кнопку «Начать новый драфт» в верхнем меню.
         </p>
       </div>
     } @else {
-      <div class="space-y-6 pb-20">
-        <div
-          class="flex flex-col items-start justify-between gap-4 border-b pb-4 sm:flex-row sm:items-center"
-        >
-          <div>
-            <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-              <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">
-                {{ !state.isActive && state.picksCount >= 22 ? 'Драфт завершен' : 'Драфт' }}
-              </h1>
-              @if (!state.isActive && state.picksCount >= 22) {
-                <span
-                  class="inline-flex items-center rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-0.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400"
-                >
-                  Все 22 пика совершены
-                </span>
-              }
-            </div>
-            <p class="text-muted-foreground mt-0.5">
-              Игровая неделя {{ state.gameweek }}
-              @if (!state.isActive && state.picksCount >= 22) {
-                • Составы команд полностью сформированы
-              }
-            </p>
-          </div>
-
-          @if (!state.isActive && state.picksCount >= 22) {
-            <a
-              routerLink="/"
-              class="ring-offset-background focus-visible:ring-ring bg-primary text-primary-foreground hover:bg-primary/90 inline-flex h-10 cursor-pointer items-center justify-center rounded-md px-5 py-2 text-sm font-medium shadow-xs transition-colors"
-            >
-              Перейти к результатам
-            </a>
-          } @else if (state.picksCount >= 22) {
-            <button
-              type="button"
-              (click)="finishDraft()"
-              class="ring-offset-background focus-visible:ring-ring bg-primary text-primary-foreground hover:bg-primary/90 inline-flex h-10 cursor-pointer items-center justify-center rounded-md px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
-            >
-              Завершить драфт
-            </button>
-          }
-        </div>
-
+      <div class="space-y-4 pb-16 sm:space-y-6 sm:pb-20">
         @if (actionError(); as errorMsg) {
           <div
             role="alert"
-            class="border-destructive/40 bg-destructive/10 text-destructive flex items-start justify-between gap-3 rounded-xl border px-4 py-3 text-sm"
+            class="border-destructive/40 bg-destructive/10 text-destructive flex items-start justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-sm sm:px-4 sm:py-3"
           >
-            <span class="font-medium">{{ errorMsg }}</span>
+            <div class="flex items-start gap-2">
+              <ng-icon name="lucideAlertCircle" class="mt-0.5 size-4 shrink-0" />
+              <span class="font-medium">{{ errorMsg }}</span>
+            </div>
             <button
               type="button"
               (click)="actionError.set(null)"
               aria-label="Закрыть уведомление"
-              class="hover:bg-destructive/15 -mr-1 inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded transition-colors"
+              class="hover:bg-destructive/15 -mr-1 inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded transition-colors"
             >
-              <ng-icon name="lucideX" class="h-4 w-4" />
+              <ng-icon name="lucideX" class="size-4" />
             </button>
           </div>
         }
 
         @if (state.isActive) {
-          <!-- Turn & Budgets Info во время драфта -->
-          <div class="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
+          <!-- Unified Live Draft Matchday Cockpit -->
+          <section
+            aria-label="Статус драфта и бюджеты"
+            class="bg-card text-card-foreground overflow-hidden rounded-2xl border shadow-xs"
+          >
+            <!-- Top Broadcast Bar -->
             <div
-              class="bg-card text-card-foreground flex flex-col items-center justify-center rounded-xl border p-4 shadow-sm sm:p-6"
-              [class.ring-2]="isMyTurn(state.currentTurn)"
-              [class.ring-primary]="isMyTurn(state.currentTurn)"
+              class="bg-muted/25 flex flex-wrap items-center justify-between gap-2 border-b px-3.5 py-2.5 sm:px-5 sm:py-3"
             >
-              <h3 class="mb-1 text-base font-semibold sm:mb-2 sm:text-lg">Очередь</h3>
-              <p
-                class="text-xl font-bold sm:text-2xl"
-                [class.text-primary]="isMyTurn(state.currentTurn)"
-              >
-                {{ getTurnDisplayName(state.currentTurn) }}
-              </p>
-            </div>
-
-            <div
-              class="bg-card text-card-foreground flex flex-col items-center justify-center rounded-xl border p-4 shadow-sm sm:p-6"
-            >
-              <h3
-                class="mb-1 text-base font-semibold text-red-600 sm:mb-2 sm:text-lg dark:text-red-400"
-              >
-                Бюджет Хусайна
-              </h3>
-              <p class="text-2xl font-bold tabular-nums sm:text-3xl">£{{ state.husBudget }}m</p>
-            </div>
-
-            <div
-              class="bg-card text-card-foreground flex flex-col items-center justify-center rounded-xl border p-4 shadow-sm sm:p-6"
-            >
-              <h3
-                class="mb-1 text-base font-semibold text-blue-600 sm:mb-2 sm:text-lg dark:text-blue-400"
-              >
-                Бюджет Сайда-Хусайна
-              </h3>
-              <p class="text-2xl font-bold tabular-nums sm:text-3xl">
-                £{{ state.saidhusBudget }}m
-              </p>
-            </div>
-          </div>
-
-          <!-- Draft Progress & Squad Tracker -->
-          <div class="bg-card text-card-foreground space-y-3 rounded-xl border p-4 shadow-sm">
-            <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
-              <div class="flex items-center gap-2 font-semibold">
-                <span class="tabular-nums">Пик {{ state.picksCount }} / 22</span>
-                <span class="text-muted-foreground font-normal">•</span>
-                <span class="text-muted-foreground font-medium">
-                  Раунд {{ currentRound() }} из 11
+              <div class="flex items-center gap-2">
+                <h1 class="text-base font-bold tracking-tight sm:text-lg">Драфт</h1>
+                <span
+                  class="bg-secondary text-secondary-foreground rounded-md px-2 py-0.5 text-xs font-semibold tabular-nums"
+                >
+                  GW {{ state.gameweek }}
+                </span>
+                <span class="text-muted-foreground text-xs font-medium tabular-nums">
+                  Раунд {{ currentRound() }}/11
                 </span>
               </div>
-              <div class="flex flex-wrap items-center gap-1.5 text-xs">
+
+              @if (state.picksCount >= 22) {
+                <button
+                  type="button"
+                  (click)="finishDraft()"
+                  class="ring-offset-background focus-visible:ring-ring bg-primary text-primary-foreground hover:bg-primary/90 inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3 text-xs font-semibold whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none sm:h-9 sm:px-4 sm:text-sm"
+                >
+                  <span>Завершить драфт</span>
+                  <ng-icon name="lucideArrowRight" class="size-3.5" />
+                </button>
+              } @else if (isMyTurn(state.currentTurn)) {
+                <span
+                  class="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/12 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300"
+                >
+                  <span class="relative flex size-2">
+                    <span
+                      class="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-75"
+                    ></span>
+                    <span class="relative inline-flex size-2 rounded-full bg-emerald-500"></span>
+                  </span>
+                  Ваш ход
+                </span>
+              } @else {
+                <span
+                  class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold"
+                  [class.border-red-500/25]="state.currentTurn === 'hus'"
+                  [class.bg-red-500/10]="state.currentTurn === 'hus'"
+                  [class.text-red-700]="state.currentTurn === 'hus'"
+                  [class.dark:text-red-300]="state.currentTurn === 'hus'"
+                  [class.border-blue-500/25]="state.currentTurn === 'saidhus'"
+                  [class.bg-blue-500/10]="state.currentTurn === 'saidhus'"
+                  [class.text-blue-700]="state.currentTurn === 'saidhus'"
+                  [class.dark:text-blue-300]="state.currentTurn === 'saidhus'"
+                >
+                  <span
+                    class="size-1.5 rounded-full"
+                    [class.bg-red-500]="state.currentTurn === 'hus'"
+                    [class.bg-blue-500]="state.currentTurn === 'saidhus'"
+                  ></span>
+                  Ход: {{ getTurnDisplayName(state.currentTurn) }}
+                </span>
+              }
+            </div>
+
+            <!-- 22-Pick Alternating Sequence Ticker -->
+            <div class="px-3.5 pt-2.5 pb-2 sm:px-5">
+              <div class="mb-1.5 flex items-center justify-between text-[11px] font-medium">
+                <span class="text-muted-foreground">Пик {{ state.picksCount }} из 22</span>
+                <span class="text-muted-foreground tabular-nums">
+                  Осталось {{ 22 - state.picksCount }}
+                </span>
+              </div>
+              <div
+                class="flex items-center gap-0.5 sm:gap-1"
+                role="progressbar"
+                [attr.aria-valuenow]="state.picksCount"
+                aria-valuemin="0"
+                aria-valuemax="22"
+                aria-label="Прогресс драфта"
+              >
+                @for (slot of draftTimelineSlots(); track slot.index) {
+                  <span
+                    class="h-1.5 flex-1 rounded-full transition-colors"
+                    [class.bg-red-500]="slot.state === 'hus'"
+                    [class.bg-blue-500]="slot.state === 'saidhus'"
+                    [class.bg-red-500/45]="slot.state === 'active' && slot.activeOwner === 'hus'"
+                    [class.bg-blue-500/45]="
+                      slot.state === 'active' && slot.activeOwner === 'saidhus'
+                    "
+                    [class.animate-pulse]="slot.state === 'active'"
+                    [class.bg-muted]="slot.state === 'empty'"
+                  ></span>
+                }
+              </div>
+            </div>
+
+            <!-- Head-to-Head Budgets Split (always 2 columns even on mobile) -->
+            <div class="grid grid-cols-2 divide-x border-t">
+              <!-- Husain -->
+              <div
+                class="relative px-3.5 py-2.5 transition-colors sm:px-5 sm:py-3.5"
+                [class.bg-red-500/[0.06]]="state.currentTurn === 'hus'"
+                [class.dark:bg-red-500/[0.11]]="state.currentTurn === 'hus'"
+              >
+                @if (state.currentTurn === 'hus') {
+                  <span
+                    class="absolute inset-x-0 top-0 h-0.5 bg-red-500"
+                    aria-hidden="true"
+                  ></span>
+                }
+                <div class="flex items-center justify-between gap-1">
+                  <div class="flex min-w-0 items-center gap-1.5">
+                    <span
+                      class="truncate text-xs font-semibold text-red-600 sm:text-sm dark:text-red-400"
+                    >
+                      Хусайн
+                    </span>
+                    @if (isCurrentUserHusain()) {
+                      <span
+                        class="bg-muted text-muted-foreground rounded px-1 py-0.2 text-[10px] font-semibold"
+                      >
+                        Вы
+                      </span>
+                    }
+                  </div>
+                  <span
+                    class="text-muted-foreground shrink-0 text-[11px] font-semibold tabular-nums"
+                  >
+                    {{ myTeam().length }}/11
+                  </span>
+                </div>
+                <div class="mt-1 flex flex-wrap items-baseline justify-between gap-x-2">
+                  <span
+                    class="text-2xl font-extrabold tracking-tight tabular-nums sm:text-3xl"
+                    [class.text-red-600]="state.currentTurn === 'hus'"
+                    [class.dark:text-red-400]="state.currentTurn === 'hus'"
+                  >
+                    £{{ state.husBudget }}m
+                  </span>
+                  @if (husAvgPerSlot(); as avg) {
+                    <span class="text-muted-foreground text-[11px] tabular-nums">
+                      ~£{{ avg }}m / пик
+                    </span>
+                  }
+                </div>
+              </div>
+
+              <!-- Said-Husain -->
+              <div
+                class="relative px-3.5 py-2.5 transition-colors sm:px-5 sm:py-3.5"
+                [class.bg-blue-500/[0.06]]="state.currentTurn === 'saidhus'"
+                [class.dark:bg-blue-500/[0.11]]="state.currentTurn === 'saidhus'"
+              >
+                @if (state.currentTurn === 'saidhus') {
+                  <span
+                    class="absolute inset-x-0 top-0 h-0.5 bg-blue-500"
+                    aria-hidden="true"
+                  ></span>
+                }
+                <div class="flex items-center justify-between gap-1">
+                  <div class="flex min-w-0 items-center gap-1.5">
+                    <span
+                      class="truncate text-xs font-semibold text-blue-600 sm:text-sm dark:text-blue-400"
+                    >
+                      Сайд-Хусайн
+                    </span>
+                    @if (!isCurrentUserHusain()) {
+                      <span
+                        class="bg-muted text-muted-foreground rounded px-1 py-0.2 text-[10px] font-semibold"
+                      >
+                        Вы
+                      </span>
+                    }
+                  </div>
+                  <span
+                    class="text-muted-foreground shrink-0 text-[11px] font-semibold tabular-nums"
+                  >
+                    {{ brotherTeam().length }}/11
+                  </span>
+                </div>
+                <div class="mt-1 flex flex-wrap items-baseline justify-between gap-x-2">
+                  <span
+                    class="text-2xl font-extrabold tracking-tight tabular-nums sm:text-3xl"
+                    [class.text-blue-600]="state.currentTurn === 'saidhus'"
+                    [class.dark:text-blue-400]="state.currentTurn === 'saidhus'"
+                  >
+                    £{{ state.saidhusBudget }}m
+                  </span>
+                  @if (saidhusAvgPerSlot(); as avg) {
+                    <span class="text-muted-foreground text-[11px] tabular-nums">
+                      ~£{{ avg }}m / пик
+                    </span>
+                  }
+                </div>
+              </div>
+            </div>
+
+            <!-- Current User's Compact Position & Club Telemetry Strip -->
+            <div
+              class="bg-muted/20 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t px-3.5 py-2 sm:px-5"
+            >
+              <div class="flex items-center gap-1.5">
                 @for (group of positionSummary(); track group.label) {
                   <span
-                    class="bg-muted text-muted-foreground rounded px-2 py-0.5 font-semibold tabular-nums"
+                    class="rounded-md px-1.5 py-0.5 text-[11px] font-semibold tabular-nums"
+                    [class.bg-primary/10]="group.count > 0"
+                    [class.text-foreground]="group.count > 0"
+                    [class.bg-muted]="group.count === 0"
+                    [class.text-muted-foreground]="group.count === 0"
                   >
                     {{ group.label }} {{ group.count }}
                   </span>
                 }
               </div>
+
+              @if (clubSummaryChips().length > 0) {
+                <div class="flex flex-wrap items-center gap-1 text-[11px]">
+                  <span class="text-muted-foreground mr-0.5 font-medium">Клубы:</span>
+                  @for (club of clubSummaryChips(); track club.club) {
+                    <span
+                      class="rounded border px-1.5 py-0.5 font-semibold tabular-nums"
+                      [class.border-amber-500/35]="club.count >= maxPlayersPerClub"
+                      [class.bg-amber-500/12]="club.count >= maxPlayersPerClub"
+                      [class.text-amber-700]="club.count >= maxPlayersPerClub"
+                      [class.dark:text-amber-400]="club.count >= maxPlayersPerClub"
+                      [class.border-border]="club.count < maxPlayersPerClub"
+                      [class.bg-background/70]="club.count < maxPlayersPerClub"
+                      [class.text-muted-foreground]="club.count < maxPlayersPerClub"
+                    >
+                      {{ club.club }} {{ club.count }}/{{ maxPlayersPerClub }}
+                    </span>
+                  }
+                </div>
+              }
+            </div>
+          </section>
+        } @else {
+          <!-- Completed Draft Summary Board -->
+          <section
+            aria-label="Итоги драфта"
+            class="bg-card text-card-foreground overflow-hidden rounded-2xl border shadow-xs"
+          >
+            <div
+              class="flex flex-col gap-3 border-b bg-emerald-500/8 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5 sm:py-4"
+            >
+              <div class="flex items-start gap-2.5">
+                <ng-icon
+                  name="lucideCheckCircle2"
+                  class="mt-0.5 size-5 shrink-0 text-emerald-600 dark:text-emerald-400"
+                />
+                <div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <h1 class="text-lg font-bold tracking-tight sm:text-xl">Драфт завершен</h1>
+                    <span
+                      class="rounded-md bg-emerald-500/15 px-2 py-0.5 text-xs font-semibold text-emerald-700 tabular-nums dark:text-emerald-300"
+                    >
+                      GW {{ state.gameweek }}
+                    </span>
+                  </div>
+                  <p class="text-muted-foreground mt-0.5 text-xs sm:text-sm">
+                    Все 22 игрока выбраны. Составы готовы к игровой неделе.
+                  </p>
+                </div>
+              </div>
+
+              <a
+                routerLink="/"
+                class="ring-offset-background focus-visible:ring-ring bg-primary text-primary-foreground hover:bg-primary/90 inline-flex h-9 w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg px-4 text-sm font-semibold shadow-xs transition-colors sm:w-auto"
+              >
+                <span>Перейти к результатам</span>
+                <ng-icon name="lucideArrowRight" class="size-4" />
+              </a>
             </div>
 
-            <div class="bg-muted h-1.5 w-full overflow-hidden rounded-full">
-              <div
-                class="bg-primary h-full rounded-full transition-all duration-300"
-                [style.width.%]="(state.picksCount / 22) * 100"
-              ></div>
-            </div>
-
-            @if (clubSummaryChips().length > 0) {
-              <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
-                <span class="text-muted-foreground font-medium">Клубы:</span>
-                @for (club of clubSummaryChips(); track club.club) {
+            <div class="grid grid-cols-2 divide-x">
+              <div class="px-3.5 py-3 sm:px-5 sm:py-4">
+                <div class="flex items-center justify-between gap-1">
                   <span
-                    class="rounded border px-1.5 py-0.5 font-semibold tabular-nums"
-                    [class.border-amber-500/30]="club.count >= maxPlayersPerClub"
-                    [class.bg-amber-500/10]="club.count >= maxPlayersPerClub"
-                    [class.text-amber-700]="club.count >= maxPlayersPerClub"
-                    [class.dark:text-amber-400]="club.count >= maxPlayersPerClub"
-                    [class.border-border]="club.count < maxPlayersPerClub"
-                    [class.bg-muted/50]="club.count < maxPlayersPerClub"
-                    [class.text-muted-foreground]="club.count < maxPlayersPerClub"
+                    class="truncate text-xs font-semibold text-red-600 sm:text-sm dark:text-red-400"
                   >
-                    {{ club.club }} {{ club.count }}/{{ maxPlayersPerClub }}
+                    Хусайн
+                  </span>
+                  <span class="text-muted-foreground text-xs font-medium tabular-nums">
+                    {{ myTeam().length }}/11
+                  </span>
+                </div>
+                <p class="mt-1 text-xl font-extrabold tracking-tight tabular-nums sm:text-2xl">
+                  £{{ myTotalPrice() }}m
+                </p>
+                <p class="text-muted-foreground mt-0.5 text-xs tabular-nums">
+                  Остаток: £{{ state.husBudgetLeft }}m
+                </p>
+              </div>
+
+              <div class="px-3.5 py-3 sm:px-5 sm:py-4">
+                <div class="flex items-center justify-between gap-1">
+                  <span
+                    class="truncate text-xs font-semibold text-blue-600 sm:text-sm dark:text-blue-400"
+                  >
+                    Сайд-Хусайн
+                  </span>
+                  <span class="text-muted-foreground text-xs font-medium tabular-nums">
+                    {{ brotherTeam().length }}/11
+                  </span>
+                </div>
+                <p class="mt-1 text-xl font-extrabold tracking-tight tabular-nums sm:text-2xl">
+                  £{{ brotherTotalPrice() }}m
+                </p>
+                <p class="text-muted-foreground mt-0.5 text-xs tabular-nums">
+                  Остаток: £{{ state.saidhusBudgetLeft }}m
+                </p>
+              </div>
+            </div>
+          </section>
+        }
+
+        <!-- Action Stage: Opponent Waiting / Undo / Scout Toggle -->
+        @if (state.isActive && !isMyTurn(state.currentTurn) && state.picksCount < 22) {
+          <section class="bg-card text-card-foreground rounded-2xl border p-3.5 shadow-xs sm:p-4">
+            <div class="flex flex-wrap items-center justify-between gap-2.5">
+              <div class="flex min-w-0 items-center gap-2.5">
+                <div
+                  class="bg-muted text-muted-foreground flex size-8 shrink-0 items-center justify-center rounded-full"
+                >
+                  <ng-icon name="lucideClock" class="size-4" />
+                </div>
+                <div class="min-w-0">
+                  <p class="text-sm font-semibold">
+                    Ожидаем ход: {{ getTurnDisplayName(state.currentTurn) }}
+                  </p>
+                  <p class="text-muted-foreground text-xs">
+                    Экран обновится автоматически после выбора соперника
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                (click)="toggleScoutMode()"
+                class="border-input bg-background hover:bg-accent hover:text-accent-foreground inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-colors"
+                [attr.aria-expanded]="scoutOpen()"
+              >
+                <ng-icon name="lucideSearch" class="size-3.5" />
+                <span>{{ scoutOpen() ? 'Скрыть поиск' : 'Поиск игроков' }}</span>
+              </button>
+            </div>
+
+            @if (canUndoLastPick() && lastPick(); as recentPick) {
+              <div
+                class="mt-3 flex flex-col gap-2.5 rounded-xl border border-amber-500/30 bg-amber-500/[0.06] p-3 sm:flex-row sm:items-center sm:justify-between"
+              >
+                <div class="min-w-0 space-y-1">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-sm font-semibold">
+                      Последний выбор: {{ recentPick.player }}
+                    </span>
+                    <span
+                      class="bg-background/80 text-muted-foreground border-border inline-flex items-center rounded border px-1.5 py-0.5 text-[11px] font-medium tabular-nums"
+                    >
+                      {{ recentPick.club }} · {{ recentPick.position }} · £{{ recentPick.price }}m
+                    </span>
+                  </div>
+                  <p class="text-muted-foreground text-xs">
+                    Можно вернуть ход, пока соперник не сделал выбор.
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  (click)="undoLastPick()"
+                  [disabled]="draftService.loading() || undoing()"
+                  class="ring-offset-background focus-visible:ring-ring bg-destructive text-destructive-foreground hover:bg-destructive/90 inline-flex h-9 w-full shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3.5 text-xs font-semibold whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 sm:w-auto sm:text-sm"
+                >
+                  <ng-icon name="lucideUndo2" class="size-4" />
+                  <span>{{ undoing() ? 'Отмена...' : 'Отменить последний пик' }}</span>
+                </button>
+              </div>
+            }
+          </section>
+        }
+
+        <!-- Player Search & Pick Console (Active turn OR Scout mode while waiting) -->
+        @if (showSearchConsole()) {
+          @let isTurnNow = isMyTurn(state.currentTurn);
+          <section
+            aria-label="Поиск игрока"
+            class="bg-card text-card-foreground rounded-2xl border p-3.5 shadow-xs sm:p-5"
+            [class.border-emerald-500/35]="isTurnNow"
+          >
+            <div class="mb-3 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <h2 class="text-sm font-bold sm:text-base">
+                  {{ isTurnNow ? 'Выберите игрока' : 'Разведка игроков' }}
+                </h2>
+                @if (!isTurnNow) {
+                  <span
+                    class="bg-muted text-muted-foreground rounded px-1.5 py-0.5 text-[11px] font-medium"
+                  >
+                    Просмотр
                   </span>
                 }
               </div>
-            }
-          </div>
-        } @else {
-          <!-- Информационный баннер о завершении драфта -->
-          <div
-            class="flex flex-col items-start justify-between gap-3 rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-4 sm:flex-row sm:items-center sm:p-5"
-          >
-            <div>
-              <h3 class="font-bold text-emerald-900 dark:text-emerald-300">Драфт завершен!</h3>
-              <p class="mt-0.5 text-xs text-emerald-700 dark:text-emerald-400">
-                Все 22 футболиста выбраны (по 11 игроков в каждой команде). Ниже представлены составы
-                менеджеров.
-              </p>
-            </div>
-            <span
-              class="rounded-md bg-emerald-500/20 px-2.5 py-1 text-xs font-semibold text-emerald-800 dark:text-emerald-300"
-            >
-              11 / 11 игроков
-            </span>
-          </div>
-
-          <!-- Итоговые бюджеты после завершения -->
-          <div class="grid grid-cols-1 gap-3 sm:gap-4 md:grid-cols-2">
-            <div
-              class="bg-card text-card-foreground flex flex-col items-center justify-center rounded-xl border p-4 shadow-sm sm:p-6"
-            >
-              <h3
-                class="mb-1 text-center text-sm font-semibold text-red-600 sm:text-base dark:text-red-400"
-              >
-                Команда Хусайна ({{ myTeam().length }}/11 игроков)
-              </h3>
-              <p class="mt-1 text-xl font-bold tabular-nums sm:text-2xl">
-                Потрачено: £{{ myTotalPrice() }}m
-              </p>
-              <p class="text-muted-foreground mt-1 text-xs tabular-nums">
-                Остаток бюджета: £{{ state.husBudgetLeft }}m
-              </p>
-            </div>
-
-            <div
-              class="bg-card text-card-foreground flex flex-col items-center justify-center rounded-xl border p-4 shadow-sm sm:p-6"
-            >
-              <h3
-                class="mb-1 text-center text-sm font-semibold text-blue-600 sm:text-base dark:text-blue-400"
-              >
-                Команда Сайда-Хусайна ({{ brotherTeam().length }}/11 игроков)
-              </h3>
-              <p class="mt-1 text-xl font-bold tabular-nums sm:text-2xl">
-                Потрачено: £{{ brotherTotalPrice() }}m
-              </p>
-              <p class="text-muted-foreground mt-1 text-xs tabular-nums">
-                Остаток бюджета: £{{ state.saidhusBudgetLeft }}m
-              </p>
-            </div>
-          </div>
-        }
-
-        <!-- Search Area (Only visible on current user's turn) -->
-        @if (isMyTurn(state.currentTurn) && state.picksCount < 22) {
-          <div class="bg-card mt-4 rounded-xl border p-4 shadow-sm sm:mt-6 sm:p-6">
-            <div class="mb-3 flex items-center justify-between gap-2 sm:mb-4">
-              <h3 class="text-base font-semibold sm:text-lg">Поиск игрока</h3>
               @if (currentUserBudgetLeft() !== null) {
-                <span class="text-muted-foreground text-xs font-medium tabular-nums">
+                <span class="text-muted-foreground text-xs font-semibold tabular-nums">
                   Доступно: £{{ currentUserBudgetLeft() }}m
                 </span>
               }
             </div>
-            <div class="mb-4 flex gap-2">
-              <input
-                type="text"
-                [ngModel]="searchQuery"
-                (ngModelChange)="onSearchQueryChange($event)"
-                (keyup.enter)="search()"
-                placeholder="Начните вводить имя игрока..."
-                class="border-input bg-background ring-offset-background placeholder:text-muted-foreground focus-visible:ring-ring flex h-10 w-full rounded-md border px-3 py-2 text-sm file:border-0 file:bg-transparent file:text-sm file:font-medium focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
-              />
+
+            <!-- Search Input Row -->
+            <div class="flex gap-2">
+              <div class="relative flex-1">
+                <ng-icon
+                  name="lucideSearch"
+                  class="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
+                />
+                <input
+                  type="text"
+                  inputmode="search"
+                  [ngModel]="searchQuery"
+                  (ngModelChange)="onSearchQueryChange($event)"
+                  (keyup.enter)="search()"
+                  autocomplete="off"
+                  autocorrect="off"
+                  spellcheck="false"
+                  enterkeyhint="search"
+                  placeholder="Поиск игрока (Saka, Haaland...)"
+                  class="border-input bg-background ring-offset-background placeholder:text-muted-foreground focus-visible:ring-ring flex h-10 w-full rounded-lg border pr-9 pl-9 text-sm focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+                />
+                @if (searchQuery) {
+                  <button
+                    type="button"
+                    (click)="clearSearch()"
+                    aria-label="Очистить поиск"
+                    class="text-muted-foreground hover:text-foreground absolute top-1/2 right-2 inline-flex size-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md transition-colors"
+                  >
+                    <ng-icon name="lucideX" class="size-3.5" />
+                  </button>
+                }
+              </div>
+
               <button
                 type="button"
                 (click)="search()"
                 [disabled]="searching()"
-                class="ring-offset-background focus-visible:ring-ring bg-primary text-primary-foreground hover:bg-primary/90 inline-flex h-10 cursor-pointer items-center justify-center rounded-md px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
+                class="ring-offset-background focus-visible:ring-ring bg-primary text-primary-foreground hover:bg-primary/90 inline-flex h-10 shrink-0 cursor-pointer items-center justify-center rounded-lg px-4 text-sm font-semibold whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
               >
                 {{ searching() ? '...' : 'Искать' }}
               </button>
             </div>
 
+            <!-- Search Results -->
             @if (searchResults().length > 0) {
-              <div class="max-h-[420px] space-y-4 overflow-y-auto">
+              <div class="mt-3.5 space-y-2.5 sm:max-h-[440px] sm:overflow-y-auto sm:pr-0.5">
                 @for (player of searchResults(); track player.name) {
                   @let draftedOwner = getDraftedOwner(player.name);
                   @let clubBlocked = isClubLimitReached(player.club);
                   @let budgetBlocked = isOverBudget(player.selectedPrice);
                   @let pickDisabled =
-                    draftService.loading() || !!draftedOwner || clubBlocked || budgetBlocked;
+                    !isTurnNow ||
+                    draftService.loading() ||
+                    !!draftedOwner ||
+                    clubBlocked ||
+                    budgetBlocked;
 
                   <div
-                    class="flex flex-col gap-3 border-b pb-4 last:border-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
+                    class="bg-background/60 flex flex-col gap-3 rounded-xl border p-3 transition-colors sm:flex-row sm:items-center sm:justify-between sm:p-3.5"
                     [class.opacity-60]="!!draftedOwner"
                   >
-                    <div class="flex min-w-0 items-center gap-3 sm:gap-4">
+                    <!-- Player Identity + Meta -->
+                    <div class="flex min-w-0 flex-1 items-start gap-3 sm:items-center">
                       @if (photoFallback.resolveUrl(player.photo_url); as photoUrl) {
                         <div
-                          class="bg-muted relative h-10 w-10 shrink-0 overflow-hidden rounded-full border"
+                          class="bg-muted relative size-10 shrink-0 overflow-hidden rounded-full border"
                         >
                           <img
                             [src]="photoUrl"
                             loading="lazy"
                             decoding="async"
                             (error)="photoFallback.handleError(player.photo_url)"
-                            class="h-full w-full object-cover object-top"
+                            class="size-full object-cover object-top"
                             [alt]="player.name"
                           />
                         </div>
                       } @else {
                         <div
-                          class="bg-secondary text-muted-foreground border-border flex h-10 w-10 shrink-0 items-center justify-center rounded-full border text-xs font-bold"
+                          class="bg-secondary text-muted-foreground border-border flex size-10 shrink-0 items-center justify-center rounded-full border text-xs font-bold"
                         >
                           {{ getInitials(player.name) }}
                         </div>
                       }
+
                       <div class="min-w-0 flex-1">
-                        <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                          <p class="text-sm font-medium break-all">{{ player.name }}</p>
-                          @if (player.tm_formatted) {
-                            <span
-                              class="inline-flex items-center rounded border border-emerald-500/20 bg-emerald-500/10 px-1.5 py-0.2 text-[11px] font-bold text-emerald-600 dark:text-emerald-400"
-                              title="Рыночная стоимость Transfermarkt"
+                        <div class="flex items-center justify-between gap-2 sm:justify-start">
+                          <p class="truncate text-sm font-semibold leading-snug">
+                            {{ player.name }}
+                          </p>
+
+                          @if (player.fantasy_id) {
+                            <button
+                              type="button"
+                              (click)="openFplStats(player)"
+                              class="border-input bg-card hover:bg-accent hover:text-accent-foreground inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-md border px-2 text-[11px] font-semibold whitespace-nowrap transition-colors sm:hidden"
+                              title="Статистика игрока в Fantasy Premier League"
                             >
-                              TM: {{ player.tm_formatted }}
-                            </span>
+                              <ng-icon name="lucideBarChart2" class="text-primary size-3.5" />
+                              <span>FPL</span>
+                            </button>
                           }
                         </div>
-                        <div class="mt-0.5 flex flex-wrap items-center gap-1.5">
-                          <span class="text-muted-foreground text-xs">{{ player.club }}</span>
-                          @if (draftedOwner) {
-                            <span
-                              class="bg-muted text-muted-foreground border-border inline-flex items-center rounded border px-1.5 py-0.5 text-[10px] font-semibold"
-                            >
-                              Выбран ({{ formatOwner(draftedOwner) }})
-                            </span>
-                          }
-                          @if (clubBlocked && !draftedOwner) {
-                            <span
-                              class="inline-flex items-center rounded border border-amber-500/20 bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700 dark:text-amber-400"
-                              title="В вашей команде уже выбрано максимум 3 игрока из этого клуба"
-                            >
-                              Лимит клуба ({{ getClubPickCount(player.club) }}/{{
-                                maxPlayersPerClub
-                              }})
-                            </span>
-                          }
-                          @if (budgetBlocked && !draftedOwner) {
-                            <span
-                              class="border-destructive/30 bg-destructive/10 text-destructive inline-flex items-center rounded border px-1.5 py-0.5 text-[10px] font-semibold"
-                            >
-                              Не хватает бюджета
-                            </span>
-                          }
+
+                        <div class="mt-1 flex flex-wrap items-center gap-1.5">
+                          <span class="text-muted-foreground text-xs font-medium">
+                            {{ player.club }}
+                          </span>
                           @if (player.positions && player.positions.length > 0) {
                             <div class="flex flex-wrap gap-1">
                               @for (pos of player.positions; track pos) {
                                 <span
-                                  class="bg-primary/10 text-primary rounded px-1 text-[10px] font-semibold"
+                                  class="bg-primary/10 text-primary rounded px-1.5 py-0.2 text-[10px] font-semibold"
                                 >
                                   {{ pos }}
                                 </span>
                               }
                             </div>
                           }
+                          @if (player.tm_formatted) {
+                            <span
+                              class="inline-flex shrink-0 items-center rounded border border-emerald-500/25 bg-emerald-500/10 px-1.5 py-0.2 text-[11px] font-bold text-emerald-700 tabular-nums dark:text-emerald-400"
+                              title="Рыночная стоимость Transfermarkt"
+                            >
+                              TM: {{ player.tm_formatted }}
+                            </span>
+                          }
                         </div>
+
+                        @if (draftedOwner || clubBlocked || budgetBlocked) {
+                          <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
+                            @if (draftedOwner) {
+                              <span
+                                class="bg-muted text-muted-foreground border-border inline-flex items-center rounded border px-1.5 py-0.5 text-[10px] font-semibold"
+                              >
+                                Выбран ({{ formatOwner(draftedOwner) }})
+                              </span>
+                            }
+                            @if (clubBlocked && !draftedOwner) {
+                              <span
+                                class="inline-flex items-center rounded border border-amber-500/25 bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700 dark:text-amber-400"
+                                title="В вашей команде уже выбрано максимум 3 игрока из этого клуба"
+                              >
+                                Лимит клуба ({{ getClubPickCount(player.club) }}/{{
+                                  maxPlayersPerClub
+                                }})
+                              </span>
+                            }
+                            @if (budgetBlocked && !draftedOwner) {
+                              <span
+                                class="border-destructive/30 bg-destructive/10 text-destructive inline-flex items-center rounded border px-1.5 py-0.5 text-[10px] font-semibold"
+                              >
+                                Не хватает бюджета
+                              </span>
+                            }
+                          </div>
+                        }
                       </div>
                     </div>
 
-                    <div class="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+                    <!-- Pick Controls -->
+                    <div
+                      class="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-center gap-2 sm:flex sm:w-auto sm:shrink-0"
+                    >
                       @if (player.fantasy_id) {
                         <button
                           type="button"
                           (click)="openFplStats(player)"
-                          class="border-input bg-background hover:bg-accent hover:text-accent-foreground inline-flex h-9 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-md border px-2.5 text-xs font-medium whitespace-nowrap shadow-xs transition-colors sm:flex-none"
+                          class="border-input bg-card hover:bg-accent hover:text-accent-foreground hidden h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium whitespace-nowrap shadow-xs transition-colors sm:inline-flex"
                           title="Статистика игрока в Fantasy Premier League"
                         >
-                          <ng-icon name="lucideBarChart2" class="text-primary h-3.5 w-3.5" />
-                          <span>Статистика FPL</span>
+                          <ng-icon name="lucideBarChart2" class="text-primary size-3.5" />
+                          <span>FPL</span>
                         </button>
                       }
 
-                      <hlm-select
-                        [(ngModel)]="player.selectedPos"
-                        class="min-w-24 flex-1 sm:flex-none"
-                      >
-                        <hlm-select-trigger class="h-9 w-full text-xs font-semibold sm:w-24">
+                      <hlm-select [(ngModel)]="player.selectedPos" class="w-full sm:w-24">
+                        <hlm-select-trigger class="h-10 w-full text-xs font-semibold sm:h-9 sm:w-24">
                           <hlm-select-value />
                         </hlm-select-trigger>
                         <hlm-select-content *hlmSelectPortal class="max-h-60 min-w-36">
@@ -470,185 +774,253 @@ export interface PlayerSearchResult {
                         </hlm-select-content>
                       </hlm-select>
 
-                      <input
-                        type="number"
-                        step="0.1"
-                        class="border-input bg-background h-9 min-w-20 flex-1 rounded-md border px-3 py-1 text-sm shadow-sm sm:w-20 sm:flex-none"
-                        [(ngModel)]="player.selectedPrice"
-                        placeholder="Цена"
-                      />
+                      <div class="relative flex items-center">
+                        <span
+                          class="text-muted-foreground pointer-events-none absolute left-2.5 text-xs font-semibold"
+                        >
+                          £
+                        </span>
+                        <input
+                          type="number"
+                          inputmode="decimal"
+                          min="0"
+                          step="0.1"
+                          aria-label="Цена игрока"
+                          class="border-input bg-background h-10 w-full rounded-lg border py-1 pr-6 pl-5.5 text-sm font-medium tabular-nums shadow-xs sm:h-9 sm:w-22"
+                          [(ngModel)]="player.selectedPrice"
+                          placeholder="0"
+                        />
+                        <span
+                          class="text-muted-foreground pointer-events-none absolute right-2 text-xs font-medium"
+                        >
+                          m
+                        </span>
+                      </div>
 
                       <button
                         type="button"
                         (click)="pick(player)"
                         [disabled]="pickDisabled"
                         [title]="
-                          draftedOwner
-                            ? 'Игрок уже выбран'
-                            : clubBlocked
-                              ? 'Максимум ' + maxPlayersPerClub + ' игрока из одного клуба'
-                              : budgetBlocked
-                                ? 'Недостаточно бюджета'
-                                : ''
+                          !isTurnNow
+                            ? 'Сейчас ход соперника'
+                            : draftedOwner
+                              ? 'Игрок уже выбран'
+                              : clubBlocked
+                                ? 'Максимум ' + maxPlayersPerClub + ' игрока из одного клуба'
+                                : budgetBlocked
+                                  ? 'Недостаточно бюджета'
+                                  : ''
                         "
-                        class="ring-offset-background focus-visible:ring-ring inline-flex h-9 flex-1 cursor-pointer items-center justify-center rounded-md bg-green-600 px-3 text-sm font-medium whitespace-nowrap text-white transition-colors hover:bg-green-700 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 sm:flex-none"
+                        class="ring-offset-background focus-visible:ring-ring inline-flex h-10 cursor-pointer items-center justify-center rounded-lg bg-emerald-600 px-4 text-sm font-semibold whitespace-nowrap text-white shadow-xs transition-colors hover:bg-emerald-700 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 sm:h-9"
                       >
-                        Забрать
+                        {{ isTurnNow ? 'Забрать' : 'Ждём ход' }}
                       </button>
                     </div>
                   </div>
                 }
               </div>
             } @else if (hasSearched() && !searching()) {
-              <p class="text-muted-foreground text-center text-sm">Игроки не найдены</p>
-            }
-          </div>
-        } @else if (canUndoLastPick() && lastPick(); as recentPick) {
-          <div
-            class="bg-card mt-4 flex flex-col gap-3 rounded-xl border border-amber-500/30 p-4 shadow-sm sm:mt-6 sm:flex-row sm:items-center sm:justify-between sm:p-5"
-          >
-            <div class="min-w-0 space-y-1">
-              <div class="flex flex-wrap items-center gap-2">
-                <h3 class="text-sm font-semibold sm:text-base">
-                  Последний выбор: {{ recentPick.player }}
-                </h3>
-                <span
-                  class="bg-muted text-muted-foreground inline-flex items-center rounded px-2 py-0.5 text-xs font-medium"
+              <div class="mt-4 flex flex-col items-center gap-1.5 py-4 text-center">
+                <p class="text-muted-foreground text-sm">Игроки не найдены</p>
+                <button
+                  type="button"
+                  (click)="clearSearch()"
+                  class="text-primary cursor-pointer text-xs font-semibold hover:underline"
                 >
-                  {{ recentPick.club }} • {{ recentPick.position }} • £{{ recentPick.price }}m
-                </span>
+                  Сбросить запрос
+                </button>
               </div>
-              <p class="text-muted-foreground text-xs sm:text-sm">
-                Очередь перешла к сопернику. Вы можете отменить свой последний пик и вернуть ход,
-                пока соперник не сделал выбор.
-              </p>
-            </div>
-
-            <button
-              type="button"
-              (click)="undoLastPick()"
-              [disabled]="draftService.loading() || undoing()"
-              class="ring-offset-background focus-visible:ring-ring bg-destructive text-destructive-foreground hover:bg-destructive/90 inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-md px-4 text-sm font-medium whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
-            >
-              <ng-icon name="lucideUndo2" class="h-4 w-4" />
-              <span>{{ undoing() ? 'Отмена...' : 'Отменить последний пик' }}</span>
-            </button>
-          </div>
+            }
+          </section>
         }
 
-        <!-- Picks Section -->
-        <div class="mt-6 border-t pt-6 sm:mt-8 sm:pt-8">
-          <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <h2 class="text-xl font-bold tracking-tight sm:text-2xl">Выбранные игроки</h2>
-            <app-view-mode-toggle [(mode)]="viewMode" />
-          </div>
-
-          @if (currentUserTeam().length > 0) {
-            <div
-              class="bg-card mb-5 flex flex-col gap-3 rounded-xl border p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between"
-              [class.border-amber-500/50]="needsCaptainReminder()"
-              [class.bg-amber-500/5]="needsCaptainReminder()"
-            >
-              <div class="space-y-0.5">
-                <div class="flex items-center gap-2">
-                  <span class="text-sm font-semibold">Капитан вашей команды (x2 очки)</span>
+        <!-- Captain Selection Bar -->
+        @if (currentUserTeam().length > 0) {
+          <section
+            aria-label="Выбор капитана"
+            class="bg-card text-card-foreground flex flex-col gap-2.5 rounded-2xl border px-3.5 py-3 shadow-xs sm:flex-row sm:items-center sm:justify-between sm:px-4"
+            [class.border-amber-500/50]="needsCaptainReminder()"
+            [class.bg-amber-500/[0.06]]="needsCaptainReminder()"
+          >
+            <div class="flex items-center gap-2.5">
+              <div
+                class="flex size-8 shrink-0 items-center justify-center rounded-full"
+                [class.bg-amber-500/15]="needsCaptainReminder() || !!currentCaptain()"
+                [class.text-amber-600]="needsCaptainReminder() || !!currentCaptain()"
+                [class.dark:text-amber-400]="needsCaptainReminder() || !!currentCaptain()"
+                [class.bg-muted]="!needsCaptainReminder() && !currentCaptain()"
+                [class.text-muted-foreground]="!needsCaptainReminder() && !currentCaptain()"
+              >
+                <ng-icon name="lucideCrown" class="size-4" />
+              </div>
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-sm font-semibold">Капитан (x2)</span>
                   @if (needsCaptainReminder()) {
                     <span
                       class="rounded bg-amber-500/15 px-1.5 py-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-400"
                     >
-                      Не назначен
+                      Нужно назначить
                     </span>
                   }
                 </div>
-                <p class="text-muted-foreground text-xs">
+                <p class="text-muted-foreground truncate text-xs">
                   @if (currentCaptain()) {
-                    Текущий капитан: <span class="text-foreground font-medium">{{ currentCaptain() }}</span>
+                    Сейчас: <span class="text-foreground font-medium">{{ currentCaptain() }}</span>
                   } @else {
-                    Выберите игрока из вашего состава, чтобы удвоить его очки в этом туре.
+                    Удвоит очки выбранного игрока в туре
                   }
                 </p>
               </div>
-
-              <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-2">
-                <hlm-select
-                  [ngModel]="captainSelection()"
-                  (ngModelChange)="captainSelection.set($event)"
-                  class="w-full sm:w-56"
-                >
-                  <hlm-select-trigger class="h-9 w-full text-xs font-semibold sm:w-56">
-                    <hlm-select-value placeholder="Выберите капитана" />
-                  </hlm-select-trigger>
-                  <hlm-select-content *hlmSelectPortal class="max-h-60 min-w-56">
-                    <hlm-select-group>
-                      @for (pick of currentUserTeam(); track pick.name) {
-                        <hlm-select-item [value]="pick.name" class="text-xs font-semibold">
-                          {{ pick.name }}
-                        </hlm-select-item>
-                      }
-                    </hlm-select-group>
-                  </hlm-select-content>
-                </hlm-select>
-
-                <button
-                  type="button"
-                  (click)="saveCaptain()"
-                  [disabled]="
-                    !captainSelection() ||
-                    captainSelection() === currentCaptain() ||
-                    draftService.loading()
-                  "
-                  class="ring-offset-background focus-visible:ring-ring inline-flex h-9 w-full cursor-pointer items-center justify-center rounded-md bg-yellow-500 px-4 text-sm font-medium whitespace-nowrap text-white transition-colors hover:bg-yellow-600 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 sm:w-auto"
-                >
-                  Назначить
-                </button>
-              </div>
             </div>
-          }
+
+            <div class="flex items-center gap-2">
+              <hlm-select
+                [ngModel]="captainSelection()"
+                (ngModelChange)="captainSelection.set($event)"
+                class="min-w-0 flex-1 sm:w-52 sm:flex-none"
+              >
+                <hlm-select-trigger class="h-9 w-full text-xs font-semibold sm:w-52">
+                  <hlm-select-value placeholder="Выберите капитана" />
+                </hlm-select-trigger>
+                <hlm-select-content *hlmSelectPortal class="max-h-60 min-w-52">
+                  <hlm-select-group>
+                    @for (pick of currentUserTeam(); track pick.name) {
+                      <hlm-select-item [value]="pick.name" class="text-xs font-semibold">
+                        {{ pick.name }}
+                      </hlm-select-item>
+                    }
+                  </hlm-select-group>
+                </hlm-select-content>
+              </hlm-select>
+
+              <button
+                type="button"
+                (click)="saveCaptain()"
+                [disabled]="
+                  !captainSelection() ||
+                  captainSelection() === currentCaptain() ||
+                  draftService.loading()
+                "
+                class="ring-offset-background focus-visible:ring-ring inline-flex h-9 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-amber-500 px-3.5 text-xs font-semibold whitespace-nowrap text-white transition-colors hover:bg-amber-600 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 sm:text-sm"
+              >
+                Назначить
+              </button>
+            </div>
+          </section>
+        }
+
+        <!-- Squads Section -->
+        <section aria-label="Составы команд" class="space-y-3 sm:space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-lg font-bold tracking-tight sm:text-xl">Составы команд</h2>
+            <app-view-mode-toggle [(mode)]="viewMode" />
+          </div>
+
+          <!-- Mobile Team Switcher (avoids stacking two full 11-player rosters vertically) -->
+          <div
+            class="bg-muted/70 border-border/60 grid grid-cols-2 gap-1 rounded-xl border p-1 md:hidden"
+            role="tablist"
+            aria-label="Выбор команды для просмотра"
+          >
+            <button
+              type="button"
+              role="tab"
+              (click)="mobileSquadTab.set('mine')"
+              [attr.aria-selected]="mobileSquadTab() === 'mine'"
+              class="focus-visible:ring-ring flex cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-all focus-visible:ring-2 focus-visible:outline-none"
+              [class.bg-card]="mobileSquadTab() === 'mine'"
+              [class.shadow-xs]="mobileSquadTab() === 'mine'"
+              [class.text-red-600]="mobileSquadTab() === 'mine' && isCurrentUserHusain()"
+              [class.dark:text-red-400]="mobileSquadTab() === 'mine' && isCurrentUserHusain()"
+              [class.text-blue-600]="mobileSquadTab() === 'mine' && !isCurrentUserHusain()"
+              [class.dark:text-blue-400]="mobileSquadTab() === 'mine' && !isCurrentUserHusain()"
+              [class.text-muted-foreground]="mobileSquadTab() !== 'mine'"
+            >
+              <span>Моя команда</span>
+              <span class="bg-muted rounded px-1.5 py-0.2 text-[11px] tabular-nums">
+                {{ currentUserTeam().length }}/11
+              </span>
+            </button>
+
+            <button
+              type="button"
+              role="tab"
+              (click)="mobileSquadTab.set('opponent')"
+              [attr.aria-selected]="mobileSquadTab() === 'opponent'"
+              class="focus-visible:ring-ring flex cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-all focus-visible:ring-2 focus-visible:outline-none"
+              [class.bg-card]="mobileSquadTab() === 'opponent'"
+              [class.shadow-xs]="mobileSquadTab() === 'opponent'"
+              [class.text-blue-600]="mobileSquadTab() === 'opponent' && isCurrentUserHusain()"
+              [class.dark:text-blue-400]="mobileSquadTab() === 'opponent' && isCurrentUserHusain()"
+              [class.text-red-600]="mobileSquadTab() === 'opponent' && !isCurrentUserHusain()"
+              [class.dark:text-red-400]="mobileSquadTab() === 'opponent' && !isCurrentUserHusain()"
+              [class.text-muted-foreground]="mobileSquadTab() !== 'opponent'"
+            >
+              <span>{{ opponentDisplayName() }}</span>
+              <span class="bg-muted rounded px-1.5 py-0.2 text-[11px] tabular-nums">
+                {{ opponentTeam().length }}/11
+              </span>
+            </button>
+          </div>
 
           <div class="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6">
             <!-- Husain Team -->
-            @if (viewMode() === 'list') {
-              <app-picks-list
-                title="Команда Хусайна"
-                variant="red"
-                [totalPrice]="myTotalPrice()"
-                [picks]="myTeam()"
-                [class.order-1]="isCurrentUserHusain()"
-                [class.order-2]="!isCurrentUserHusain()"
-              />
-            } @else {
-              <app-picks-field
-                title="Команда Хусайна"
-                variant="red"
-                [totalPrice]="myTotalPrice()"
-                [picks]="myTeam()"
-                [class.order-1]="isCurrentUserHusain()"
-                [class.order-2]="!isCurrentUserHusain()"
-              />
-            }
+            <div
+              class="min-w-0 md:block"
+              [class.order-1]="isCurrentUserHusain()"
+              [class.order-2]="!isCurrentUserHusain()"
+              [class.hidden]="
+                (isCurrentUserHusain() && mobileSquadTab() !== 'mine') ||
+                (!isCurrentUserHusain() && mobileSquadTab() !== 'opponent')
+              "
+            >
+              @if (viewMode() === 'list') {
+                <app-picks-list
+                  title="Команда Хусайна"
+                  variant="red"
+                  [totalPrice]="myTotalPrice()"
+                  [picks]="myTeam()"
+                />
+              } @else {
+                <app-picks-field
+                  title="Команда Хусайна"
+                  variant="red"
+                  [totalPrice]="myTotalPrice()"
+                  [picks]="myTeam()"
+                />
+              }
+            </div>
 
             <!-- Said-Husain Team -->
-            @if (viewMode() === 'list') {
-              <app-picks-list
-                title="Команда Сайда-Хусайна"
-                variant="blue"
-                [totalPrice]="brotherTotalPrice()"
-                [picks]="brotherTeam()"
-                [class.order-1]="!isCurrentUserHusain()"
-                [class.order-2]="isCurrentUserHusain()"
-              />
-            } @else {
-              <app-picks-field
-                title="Команда Сайда-Хусайна"
-                variant="blue"
-                [totalPrice]="brotherTotalPrice()"
-                [picks]="brotherTeam()"
-                [class.order-1]="!isCurrentUserHusain()"
-                [class.order-2]="isCurrentUserHusain()"
-              />
-            }
+            <div
+              class="min-w-0 md:block"
+              [class.order-1]="!isCurrentUserHusain()"
+              [class.order-2]="isCurrentUserHusain()"
+              [class.hidden]="
+                (!isCurrentUserHusain() && mobileSquadTab() !== 'mine') ||
+                (isCurrentUserHusain() && mobileSquadTab() !== 'opponent')
+              "
+            >
+              @if (viewMode() === 'list') {
+                <app-picks-list
+                  title="Команда Сайда-Хусайна"
+                  variant="blue"
+                  [totalPrice]="brotherTotalPrice()"
+                  [picks]="brotherTeam()"
+                />
+              } @else {
+                <app-picks-field
+                  title="Команда Сайда-Хусайна"
+                  variant="blue"
+                  [totalPrice]="brotherTotalPrice()"
+                  [picks]="brotherTeam()"
+                />
+              }
+            </div>
           </div>
-        </div>
+        </section>
       </div>
     }
   `,
@@ -678,6 +1050,8 @@ export default class DraftPage implements OnInit {
   searching = signal(false);
   hasSearched = signal(false);
   actionError = signal<string | null>(null);
+  scoutOpen = signal(false);
+  mobileSquadTab = signal<MobileSquadTab>('mine');
 
   // Picks State
   picks = signal<PicksModel[]>([]);
@@ -705,9 +1079,62 @@ export default class DraftPage implements OnInit {
     ),
   );
 
+  /** Команда авторизованного пользователя показывается первой (слева на десктопе, по умолчанию на мобилке) */
+  isCurrentUserHusain = computed(() => this.authService.currentUser()?.toLowerCase() === 'hus');
+
   currentUserTeam = computed(() => {
     const owner = this.authService.currentUser()?.toLowerCase();
     return this.sortPicks(this.picks().filter((p) => p.owner?.toLowerCase() === owner));
+  });
+
+  opponentTeam = computed(() =>
+    this.isCurrentUserHusain() ? this.brotherTeam() : this.myTeam(),
+  );
+
+  opponentDisplayName = computed(() => (this.isCurrentUserHusain() ? 'Сайд-Хусайн' : 'Хусайн'));
+
+  showSearchConsole = computed(() => {
+    const state = this.draftService.state();
+    if (!state.isActive || state.picksCount >= 22) return false;
+    return this.isMyTurn(state.currentTurn) || this.scoutOpen();
+  });
+
+  husAvgPerSlot = computed(() => {
+    const state = this.draftService.state();
+    if (!state.isActive) return null;
+    const remaining = 11 - this.myTeam().length;
+    if (remaining <= 0) return null;
+    return Number((state.husBudget / remaining).toFixed(1));
+  });
+
+  saidhusAvgPerSlot = computed(() => {
+    const state = this.draftService.state();
+    if (!state.isActive) return null;
+    const remaining = 11 - this.brotherTeam().length;
+    if (remaining <= 0) return null;
+    return Number((state.saidhusBudget / remaining).toFixed(1));
+  });
+
+  draftTimelineSlots = computed<TimelineSlot[]>(() => {
+    const state = this.draftService.state();
+    const count = Math.min(22, Math.max(0, state.picksCount));
+    const currentTurn = state.currentTurn;
+    const oppositeTurn: 'hus' | 'saidhus' | null =
+      currentTurn === 'hus' ? 'saidhus' : currentTurn === 'saidhus' ? 'hus' : null;
+
+    return Array.from({ length: 22 }, (_, index) => {
+      if (index < count) {
+        if (currentTurn && oppositeTurn) {
+          const slotOwner = (count - index) % 2 === 1 ? oppositeTurn : currentTurn;
+          return { index, state: slotOwner, activeOwner: null };
+        }
+        return { index, state: index % 2 === 0 ? 'hus' : 'saidhus', activeOwner: null };
+      }
+      if (index === count && state.isActive && currentTurn) {
+        return { index, state: 'active', activeOwner: currentTurn };
+      }
+      return { index, state: 'empty', activeOwner: null };
+    });
   });
 
   draftedOwnerByPlayer = computed(() => {
@@ -775,9 +1202,6 @@ export default class DraftPage implements OnInit {
     return user === 'hus' ? state.husBudgetLeft : state.saidhusBudgetLeft;
   });
 
-  /** Команда авторизованного пользователя показывается первой (слева на десктопе, сверху на мобилке) */
-  isCurrentUserHusain = computed(() => this.authService.currentUser()?.toLowerCase() === 'hus');
-
   currentCaptain = computed(() => this.currentUserTeam().find((p) => p.is_captain)?.name ?? null);
 
   needsCaptainReminder = computed(
@@ -825,6 +1249,13 @@ export default class DraftPage implements OnInit {
     });
 
     effect(() => {
+      const state = this.draftService.state();
+      if (this.isMyTurn(state.currentTurn) || !state.isActive) {
+        this.scoutOpen.set(false);
+      }
+    });
+
+    effect(() => {
       const captain = this.currentCaptain();
       const team = this.currentUserTeam();
       if (captain) {
@@ -853,6 +1284,22 @@ export default class DraftPage implements OnInit {
   ngOnInit() {
     this.draftService.fetchState();
     this.draftService.listenForPicks();
+  }
+
+  toggleScoutMode() {
+    this.scoutOpen.update((open) => !open);
+  }
+
+  clearSearch() {
+    if (this.searchTimer) {
+      clearTimeout(this.searchTimer);
+      this.searchTimer = null;
+    }
+    this.searchSeq++;
+    this.searchQuery = '';
+    this.searchResults.set([]);
+    this.hasSearched.set(false);
+    this.searching.set(false);
   }
 
   openFplStats(player: PlayerSearchResult) {
@@ -905,9 +1352,9 @@ export default class DraftPage implements OnInit {
   }
 
   getTurnDisplayName(turn: 'hus' | 'saidhus' | null): string {
-    if (turn === 'hus') return 'Husain';
-    if (turn === 'saidhus') return 'Said-Husain';
-    return '-';
+    if (turn === 'hus') return 'Хусайн';
+    if (turn === 'saidhus') return 'Сайд-Хусайн';
+    return '—';
   }
 
   onSearchQueryChange(value: string) {
@@ -1020,9 +1467,7 @@ export default class DraftPage implements OnInit {
         price: Number(player.selectedPrice),
         is_captain: false,
       });
-      this.searchQuery = '';
-      this.searchResults.set([]);
-      this.hasSearched.set(false);
+      this.clearSearch();
     } catch (e) {
       console.error(e);
       const errorMessage =
