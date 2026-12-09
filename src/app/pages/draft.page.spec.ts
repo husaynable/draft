@@ -319,4 +319,96 @@ describe('DraftPage safeguards and UX', () => {
     fixture.detectChanges();
     expect(component.captainSelection()).toBeNull();
   });
+
+  it('computes per-slot budget averages and 22-slot alternating draft timeline', () => {
+    mockDraftService.state.set({
+      isActive: true,
+      gameweek: 5,
+      currentTurn: 'saidhus',
+      husBudget: 240,
+      saidhusBudget: 300,
+      picksCount: 3,
+      lastPick: null,
+    });
+
+    const fixture = TestBed.createComponent(DraftPage);
+    const component = fixture.componentInstance;
+
+    component.picks.set([
+      createPick({ owner: 'hus', name: 'Saka', pick_order: 1 }),
+      createPick({ owner: 'hus', name: 'Saliba', pick_order: 2 }),
+      createPick({ owner: 'saidhus', name: 'Haaland', pick_order: 1 }),
+    ]);
+
+    expect(component.husAvgPerSlot()).toBe(26.7);
+    expect(component.saidhusAvgPerSlot()).toBe(30);
+
+    const slots = component.draftTimelineSlots();
+    expect(slots).toHaveLength(22);
+    expect(slots[0].state).toBe('hus');
+    expect(slots[1].state).toBe('saidhus');
+    expect(slots[2].state).toBe('hus');
+    expect(slots[3]).toMatchObject({ state: 'active', activeOwner: 'saidhus' });
+    expect(slots[4].state).toBe('empty');
+  });
+
+  it('allows toggling scout search during opponent turn with disabled pick button', () => {
+    mockDraftService.state.set({
+      isActive: true,
+      gameweek: 5,
+      currentTurn: 'saidhus',
+      husBudget: 200,
+      saidhusBudget: 200,
+      picksCount: 1,
+      lastPick: null,
+    });
+
+    const fixture = TestBed.createComponent(DraftPage);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.showSearchConsole()).toBe(false);
+
+    component.toggleScoutMode();
+    component.searchResults.set([
+      {
+        name: 'Jarrod Bowen',
+        club: 'WHU',
+        photo_url: '',
+        selectedPos: 'RW',
+        selectedPrice: 45,
+      },
+    ]);
+    fixture.detectChanges();
+
+    expect(component.showSearchConsole()).toBe(true);
+    const waitButton = Array.from(
+      fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>,
+    ).find((btn) => btn.textContent?.trim() === 'Ждём ход');
+
+    expect(waitButton).toBeTruthy();
+    expect(waitButton?.disabled).toBe(true);
+  });
+
+  it('switches mobile squad tab between current user team and opponent team', () => {
+    const fixture = TestBed.createComponent(DraftPage);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.mobileSquadTab()).toBe('mine');
+
+    const tabs = Array.from(
+      fixture.nativeElement.querySelectorAll('[role="tab"]') as NodeListOf<HTMLButtonElement>,
+    );
+    expect(tabs).toHaveLength(2);
+    expect(tabs[0].getAttribute('aria-selected')).toBe('true');
+    expect(tabs[1].getAttribute('aria-selected')).toBe('false');
+
+    tabs[1].click();
+    fixture.detectChanges();
+
+    expect(component.mobileSquadTab()).toBe('opponent');
+    expect(tabs[0].getAttribute('aria-selected')).toBe('false');
+    expect(tabs[1].getAttribute('aria-selected')).toBe('true');
+  });
 });

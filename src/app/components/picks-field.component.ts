@@ -269,11 +269,11 @@ import { buildFieldLayout } from './picks-field-layout';
     `,
   ],
   template: `
-    <div class="bg-card text-card-foreground flex h-full flex-col rounded-xl border shadow-sm">
-      <div class="flex flex-col space-y-1.5 p-6 pb-2">
+    <div class="bg-card text-card-foreground flex h-full flex-col rounded-2xl border shadow-xs">
+      <div class="flex flex-col gap-1.5 p-4 pb-2.5 sm:p-6 sm:pb-3">
         <div class="flex items-center justify-between gap-2">
           <h3
-            class="text-2xl leading-none font-semibold tracking-tight"
+            class="truncate text-lg leading-none font-bold tracking-tight sm:text-xl"
             [class.text-red-600]="variant() === 'red'"
             [class.dark:text-red-400]="variant() === 'red'"
             [class.text-blue-600]="variant() === 'blue'"
@@ -283,7 +283,7 @@ import { buildFieldLayout } from './picks-field-layout';
           </h3>
           @if (headerBadge(); as badge) {
             <span
-              class="bg-muted text-muted-foreground rounded-md px-2 py-0.5 text-xs font-semibold tabular-nums"
+              class="bg-muted text-muted-foreground shrink-0 rounded-md px-2 py-0.5 text-xs font-semibold tabular-nums"
               [attr.title]="layout().formation ? 'Схема состава' : 'Выбрано игроков'"
             >
               {{ badge }}
@@ -291,20 +291,20 @@ import { buildFieldLayout } from './picks-field-layout';
           }
         </div>
         @if (totalPoints() !== null) {
-          <div class="flex items-center justify-between pt-2">
+          <div class="flex items-center justify-between pt-1.5">
             <span class="text-muted-foreground text-sm">Очки</span>
             <span class="text-2xl font-bold tabular-nums">{{ totalPoints() }}</span>
           </div>
         }
         <div class="flex items-center justify-between">
-          <span class="text-muted-foreground text-sm">Стоимость</span>
-          <span class="text-sm font-medium text-green-600 tabular-nums dark:text-green-400"
+          <span class="text-muted-foreground text-xs sm:text-sm">Стоимость</span>
+          <span class="text-sm font-semibold text-emerald-600 tabular-nums dark:text-emerald-400"
             >£{{ totalPrice() }}m</span
           >
         </div>
       </div>
 
-      <div class="flex-grow p-4 pt-3">
+      <div class="flex-grow p-3 pt-2 sm:p-4 sm:pt-3">
         <div class="pitch-frame">
           <svg
             class="pitch-markings"
