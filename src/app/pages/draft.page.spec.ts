@@ -411,4 +411,59 @@ describe('DraftPage safeguards and UX', () => {
     expect(tabs[0].getAttribute('aria-selected')).toBe('false');
     expect(tabs[1].getAttribute('aria-selected')).toBe('true');
   });
+
+  it('renders current gameweek fixture badges on search results and supports quick search from schedule', () => {
+    const fixture = TestBed.createComponent(DraftPage);
+    const component = fixture.componentInstance;
+
+    component.gameweekSchedule.set({
+      gameweek: 5,
+      currentFixtures: [],
+      fixtureByClub: {
+        WHU: [
+          {
+            fixtureId: 101,
+            opponentShortName: 'SOU',
+            opponentName: 'Southampton',
+            isHome: true,
+            difficulty: 2,
+            kickoffTime: '2026-12-12T15:00:00Z',
+          },
+        ],
+      },
+      previousGameweek: 4,
+      previousFixtures: [],
+    });
+
+    component.searchResults.set([
+      {
+        name: 'Jarrod Bowen',
+        club: 'WHU',
+        photo_url: '',
+        selectedPos: 'RW',
+        selectedPrice: 45,
+      },
+    ]);
+    fixture.detectChanges();
+
+    const text = fixture.nativeElement.textContent as string;
+    expect(text).toContain('vs SOU');
+    expect(text).toContain('(H)');
+
+    // Quick-search from schedule opens scout mode during opponent turn and triggers search
+    mockDraftService.state.set({
+      isActive: true,
+      gameweek: 5,
+      currentTurn: 'saidhus',
+      husBudget: 200,
+      saidhusBudget: 200,
+      picksCount: 1,
+      lastPick: null,
+    });
+
+    component.searchPlayerFromSchedule('Saka');
+    expect(component.scoutOpen()).toBe(true);
+    expect(component.searchQuery).toBe('Saka');
+    expect(mockDraftService.searchPlayers).toHaveBeenCalledWith('Saka');
+  });
 });

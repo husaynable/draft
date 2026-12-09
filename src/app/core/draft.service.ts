@@ -4,6 +4,7 @@ import { HttpClient } from '@angular/common/http';
 import { PickModel } from '../../server/routes/api/v1/draft/pick';
 import { lastValueFrom } from 'rxjs';
 import { DraftState } from '../../server/routes/api/v1/draft/state';
+import type { GameweekScheduleResponse } from '../../server/utils/fpl-fixtures';
 import { SupabaseService } from './supabase.service';
 import { NotificationService, RealtimePickRecord } from './notification.service';
 import { RealtimeChannel } from '@supabase/supabase-js';
@@ -147,6 +148,14 @@ export class DraftService {
     if (!query || query.length < 2) return [];
     return lastValueFrom(
       this.http.get<unknown[]>('/api/v1/players/search', { params: { q: query } }),
+    );
+  }
+
+  async getGameweekSchedule(gameweek: number): Promise<GameweekScheduleResponse> {
+    return lastValueFrom(
+      this.http.get<GameweekScheduleResponse>('/api/v1/fixtures', {
+        params: { gameweek: String(gameweek) },
+      }),
     );
   }
 

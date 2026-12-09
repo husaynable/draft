@@ -21,6 +21,7 @@ import {
   lucideAlertCircle,
   lucideArrowRight,
   lucideBarChart2,
+  lucideCalendar,
   lucideCheckCircle2,
   lucideClock,
   lucideCrown,
@@ -53,7 +54,12 @@ import {
   FplStatsModalComponent,
   FPL_STATS_MODAL_DATA,
 } from '../components/fpl-stats-modal.component';
+import {
+  GameweekScheduleModalComponent,
+  GAMEWEEK_SCHEDULE_MODAL_DATA,
+} from '../components/gameweek-schedule-modal.component';
 import { PicksModel } from 'src/server/routes/api/v1/picks';
+import type { ClubFixtureTag, GameweekScheduleResponse } from 'src/server/utils/fpl-fixtures';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 
 export const routeMeta = {
@@ -97,6 +103,7 @@ interface TimelineSlot {
       lucideAlertCircle,
       lucideArrowRight,
       lucideBarChart2,
+      lucideCalendar,
       lucideCheckCircle2,
       lucideClock,
       lucideCrown,
@@ -162,52 +169,65 @@ interface TimelineSlot {
                 >
                   GW {{ state.gameweek }}
                 </span>
-                <span class="text-muted-foreground text-xs font-medium tabular-nums">
+                <span class="text-muted-foreground hidden text-xs font-medium tabular-nums sm:inline">
                   Раунд {{ currentRound() }}/11
                 </span>
               </div>
 
-              @if (state.picksCount >= 22) {
+              <div class="flex items-center gap-2">
                 <button
                   type="button"
-                  (click)="finishDraft()"
-                  class="ring-offset-background focus-visible:ring-ring bg-primary text-primary-foreground hover:bg-primary/90 inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3 text-xs font-semibold whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none sm:h-9 sm:px-4 sm:text-sm"
+                  (click)="openGameweekSchedule()"
+                  class="border-input bg-background hover:bg-accent hover:text-accent-foreground inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 text-xs font-semibold transition-colors sm:h-8"
+                  title="Расписание матчей тура и составы прошлого тура"
                 >
-                  <span>Завершить драфт</span>
-                  <ng-icon name="lucideArrowRight" class="size-3.5" />
+                  <ng-icon name="lucideCalendar" class="text-primary size-3.5" />
+                  <span class="sm:hidden">Матчи</span>
+                  <span class="hidden sm:inline">Матчи тура</span>
                 </button>
-              } @else if (isMyTurn(state.currentTurn)) {
-                <span
-                  class="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/12 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300"
-                >
-                  <span class="relative flex size-2">
-                    <span
-                      class="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-75"
-                    ></span>
-                    <span class="relative inline-flex size-2 rounded-full bg-emerald-500"></span>
-                  </span>
-                  Ваш ход
-                </span>
-              } @else {
-                <span
-                  class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold"
-                  [class.border-red-500/25]="state.currentTurn === 'hus'"
-                  [class.bg-red-500/10]="state.currentTurn === 'hus'"
-                  [class.text-red-700]="state.currentTurn === 'hus'"
-                  [class.dark:text-red-300]="state.currentTurn === 'hus'"
-                  [class.border-blue-500/25]="state.currentTurn === 'saidhus'"
-                  [class.bg-blue-500/10]="state.currentTurn === 'saidhus'"
-                  [class.text-blue-700]="state.currentTurn === 'saidhus'"
-                  [class.dark:text-blue-300]="state.currentTurn === 'saidhus'"
-                >
+
+                @if (state.picksCount >= 22) {
+                  <button
+                    type="button"
+                    (click)="finishDraft()"
+                    class="ring-offset-background focus-visible:ring-ring bg-primary text-primary-foreground hover:bg-primary/90 inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3 text-xs font-semibold whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none sm:h-9 sm:px-4 sm:text-sm"
+                  >
+                    <span>Завершить драфт</span>
+                    <ng-icon name="lucideArrowRight" class="size-3.5" />
+                  </button>
+                } @else if (isMyTurn(state.currentTurn)) {
                   <span
-                    class="size-1.5 rounded-full"
-                    [class.bg-red-500]="state.currentTurn === 'hus'"
-                    [class.bg-blue-500]="state.currentTurn === 'saidhus'"
-                  ></span>
-                  Ход: {{ getTurnDisplayName(state.currentTurn) }}
-                </span>
-              }
+                    class="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/12 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300"
+                  >
+                    <span class="relative flex size-2">
+                      <span
+                        class="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-75"
+                      ></span>
+                      <span class="relative inline-flex size-2 rounded-full bg-emerald-500"></span>
+                    </span>
+                    Ваш ход
+                  </span>
+                } @else {
+                  <span
+                    class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold"
+                    [class.border-red-500/25]="state.currentTurn === 'hus'"
+                    [class.bg-red-500/10]="state.currentTurn === 'hus'"
+                    [class.text-red-700]="state.currentTurn === 'hus'"
+                    [class.dark:text-red-300]="state.currentTurn === 'hus'"
+                    [class.border-blue-500/25]="state.currentTurn === 'saidhus'"
+                    [class.bg-blue-500/10]="state.currentTurn === 'saidhus'"
+                    [class.text-blue-700]="state.currentTurn === 'saidhus'"
+                    [class.dark:text-blue-300]="state.currentTurn === 'saidhus'"
+                  >
+                    <span
+                      class="size-1.5 rounded-full"
+                      [class.bg-red-500]="state.currentTurn === 'hus'"
+                      [class.bg-blue-500]="state.currentTurn === 'saidhus'"
+                    ></span>
+                    Ход: {{ getTurnDisplayName(state.currentTurn) }}
+                  </span>
+                }
+              </div>
             </div>
 
             <!-- 22-Pick Alternating Sequence Ticker -->
@@ -411,13 +431,24 @@ interface TimelineSlot {
                 </div>
               </div>
 
-              <a
-                routerLink="/"
-                class="ring-offset-background focus-visible:ring-ring bg-primary text-primary-foreground hover:bg-primary/90 inline-flex h-9 w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg px-4 text-sm font-semibold shadow-xs transition-colors sm:w-auto"
-              >
-                <span>Перейти к результатам</span>
-                <ng-icon name="lucideArrowRight" class="size-4" />
-              </a>
+              <div class="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
+                <button
+                  type="button"
+                  (click)="openGameweekSchedule()"
+                  class="border-input bg-background hover:bg-accent hover:text-accent-foreground inline-flex h-9 w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border px-3.5 text-sm font-semibold transition-colors sm:w-auto"
+                >
+                  <ng-icon name="lucideCalendar" class="text-primary size-4" />
+                  <span>Матчи тура</span>
+                </button>
+
+                <a
+                  routerLink="/"
+                  class="ring-offset-background focus-visible:ring-ring bg-primary text-primary-foreground hover:bg-primary/90 inline-flex h-9 w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg px-4 text-sm font-semibold shadow-xs transition-colors sm:w-auto"
+                >
+                  <span>Перейти к результатам</span>
+                  <ng-icon name="lucideArrowRight" class="size-4" />
+                </a>
+              </div>
             </div>
 
             <div class="grid grid-cols-2 divide-x">
@@ -678,6 +709,25 @@ interface TimelineSlot {
                               title="Рыночная стоимость Transfermarkt"
                             >
                               TM: {{ player.tm_formatted }}
+                            </span>
+                          }
+                          @for (fix of getClubFixtures(player.club); track fix.fixtureId) {
+                            <span
+                              class="inline-flex shrink-0 items-center rounded border px-1.5 py-0.2 text-[10px] font-bold"
+                              [class]="getFixtureBadgeClass(fix.difficulty)"
+                              [title]="
+                                'Матч в туре ' +
+                                state.gameweek +
+                                ': ' +
+                                (fix.isHome ? 'дома против ' : 'в гостях у ') +
+                                fix.opponentName +
+                                ' (FDR ' +
+                                fix.difficulty +
+                                ')'
+                              "
+                            >
+                              {{ fix.isHome ? 'vs' : '@' }} {{ fix.opponentShortName }}
+                              ({{ fix.isHome ? 'H' : 'A' }})
                             </span>
                           }
                         </div>
@@ -1036,8 +1086,10 @@ export default class DraftPage implements OnInit {
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
 
   private statsOverlayRef: OverlayRef | null = null;
+  private scheduleOverlayRef: OverlayRef | null = null;
   private searchTimer: ReturnType<typeof setTimeout> | null = null;
   private searchSeq = 0;
+  private loadedScheduleGw: number | null = null;
 
   protected readonly maxPlayersPerClub = 3;
   protected readonly photoFallback = createPhotoFallbackState();
@@ -1052,6 +1104,7 @@ export default class DraftPage implements OnInit {
   actionError = signal<string | null>(null);
   scoutOpen = signal(false);
   mobileSquadTab = signal<MobileSquadTab>('mine');
+  gameweekSchedule = signal<GameweekScheduleResponse | null>(null);
 
   // Picks State
   picks = signal<PicksModel[]>([]);
@@ -1245,6 +1298,10 @@ export default class DraftPage implements OnInit {
         void state.picksCount; // Read signal to trigger effect on change
         void this.draftService.picksVersion();
         this.fetchPicks(state.gameweek);
+        if (this.loadedScheduleGw !== state.gameweek) {
+          this.loadedScheduleGw = state.gameweek;
+          void this.fetchGameweekSchedule(state.gameweek);
+        }
       }
     });
 
@@ -1278,6 +1335,10 @@ export default class DraftPage implements OnInit {
         this.statsOverlayRef.dispose();
         this.statsOverlayRef = null;
       }
+      if (this.scheduleOverlayRef) {
+        this.scheduleOverlayRef.dispose();
+        this.scheduleOverlayRef = null;
+      }
     });
   }
 
@@ -1300,6 +1361,87 @@ export default class DraftPage implements OnInit {
     this.searchResults.set([]);
     this.hasSearched.set(false);
     this.searching.set(false);
+  }
+
+  openGameweekSchedule() {
+    const gw = this.draftService.state().gameweek;
+    if (!gw) return;
+
+    if (this.scheduleOverlayRef) {
+      this.scheduleOverlayRef.dispose();
+      this.scheduleOverlayRef = null;
+    }
+
+    this.scheduleOverlayRef = this.overlay.create({
+      hasBackdrop: true,
+      backdropClass: 'cdk-overlay-dark-backdrop',
+      positionStrategy: this.overlay.position().global().centerHorizontally().centerVertically(),
+    });
+
+    this.scheduleOverlayRef.backdropClick().subscribe(() => {
+      this.scheduleOverlayRef?.dispose();
+      this.scheduleOverlayRef = null;
+    });
+
+    const customInjector = Injector.create({
+      parent: this.injector,
+      providers: [
+        { provide: OverlayRef, useValue: this.scheduleOverlayRef },
+        {
+          provide: GAMEWEEK_SCHEDULE_MODAL_DATA,
+          useValue: {
+            gameweek: gw,
+            initialData: this.gameweekSchedule(),
+            onSelectPlayer: (playerName: string) => this.searchPlayerFromSchedule(playerName),
+          },
+        },
+      ],
+    });
+
+    this.scheduleOverlayRef.attach(
+      new ComponentPortal(GameweekScheduleModalComponent, undefined, customInjector),
+    );
+  }
+
+  searchPlayerFromSchedule(playerName: string) {
+    const trimmed = playerName.trim();
+    if (!trimmed) return;
+    const state = this.draftService.state();
+    if (state.isActive && !this.isMyTurn(state.currentTurn)) {
+      this.scoutOpen.set(true);
+    }
+    this.searchQuery = trimmed;
+    void this.search();
+  }
+
+  getClubFixtures(club: string | null | undefined): ClubFixtureTag[] {
+    const key = club?.trim().toUpperCase();
+    if (!key) return [];
+    return this.gameweekSchedule()?.fixtureByClub?.[key] ?? [];
+  }
+
+  getFixtureBadgeClass(difficulty: number): string {
+    if (difficulty <= 2) {
+      return 'border-emerald-500/25 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400';
+    }
+    if (difficulty === 3) {
+      return 'border-amber-500/25 bg-amber-500/10 text-amber-700 dark:text-amber-400';
+    }
+    return 'border-rose-500/25 bg-rose-500/10 text-rose-700 dark:text-rose-400';
+  }
+
+  async fetchGameweekSchedule(gw: number) {
+    if (typeof this.draftService.getGameweekSchedule !== 'function') {
+      return;
+    }
+    try {
+      const data = await this.draftService.getGameweekSchedule(gw);
+      if (this.draftService.state().gameweek === gw) {
+        this.gameweekSchedule.set(data);
+      }
+    } catch (e) {
+      console.error('Error prefetching EPL gameweek schedule:', e);
+    }
   }
 
   openFplStats(player: PlayerSearchResult) {
