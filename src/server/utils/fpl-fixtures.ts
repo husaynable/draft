@@ -68,6 +68,13 @@ export interface RawFplLiveElement {
   explain?: RawFplLiveExplain[];
 }
 
+export interface DbPlayerPositionInfo {
+  fantasyId: number;
+  positions: string[];
+  name?: string;
+  photoUrl?: string | null;
+}
+
 export interface FixtureTeamInfo {
   id: number;
   code: number;
@@ -105,7 +112,10 @@ export interface FixturePlayerStat {
   name: string;
   fullName: string;
   photoUrl: string;
-  position: FplPositionCode;
+  /** Exact tactical position (e.g. LB, CB, RW, AM, ST) from DB/matchday, falling back to GK/DEF/MID/FWD */
+  position: string;
+  positionGroup: FplPositionCode;
+  positions: string[];
   minutes: number;
   starts: number;
   points: number;
@@ -123,6 +133,7 @@ export interface FixturePlayerStat {
 }
 
 export interface FixtureTeamLineup {
+  formation?: string | null;
   starters: FixturePlayerStat[];
   subs: FixturePlayerStat[];
 }
@@ -145,7 +156,14 @@ export interface GameweekScheduleResponse {
   currentFixtures: CurrentGameweekFixture[];
   fixtureByClub: Record<string, ClubFixtureTag[]>;
   previousGameweek: number | null;
+  /** Up to 5 previous gameweeks in descending order, e.g. [13, 12, 11, 10, 9] */
+  previousGameweeks: number[];
   previousFixtures: PreviousGameweekFixture[];
+}
+
+export interface GameweekHistoryResponse {
+  gameweek: number;
+  fixtures: PreviousGameweekFixture[];
 }
 
 const ELEMENT_TYPE_MAP: Record<number, FplPositionCode> = {
@@ -155,12 +173,49 @@ const ELEMENT_TYPE_MAP: Record<number, FplPositionCode> = {
   4: 'FWD',
 };
 
-const POSITION_SORT_ORDER: Record<FplPositionCode, number> = {
+const EXACT_POSITION_SORT_ORDER: Record<string, number> = {
   GK: 1,
-  DEF: 2,
-  MID: 3,
-  FWD: 4,
+  LB: 2,
+  LWB: 2.5,
+  CB: 3,
+  DEF: 3.5,
+  RB: 4,
+  RWB: 4.5,
+  DM: 5,
+  CDM: 5.5,
+  LM: 6,
+  CM: 7,
+  MID: 7.5,
+  RM: 8,
+  LW: 9,
+  AM: 10,
+  CAM: 10.5,
+  RW: 11,
+  CF: 12,
+  SS: 12.5,
+  ST: 13,
+  FWD: 13.5,
 };
+
+export function getPreviousGameweekNumbers(gameweek: number, maxCount = 5): number[] {
+  const result: number[] = [];
+  for (let offset = 1; offset <= maxCount; offset++) {
+    const prev = gameweek - offset;
+    if (prev >= 1) {
+      result.push(prev);
+    }
+  }
+  return result;
+}
+
+export function resolvePositionGroup(position: string, fallback: FplPositionCode): FplPositionCode {
+  const norm = (position || '').trim().toUpperCase();
+  if (norm === 'GK') return 'GK';
+  if (['LB', 'LWB', 'CB', 'RB', 'RWB', 'DEF'].includes(norm)) return 'DEF';
+  if (['DM', 'CDM', 'LM', 'CM', 'RM', 'AM', 'CAM', 'MID'].includes(norm)) return 'MID';
+  if (['LW', 'RW', 'CF', 'SS', 'ST', 'FWD'].includes(norm)) return 'FWD';
+  return fallback;
+}
 
 function buildPhotoUrl(photo: string): string {
   const photoId = (photo || '').replace(/\.(jpg|jpeg|png)$/i, '').replace(/^p/i, '');
@@ -189,7 +244,10 @@ function buildTeamInfo(team: RawFplTeam | undefined, fallbackId: number): Fixtur
   };
 }
 
-function compareKickoff(a: { kickoffTime: string | null; id: number }, b: { kickoffTime: string | null; id: number }): number {
+function compareKickoff(
+  a: { kickoffTime: string | null; id: number },
+  b: { kickoffTime: string | null; id: number },
+): number {
   if (a.kickoffTime && b.kickoffTime) {
     const diff = Date.parse(a.kickoffTime) - Date.parse(b.kickoffTime);
     if (!Number.isNaN(diff) && diff !== 0) return diff;
@@ -202,25 +260,28 @@ function compareKickoff(a: { kickoffTime: string | null; id: number }, b: { kick
 }
 
 function sortLineupPlayers(players: FixturePlayerStat[]): FixturePlayerStat[] {
-  return [...players].sort(
-    (a, b) =>
-      POSITION_SORT_ORDER[a.position] - POSITION_SORT_ORDER[b.position] ||
+  return [...players].sort((a, b) => {
+    const posA = EXACT_POSITION_SORT_ORDER[a.position.toUpperCase()] ?? 99;
+    const posB = EXACT_POSITION_SORT_ORDER[b.position.toUpperCase()] ?? 99;
+    return (
+      posA - posB ||
       b.points - a.points ||
       b.bps - a.bps ||
       b.minutes - a.minutes ||
-      a.name.localeCompare(b.name),
-  );
+      a.name.localeCompare(b.name)
+    );
+  });
 }
 
 function buildPlayerStatForFixture(
   element: RawFplElement,
   live: RawFplLiveElement,
   fixtureId: number,
+  dbPlayer: DbPlayerPositionInfo | undefined,
 ): FixturePlayerStat | null {
   const explainList = Array.isArray(live.explain) ? live.explain : [];
   const matchingExplain = explainList.find((e) => e.fixture === fixtureId);
 
-  // If explain entries exist for multiple fixtures (Double Gameweek), pull exact per-fixture numbers from explain
   const isDoubleGw = explainList.length > 1 && matchingExplain !== undefined;
 
   let minutes = live.stats.minutes ?? 0;
@@ -245,7 +306,6 @@ function buildPlayerStatForFixture(
     yellowCards = byId.get('yellow_cards')?.value ?? 0;
     redCards = byId.get('red_cards')?.value ?? 0;
     bonus = byId.get('bonus')?.value ?? 0;
-    // In DGW, starts in stats is summed across both matches; approximate starter if minutes >= 45 or starts >= 2
     starts = starts >= 2 || minutes >= 45 ? 1 : 0;
   }
 
@@ -253,14 +313,26 @@ function buildPlayerStatForFixture(
     return null;
   }
 
-  const fullName = `${element.first_name || ''} ${element.second_name || ''}`.trim() || element.web_name;
+  const fplGroup: FplPositionCode = ELEMENT_TYPE_MAP[element.element_type] ?? 'MID';
+  const dbPositions = (dbPlayer?.positions ?? [])
+    .map((p) => p.trim().toUpperCase())
+    .filter(Boolean);
+  const exactPosition = dbPositions.length > 0 ? dbPositions[0] : fplGroup;
+  const positionGroup = resolvePositionGroup(exactPosition, fplGroup);
+
+  const fullName =
+    dbPlayer?.name?.trim() ||
+    `${element.first_name || ''} ${element.second_name || ''}`.trim() ||
+    element.web_name;
 
   return {
     fantasyId: element.id,
     name: element.web_name,
     fullName,
-    photoUrl: buildPhotoUrl(element.photo),
-    position: ELEMENT_TYPE_MAP[element.element_type] ?? 'MID',
+    photoUrl: dbPlayer?.photoUrl?.trim() || buildPhotoUrl(element.photo),
+    position: exactPosition,
+    positionGroup,
+    positions: dbPositions,
     minutes,
     starts,
     points,
@@ -278,6 +350,108 @@ function buildPlayerStatForFixture(
   };
 }
 
+export function buildPreviousGameweekFixtures(params: {
+  teams: RawFplTeam[];
+  elements: RawFplElement[];
+  fixtures: RawFplFixture[];
+  liveElements: RawFplLiveElement[];
+  playerPositionsByFantasyId?: ReadonlyMap<number, DbPlayerPositionInfo>;
+}): PreviousGameweekFixture[] {
+  const teamById = new Map<number, RawFplTeam>(params.teams.map((t) => [t.id, t]));
+  const elementById = new Map<number, RawFplElement>(params.elements.map((e) => [e.id, e]));
+  const dbMap = params.playerPositionsByFantasyId ?? new Map<number, DbPlayerPositionInfo>();
+
+  const liveByFixture = new Map<number, RawFplLiveElement[]>();
+  const liveByTeamFallback = new Map<number, RawFplLiveElement[]>();
+
+  for (const liveEl of params.liveElements) {
+    const explainList = Array.isArray(liveEl.explain) ? liveEl.explain : [];
+    if (explainList.length > 0) {
+      for (const exp of explainList) {
+        const list = liveByFixture.get(exp.fixture) ?? [];
+        list.push(liveEl);
+        liveByFixture.set(exp.fixture, list);
+      }
+    } else if ((liveEl.stats?.minutes ?? 0) > 0 || (liveEl.stats?.starts ?? 0) > 0) {
+      const meta = elementById.get(liveEl.id);
+      if (meta) {
+        const list = liveByTeamFallback.get(meta.team) ?? [];
+        list.push(liveEl);
+        liveByTeamFallback.set(meta.team, list);
+      }
+    }
+  }
+
+  return params.fixtures
+    .map((f) => {
+      const homeTeam = buildTeamInfo(teamById.get(f.team_h), f.team_h);
+      const awayTeam = buildTeamInfo(teamById.get(f.team_a), f.team_a);
+
+      const matchedLive = liveByFixture.get(f.id) ?? [];
+      const seenIds = new Set<number>();
+      const candidates: RawFplLiveElement[] = [];
+
+      for (const item of matchedLive) {
+        if (!seenIds.has(item.id)) {
+          seenIds.add(item.id);
+          candidates.push(item);
+        }
+      }
+
+      if (candidates.length === 0) {
+        for (const teamId of [f.team_h, f.team_a]) {
+          for (const item of liveByTeamFallback.get(teamId) ?? []) {
+            if (!seenIds.has(item.id)) {
+              seenIds.add(item.id);
+              candidates.push(item);
+            }
+          }
+        }
+      }
+
+      const homeStarters: FixturePlayerStat[] = [];
+      const homeSubs: FixturePlayerStat[] = [];
+      const awayStarters: FixturePlayerStat[] = [];
+      const awaySubs: FixturePlayerStat[] = [];
+
+      for (const liveEl of candidates) {
+        const element = elementById.get(liveEl.id);
+        if (!element) continue;
+        if (element.team !== f.team_h && element.team !== f.team_a) continue;
+
+        const stat = buildPlayerStatForFixture(element, liveEl, f.id, dbMap.get(element.id));
+        if (!stat) continue;
+
+        const isHome = element.team === f.team_h;
+        if (stat.starts > 0) {
+          (isHome ? homeStarters : awayStarters).push(stat);
+        } else {
+          (isHome ? homeSubs : awaySubs).push(stat);
+        }
+      }
+
+      return {
+        id: f.id,
+        kickoffTime: f.kickoff_time,
+        started: Boolean(f.started),
+        finished: Boolean(f.finished || f.finished_provisional),
+        homeTeam,
+        awayTeam,
+        homeScore: f.team_h_score,
+        awayScore: f.team_a_score,
+        homeLineup: {
+          starters: sortLineupPlayers(homeStarters),
+          subs: sortLineupPlayers(homeSubs),
+        },
+        awayLineup: {
+          starters: sortLineupPlayers(awayStarters),
+          subs: sortLineupPlayers(awaySubs),
+        },
+      };
+    })
+    .sort(compareKickoff);
+}
+
 export function buildGameweekSchedule(params: {
   gameweek: number;
   teams: RawFplTeam[];
@@ -286,9 +460,9 @@ export function buildGameweekSchedule(params: {
   previousGameweek: number | null;
   previousFixtures: RawFplFixture[];
   previousLiveElements: RawFplLiveElement[];
+  playerPositionsByFantasyId?: ReadonlyMap<number, DbPlayerPositionInfo>;
 }): GameweekScheduleResponse {
   const teamById = new Map<number, RawFplTeam>(params.teams.map((t) => [t.id, t]));
-  const elementById = new Map<number, RawFplElement>(params.elements.map((e) => [e.id, e]));
 
   const currentFixtures: CurrentGameweekFixture[] = params.currentFixtures
     .map((f) => ({
@@ -336,102 +510,20 @@ export function buildGameweekSchedule(params: {
     });
   }
 
-  // Group previous GW live elements by fixture ID (via explain) and fallback by team ID
-  const liveByFixture = new Map<number, RawFplLiveElement[]>();
-  const liveByTeamFallback = new Map<number, RawFplLiveElement[]>();
-
-  for (const liveEl of params.previousLiveElements) {
-    const explainList = Array.isArray(liveEl.explain) ? liveEl.explain : [];
-    if (explainList.length > 0) {
-      for (const exp of explainList) {
-        const list = liveByFixture.get(exp.fixture) ?? [];
-        list.push(liveEl);
-        liveByFixture.set(exp.fixture, list);
-      }
-    } else if ((liveEl.stats?.minutes ?? 0) > 0 || (liveEl.stats?.starts ?? 0) > 0) {
-      const meta = elementById.get(liveEl.id);
-      if (meta) {
-        const list = liveByTeamFallback.get(meta.team) ?? [];
-        list.push(liveEl);
-        liveByTeamFallback.set(meta.team, list);
-      }
-    }
-  }
-
-  const previousFixtures: PreviousGameweekFixture[] = params.previousFixtures
-    .map((f) => {
-      const homeTeam = buildTeamInfo(teamById.get(f.team_h), f.team_h);
-      const awayTeam = buildTeamInfo(teamById.get(f.team_a), f.team_a);
-
-      const matchedLive = liveByFixture.get(f.id) ?? [];
-      const seenIds = new Set<number>();
-      const candidates: RawFplLiveElement[] = [];
-
-      for (const item of matchedLive) {
-        if (!seenIds.has(item.id)) {
-          seenIds.add(item.id);
-          candidates.push(item);
-        }
-      }
-
-      if (candidates.length === 0) {
-        for (const teamId of [f.team_h, f.team_a]) {
-          for (const item of liveByTeamFallback.get(teamId) ?? []) {
-            if (!seenIds.has(item.id)) {
-              seenIds.add(item.id);
-              candidates.push(item);
-            }
-          }
-        }
-      }
-
-      const homeStarters: FixturePlayerStat[] = [];
-      const homeSubs: FixturePlayerStat[] = [];
-      const awayStarters: FixturePlayerStat[] = [];
-      const awaySubs: FixturePlayerStat[] = [];
-
-      for (const liveEl of candidates) {
-        const element = elementById.get(liveEl.id);
-        if (!element) continue;
-        if (element.team !== f.team_h && element.team !== f.team_a) continue;
-
-        const stat = buildPlayerStatForFixture(element, liveEl, f.id);
-        if (!stat) continue;
-
-        const isHome = element.team === f.team_h;
-        if (stat.starts > 0) {
-          (isHome ? homeStarters : awayStarters).push(stat);
-        } else {
-          (isHome ? homeSubs : awaySubs).push(stat);
-        }
-      }
-
-      return {
-        id: f.id,
-        kickoffTime: f.kickoff_time,
-        started: Boolean(f.started),
-        finished: Boolean(f.finished || f.finished_provisional),
-        homeTeam,
-        awayTeam,
-        homeScore: f.team_h_score,
-        awayScore: f.team_a_score,
-        homeLineup: {
-          starters: sortLineupPlayers(homeStarters),
-          subs: sortLineupPlayers(homeSubs),
-        },
-        awayLineup: {
-          starters: sortLineupPlayers(awayStarters),
-          subs: sortLineupPlayers(awaySubs),
-        },
-      };
-    })
-    .sort(compareKickoff);
+  const previousFixtures = buildPreviousGameweekFixtures({
+    teams: params.teams,
+    elements: params.elements,
+    fixtures: params.previousFixtures,
+    liveElements: params.previousLiveElements,
+    playerPositionsByFantasyId: params.playerPositionsByFantasyId,
+  });
 
   return {
     gameweek: params.gameweek,
     currentFixtures,
     fixtureByClub,
     previousGameweek: params.previousGameweek,
+    previousGameweeks: getPreviousGameweekNumbers(params.gameweek, 5),
     previousFixtures,
   };
 }

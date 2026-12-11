@@ -432,6 +432,7 @@ describe('DraftPage safeguards and UX', () => {
         ],
       },
       previousGameweek: 4,
+      previousGameweeks: [4, 3, 2, 1],
       previousFixtures: [],
     });
 

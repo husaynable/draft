@@ -224,16 +224,25 @@ describe('buildGameweekSchedule', () => {
       previousGameweek: 13,
       previousFixtures,
       previousLiveElements,
+      playerPositionsByFantasyId: new Map([
+        [101, { fantasyId: 101, positions: ['GK'] }],
+        [102, { fantasyId: 102, positions: ['RW', 'RM'] }],
+        [103, { fantasyId: 103, positions: ['LW', 'ST'] }],
+        [201, { fantasyId: 201, positions: ['RW', 'CF'] }],
+      ]),
     });
 
     expect(result.previousGameweek).toBe(13);
+    expect(result.previousGameweeks).toEqual([13, 12, 11, 10, 9]);
     expect(result.previousFixtures).toHaveLength(1);
     const match = result.previousFixtures[0];
 
     expect(match.homeLineup.starters.map((p) => p.name)).toEqual(['Raya', 'Saka']);
     expect(match.homeLineup.starters[0].position).toBe('GK');
     expect(match.homeLineup.starters[1]).toMatchObject({
-      position: 'MID',
+      position: 'RW',
+      positionGroup: 'FWD',
+      positions: ['RW', 'RM'],
       points: 12,
       bps: 44,
       goals: 1,
@@ -241,8 +250,10 @@ describe('buildGameweekSchedule', () => {
       bonus: 3,
     });
     expect(match.homeLineup.subs.map((p) => p.name)).toEqual(['Martinelli']);
+    expect(match.homeLineup.subs[0].position).toBe('LW');
     expect(match.homeLineup.subs[0].minutes).toBe(18);
     expect(match.awayLineup.starters.map((p) => p.name)).toEqual(['Mbeumo']);
+    expect(match.awayLineup.starters[0].position).toBe('RW');
     expect(match.awayLineup.starters[0].yellowCards).toBe(1);
   });
 

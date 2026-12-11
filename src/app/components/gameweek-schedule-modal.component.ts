@@ -16,9 +16,10 @@ import {
   lucideCalendar,
   lucideChevronDown,
   lucideChevronUp,
+  lucideLayoutGrid,
+  lucideList,
   lucideRefreshCw,
   lucideSearch,
-  lucideShield,
   lucideUsers,
   lucideX,
 } from '@ng-icons/lucide';
@@ -26,9 +27,19 @@ import type {
   CurrentGameweekFixture,
   FixturePlayerStat,
   FixtureTeamInfo,
+  FixtureTeamLineup,
   FplPositionCode,
+  GameweekHistoryResponse,
   GameweekScheduleResponse,
+  PreviousGameweekFixture,
 } from '../../server/utils/fpl-fixtures';
+import {
+  mergeFormationIntoLineup,
+  type MatchFormationResponse,
+} from '../../server/utils/espn-formation';
+import type { PicksModel } from '../../server/routes/api/v1/picks';
+import { buildFieldLayout, type PositionedPick } from './picks-field-layout';
+import { createPhotoFallbackState, getPlayerInitials } from '../core/player-photo';
 
 export interface GameweekScheduleModalData {
   gameweek: number;
@@ -41,11 +52,22 @@ export const GAMEWEEK_SCHEDULE_MODAL_DATA = new InjectionToken<GameweekScheduleM
 );
 
 export type ScheduleModalTab = 'current' | 'previous';
+export type LineupDisplayMode = 'pitch' | 'list';
 
 interface FixtureDayGroup {
   key: string;
   label: string;
   fixtures: CurrentGameweekFixture[];
+}
+
+interface PitchStarterSlot {
+  positioned: PositionedPick;
+  player: FixturePlayerStat;
+}
+
+interface BuiltPitchSchema {
+  formation: string | null;
+  slots: PitchStarterSlot[];
 }
 
 @Component({
@@ -56,9 +78,10 @@ interface FixtureDayGroup {
       lucideCalendar,
       lucideChevronDown,
       lucideChevronUp,
+      lucideLayoutGrid,
+      lucideList,
       lucideRefreshCw,
       lucideSearch,
-      lucideShield,
       lucideUsers,
       lucideX,
     }),
@@ -67,6 +90,176 @@ interface FixtureDayGroup {
   host: {
     '(document:keydown.escape)': 'close()',
   },
+  styles: [
+    `
+      .lineup-pitch {
+        position: relative;
+        width: 100%;
+        max-width: 380px;
+        margin-inline: auto;
+        aspect-ratio: 4 / 5;
+        container-type: inline-size;
+        border-radius: 0.75rem;
+        overflow: hidden;
+        background:
+          radial-gradient(
+            ellipse 78% 58% at 50% 48%,
+            rgba(255, 255, 255, 0.08) 0%,
+            rgba(0, 0, 0, 0.24) 100%
+          ),
+          repeating-linear-gradient(180deg, #2d7d47 0%, #2d7d47 10%, #27713f 10%, #27713f 20%);
+        box-shadow:
+          inset 0 0 0 1px rgba(255, 255, 255, 0.18),
+          inset 0 12px 24px rgba(0, 0, 0, 0.14),
+          inset 0 -12px 24px rgba(0, 0, 0, 0.18);
+      }
+
+      .lineup-pitch-svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+      }
+
+      .formation-pill {
+        position: absolute;
+        top: 8px;
+        left: 8px;
+        z-index: 20;
+        background: rgba(15, 23, 42, 0.82);
+        color: #f8fafc;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        backdrop-filter: blur(4px);
+        padding: 2px 8px;
+        border-radius: 9999px;
+        font-size: 11px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .pitch-node {
+        position: absolute;
+        transform: translate(-50%, -50%);
+        z-index: 10;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: clamp(54px, 19cqw, 88px);
+        padding: 0;
+        border: 0;
+        background: transparent;
+        user-select: none;
+        transition: transform 0.15s ease;
+      }
+
+      .pitch-node.is-clickable {
+        cursor: pointer;
+      }
+
+      .pitch-node.is-clickable:hover {
+        z-index: 25;
+        transform: translate(-50%, -54%);
+      }
+
+      .pitch-avatar {
+        position: relative;
+        width: clamp(30px, 10.2cqw, 44px);
+        height: clamp(30px, 10.2cqw, 44px);
+        border-radius: 9999px;
+        border: 2px solid rgba(255, 255, 255, 0.9);
+        background: rgba(15, 23, 42, 0.85);
+        box-shadow: 0 3px 8px rgba(0, 0, 0, 0.36);
+        overflow: hidden;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #f8fafc;
+        font-size: clamp(9px, 2.5cqw, 11px);
+        font-weight: 700;
+      }
+
+      .pitch-events {
+        position: absolute;
+        top: -7px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 4;
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+        padding: 1px 5px;
+        border-radius: 9999px;
+        background: rgba(15, 23, 42, 0.92);
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        color: #f8fafc;
+        font-size: clamp(7.5px, 2cqw, 9.5px);
+        font-weight: 700;
+        line-height: 1.1;
+        white-space: nowrap;
+      }
+
+      .pitch-plate {
+        position: relative;
+        z-index: 2;
+        margin-top: -5px;
+        width: 100%;
+        border-radius: 6px;
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        box-shadow: 0 3px 8px rgba(0, 0, 0, 0.34);
+      }
+
+      .pitch-plate-name {
+        background: rgba(15, 23, 42, 0.92);
+        color: #f8fafc;
+        padding: 2px 4px 1px;
+        font-size: clamp(8.5px, 2.5cqw, 10.5px);
+        font-weight: 600;
+        line-height: 1.2;
+        text-align: center;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .pitch-plate-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 2px;
+        background: rgba(15, 23, 42, 0.78);
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        padding: 1px 4px 2px;
+        line-height: 1.15;
+      }
+
+      .pitch-plate-pos {
+        color: rgba(203, 213, 225, 0.95);
+        font-size: clamp(7.5px, 2cqw, 9px);
+        font-weight: 700;
+      }
+
+      .pitch-plate-pts {
+        font-size: clamp(8.5px, 2.3cqw, 10.5px);
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .pitch-plate-pts.high {
+        color: #6ee7b7;
+      }
+
+      .pitch-plate-pts.mid {
+        color: #fcd34d;
+      }
+
+      .pitch-plate-pts.low {
+        color: #cbd5e1;
+      }
+    `,
+  ],
   template: `
     <div
       role="dialog"
@@ -86,17 +279,20 @@ interface FixtureDayGroup {
           </div>
           <div class="min-w-0">
             <div class="flex items-center gap-2">
-              <h2 id="schedule-modal-title" class="truncate text-base font-bold tracking-tight sm:text-lg">
+              <h2
+                id="schedule-modal-title"
+                class="truncate text-base font-bold tracking-tight sm:text-lg"
+              >
                 Матчи АПЛ
               </h2>
               <span
                 class="bg-secondary text-secondary-foreground shrink-0 rounded-md px-1.5 py-0.5 text-xs font-semibold tabular-nums"
               >
-                GW {{ activeTab() === 'current' ? data.gameweek : previousGameweek() }}
+                GW {{ activeTab() === 'current' ? data.gameweek : selectedHistoryGw() ?? data.gameweek }}
               </span>
             </div>
             <p class="text-muted-foreground text-[11px] sm:text-xs">
-              Расписание тура, сложность (FDR) и составы прошлого тура
+              Расписание тура, сложность (FDR) и схемы прошлых туров
             </p>
           </div>
         </div>
@@ -118,7 +314,7 @@ interface FixtureDayGroup {
         <div
           class="bg-muted/70 border-border/60 grid grid-cols-2 gap-1 rounded-xl border p-1 sm:inline-flex"
           role="tablist"
-          aria-label="Выбор тура"
+          aria-label="Выбор раздела"
         >
           <button
             type="button"
@@ -134,11 +330,11 @@ interface FixtureDayGroup {
             Тур {{ data.gameweek }} (Матчи)
           </button>
 
-          @if (previousGameweek(); as prevGw) {
+          @if (previousGameweeks().length > 0) {
             <button
               type="button"
               role="tab"
-              (click)="activeTab.set('previous')"
+              (click)="openPreviousTab()"
               [attr.aria-selected]="activeTab() === 'previous'"
               class="focus-visible:ring-ring cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-all focus-visible:ring-2 focus-visible:outline-none"
               [class.bg-card]="activeTab() === 'previous'"
@@ -146,12 +342,12 @@ interface FixtureDayGroup {
               [class.shadow-xs]="activeTab() === 'previous'"
               [class.text-muted-foreground]="activeTab() !== 'previous'"
             >
-              Тур {{ prevGw }} (Составы)
+              Прошлые туры ({{ previousGameweeks().length }})
             </button>
           }
         </div>
 
-        <div class="relative w-full sm:w-56">
+        <div class="relative w-full sm:w-52">
           <ng-icon
             name="lucideSearch"
             class="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2"
@@ -176,6 +372,67 @@ interface FixtureDayGroup {
           }
         </div>
       </div>
+
+      <!-- Previous Gameweeks Selector Strip (up to 5 previous GWs) -->
+      @if (activeTab() === 'previous' && previousGameweeks().length > 0) {
+        <div
+          class="border-border bg-muted/20 flex items-center justify-between gap-2 border-b px-4 py-2 sm:px-5"
+        >
+          <div class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Выбор прошлого тура">
+            @for (gw of previousGameweeks(); track gw) {
+              <button
+                type="button"
+                role="tab"
+                (click)="selectHistoryGameweek(gw)"
+                [attr.aria-selected]="selectedHistoryGw() === gw"
+                class="cursor-pointer rounded-lg border px-2.5 py-1 text-xs font-semibold tabular-nums transition-colors"
+                [class.border-primary]="selectedHistoryGw() === gw"
+                [class.bg-primary]="selectedHistoryGw() === gw"
+                [class.text-primary-foreground]="selectedHistoryGw() === gw"
+                [class.border-border]="selectedHistoryGw() !== gw"
+                [class.bg-background]="selectedHistoryGw() !== gw"
+                [class.text-muted-foreground]="selectedHistoryGw() !== gw"
+                [class.hover:text-foreground]="selectedHistoryGw() !== gw"
+              >
+                GW {{ gw }}
+              </button>
+            }
+          </div>
+
+          <div
+            class="bg-muted/70 border-border/60 inline-flex shrink-0 rounded-lg border p-0.5"
+            role="group"
+            aria-label="Режим отображения состава"
+          >
+            <button
+              type="button"
+              (click)="lineupMode.set('pitch')"
+              [attr.aria-pressed]="lineupMode() === 'pitch'"
+              class="inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 text-[11px] font-semibold transition-all"
+              [class.bg-card]="lineupMode() === 'pitch'"
+              [class.text-foreground]="lineupMode() === 'pitch'"
+              [class.shadow-xs]="lineupMode() === 'pitch'"
+              [class.text-muted-foreground]="lineupMode() !== 'pitch'"
+            >
+              <ng-icon name="lucideLayoutGrid" class="size-3" />
+              <span>Схема</span>
+            </button>
+            <button
+              type="button"
+              (click)="lineupMode.set('list')"
+              [attr.aria-pressed]="lineupMode() === 'list'"
+              class="inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 text-[11px] font-semibold transition-all"
+              [class.bg-card]="lineupMode() === 'list'"
+              [class.text-foreground]="lineupMode() === 'list'"
+              [class.shadow-xs]="lineupMode() === 'list'"
+              [class.text-muted-foreground]="lineupMode() !== 'list'"
+            >
+              <ng-icon name="lucideList" class="size-3" />
+              <span>Список</span>
+            </button>
+          </div>
+        </div>
+      }
 
       <!-- Scrollable Body -->
       <div class="flex-1 overflow-y-auto p-3.5 sm:p-5">
@@ -289,23 +546,23 @@ interface FixtureDayGroup {
                           </div>
                         </div>
 
-                        <!-- Quick Jump to Previous GW Lineups -->
-                        @if (previousGameweek(); as prevGw) {
+                        <!-- Quick Jump to Previous GW Schemas -->
+                        @if (previousGameweeks().length > 0) {
                           <div
-                            class="border-border/60 mt-2 flex items-center justify-between gap-2 border-t pt-2 text-[11px]"
+                            class="border-border/60 mt-2 flex flex-wrap items-center gap-2 border-t pt-2 text-[11px]"
                           >
-                            <span class="text-muted-foreground">Составы GW {{ prevGw }}:</span>
+                            <span class="text-muted-foreground">Схемы прошлых туров:</span>
                             <div class="flex items-center gap-1.5">
                               <button
                                 type="button"
-                                (click)="jumpToTeamPreviousLineup(fix.homeTeam.id)"
+                                (click)="jumpToTeamPreviousLineup(fix.homeTeam)"
                                 class="bg-muted/70 hover:bg-accent text-foreground cursor-pointer rounded-md px-2 py-0.5 font-semibold transition-colors"
                               >
                                 {{ fix.homeTeam.shortName }}
                               </button>
                               <button
                                 type="button"
-                                (click)="jumpToTeamPreviousLineup(fix.awayTeam.id)"
+                                (click)="jumpToTeamPreviousLineup(fix.awayTeam)"
                                 class="bg-muted/70 hover:bg-accent text-foreground cursor-pointer rounded-md px-2 py-0.5 font-semibold transition-colors"
                               >
                                 {{ fix.awayTeam.shortName }}
@@ -337,13 +594,22 @@ interface FixtureDayGroup {
             </div>
           }
         } @else {
-          <!-- TAB 2: Previous GW Results, Lineups & Player Stats -->
-          @if (filteredPreviousFixtures().length === 0) {
+          <!-- TAB 2: Previous 5 Gameweeks Results, Exact Schemas & Player Stats -->
+          @if (loadingHistoryGw() === selectedHistoryGw()) {
+            <div class="flex flex-col items-center justify-center gap-3 py-14">
+              <div
+                class="border-primary size-7 animate-spin rounded-full border-3 border-t-transparent"
+              ></div>
+              <p class="text-muted-foreground text-xs">
+                Загружаем матчи и составы GW {{ selectedHistoryGw() }}...
+              </p>
+            </div>
+          } @else if (filteredPreviousFixtures().length === 0) {
             <div class="text-muted-foreground py-12 text-center text-sm">
               {{
                 clubFilter()
-                  ? 'Матчи прошлого тура по этому фильтру не найдены.'
-                  : 'Нет данных по прошлому туру.'
+                  ? 'Матчи по этому фильтру в GW ' + selectedHistoryGw() + ' не найдены.'
+                  : 'Нет данных по туру GW ' + selectedHistoryGw() + '.'
               }}
             </div>
           } @else {
@@ -351,13 +617,15 @@ interface FixtureDayGroup {
               @for (fix of filteredPreviousFixtures(); track fix.id) {
                 @let isExpanded = expandedFixtureId() === fix.id;
                 @let activeSide = getSelectedLineupSide(fix.id);
-                @let activeLineup = activeSide === 'home' ? fix.homeLineup : fix.awayLineup;
+                @let homeEnriched = getEnrichedLineup(fix, 'home');
+                @let awayEnriched = getEnrichedLineup(fix, 'away');
+                @let activeLineup = activeSide === 'home' ? homeEnriched : awayEnriched;
 
                 <div class="bg-background/70 border-border overflow-hidden rounded-xl border">
                   <!-- Match Accordion Header -->
                   <button
                     type="button"
-                    (click)="togglePreviousFixture(fix.id)"
+                    (click)="togglePreviousFixture(fix)"
                     [attr.aria-expanded]="isExpanded"
                     class="hover:bg-muted/40 flex w-full cursor-pointer items-center justify-between gap-2 px-3 py-3 text-left transition-colors sm:px-4"
                   >
@@ -408,7 +676,7 @@ interface FixtureDayGroup {
                     />
                   </button>
 
-                  <!-- Expanded Lineups & Player Stats -->
+                  <!-- Expanded Lineups & Tactical Schema -->
                   @if (isExpanded) {
                     <div class="border-border bg-card border-t p-3 sm:p-4">
                       <!-- Team Lineup Switcher -->
@@ -429,9 +697,13 @@ interface FixtureDayGroup {
                           [class.text-muted-foreground]="activeSide !== 'home'"
                         >
                           <span class="truncate">{{ fix.homeTeam.name }}</span>
-                          <span class="text-muted-foreground text-[10px] tabular-nums">
-                            ({{ fix.homeLineup.starters.length }})
-                          </span>
+                          @if (getFormationLabel(homeEnriched); as fmt) {
+                            <span
+                              class="bg-muted text-muted-foreground shrink-0 rounded px-1 py-0.2 text-[10px] font-bold tabular-nums"
+                            >
+                              {{ fmt }}
+                            </span>
+                          }
                         </button>
 
                         <button
@@ -446,9 +718,13 @@ interface FixtureDayGroup {
                           [class.text-muted-foreground]="activeSide !== 'away'"
                         >
                           <span class="truncate">{{ fix.awayTeam.name }}</span>
-                          <span class="text-muted-foreground text-[10px] tabular-nums">
-                            ({{ fix.awayLineup.starters.length }})
-                          </span>
+                          @if (getFormationLabel(awayEnriched); as fmt) {
+                            <span
+                              class="bg-muted text-muted-foreground shrink-0 rounded px-1 py-0.2 text-[10px] font-bold tabular-nums"
+                            >
+                              {{ fmt }}
+                            </span>
+                          }
                         </button>
                       </div>
 
@@ -456,8 +732,175 @@ interface FixtureDayGroup {
                         <p class="text-muted-foreground py-6 text-center text-xs">
                           Данные по составу этого матча пока недоступны.
                         </p>
+                      } @else if (lineupMode() === 'pitch') {
+                        <!-- TACTICAL PITCH SCHEMA VIEW -->
+                        @let schema = buildPitchSchema(activeLineup);
+
+                        <div class="space-y-3">
+                          <div class="lineup-pitch">
+                            @if (schema.formation; as fmt) {
+                              <span class="formation-pill">{{ fmt }}</span>
+                            }
+
+                            <svg
+                              class="lineup-pitch-svg"
+                              viewBox="0 0 200 267"
+                              fill="none"
+                              xmlns="http://www.w3.org/2000/svg"
+                              aria-hidden="true"
+                            >
+                              <rect
+                                x="6"
+                                y="6"
+                                width="188"
+                                height="255"
+                                stroke="rgba(255,255,255,0.34)"
+                                stroke-width="1.3"
+                              />
+                              <line
+                                x1="6"
+                                y1="133.5"
+                                x2="194"
+                                y2="133.5"
+                                stroke="rgba(255,255,255,0.34)"
+                                stroke-width="1.3"
+                              />
+                              <circle
+                                cx="100"
+                                cy="133.5"
+                                r="24"
+                                stroke="rgba(255,255,255,0.34)"
+                                stroke-width="1.3"
+                              />
+                              <circle cx="100" cy="133.5" r="1.8" fill="rgba(255,255,255,0.45)" />
+                              <rect
+                                x="44"
+                                y="6"
+                                width="112"
+                                height="40"
+                                stroke="rgba(255,255,255,0.34)"
+                                stroke-width="1.3"
+                              />
+                              <rect
+                                x="74"
+                                y="6"
+                                width="52"
+                                height="14"
+                                stroke="rgba(255,255,255,0.34)"
+                                stroke-width="1.3"
+                              />
+                              <rect
+                                x="44"
+                                y="221"
+                                width="112"
+                                height="40"
+                                stroke="rgba(255,255,255,0.34)"
+                                stroke-width="1.3"
+                              />
+                              <rect
+                                x="74"
+                                y="247"
+                                width="52"
+                                height="14"
+                                stroke="rgba(255,255,255,0.34)"
+                                stroke-width="1.3"
+                              />
+                            </svg>
+
+                            @for (slot of schema.slots; track slot.positioned.key) {
+                              @let p = slot.player;
+                              @let eventSummary = formatCompactEvents(p);
+                              <button
+                                type="button"
+                                class="pitch-node"
+                                [class.is-clickable]="!!data.onSelectPlayer"
+                                [style.left.%]="slot.positioned.x"
+                                [style.top.%]="slot.positioned.y"
+                                [attr.title]="formatPlayerTooltip(p)"
+                                (click)="data.onSelectPlayer && selectPlayerForDraft(p)"
+                              >
+                                @if (eventSummary) {
+                                  <span class="pitch-events">{{ eventSummary }}</span>
+                                }
+
+                                <div class="pitch-avatar">
+                                  @if (photoFallback.resolveUrl(p.photoUrl); as photoUrl) {
+                                    <img
+                                      [src]="photoUrl"
+                                      loading="lazy"
+                                      decoding="async"
+                                      (error)="photoFallback.handleError(p.photoUrl)"
+                                      class="size-full object-cover object-top"
+                                      [alt]="p.name"
+                                    />
+                                  } @else {
+                                    <span>{{ getInitials(p.name) }}</span>
+                                  }
+                                </div>
+
+                                <div class="pitch-plate">
+                                  <div class="pitch-plate-name">{{ slot.positioned.shortName }}</div>
+                                  <div class="pitch-plate-meta">
+                                    <span class="pitch-plate-pos">{{ p.position }}</span>
+                                    <span
+                                      class="pitch-plate-pts"
+                                      [class.high]="p.points >= 6"
+                                      [class.mid]="p.points >= 3 && p.points < 6"
+                                      [class.low]="p.points < 3"
+                                    >
+                                      {{ p.points }}
+                                    </span>
+                                  </div>
+                                </div>
+                              </button>
+                            }
+                          </div>
+
+                          @if (data.onSelectPlayer) {
+                            <p class="text-muted-foreground text-center text-[11px]">
+                              Нажмите на игрока на поле, чтобы найти его в драфте
+                            </p>
+                          }
+
+                          <!-- Substitutes strip below pitch -->
+                          @if (activeLineup.subs.length > 0) {
+                            <div class="space-y-1.5">
+                              <div class="text-muted-foreground px-1 text-[11px] font-semibold">
+                                Вышли на замену ({{ activeLineup.subs.length }})
+                              </div>
+                              <div class="flex flex-wrap gap-1.5">
+                                @for (sub of activeLineup.subs; track sub.fantasyId) {
+                                  <button
+                                    type="button"
+                                    (click)="data.onSelectPlayer && selectPlayerForDraft(sub)"
+                                    [disabled]="!data.onSelectPlayer"
+                                    class="border-border bg-muted/40 hover:bg-muted inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2 py-1 text-xs transition-colors disabled:cursor-default"
+                                    [title]="formatPlayerTooltip(sub)"
+                                  >
+                                    <span
+                                      class="rounded px-1 py-0.2 text-[10px] font-bold"
+                                      [class]="getPositionBadgeClass(sub.positionGroup)"
+                                    >
+                                      {{ sub.position }}
+                                    </span>
+                                    <span class="font-medium">{{ sub.name }}</span>
+                                    <span class="text-muted-foreground text-[11px] tabular-nums">
+                                      {{ sub.minutes }}'
+                                    </span>
+                                    <span
+                                      class="rounded px-1 py-0.2 text-[11px] font-bold tabular-nums"
+                                      [class]="getPointsBadgeClass(sub.points)"
+                                    >
+                                      {{ sub.points }}
+                                    </span>
+                                  </button>
+                                }
+                              </div>
+                            </div>
+                          }
+                        </div>
                       } @else {
-                        <!-- Column Legend -->
+                        <!-- DETAILED STATS LIST VIEW -->
                         <div
                           class="text-muted-foreground mb-1.5 flex items-center justify-between px-2 text-[10px] font-semibold"
                         >
@@ -465,7 +908,10 @@ interface FixtureDayGroup {
                           <div class="flex items-center gap-2.5 sm:gap-3.5">
                             <span class="hidden w-16 text-right sm:inline">xG / xA</span>
                             <span class="w-8 text-right">Мин</span>
-                            <span class="w-8 text-right" title="FPL Bonus Points System — рейтинг матча">
+                            <span
+                              class="w-8 text-right"
+                              title="FPL Bonus Points System — рейтинг матча"
+                            >
                               BPS
                             </span>
                             <span class="w-8 text-center">Очки</span>
@@ -492,8 +938,8 @@ interface FixtureDayGroup {
                                 >
                                   <div class="flex min-w-0 flex-1 items-center gap-2">
                                     <span
-                                      class="inline-flex w-8 shrink-0 items-center justify-center rounded px-1 py-0.5 text-[10px] font-bold"
-                                      [class]="getPositionBadgeClass(player.position)"
+                                      class="inline-flex w-9 shrink-0 items-center justify-center rounded px-1 py-0.5 text-[10px] font-bold"
+                                      [class]="getPositionBadgeClass(player.positionGroup)"
                                     >
                                       {{ player.position }}
                                     </span>
@@ -516,7 +962,11 @@ interface FixtureDayGroup {
                                             А×{{ player.assists }}
                                           </span>
                                         }
-                                        @if (player.cleanSheets > 0 && (player.position === 'GK' || player.position === 'DEF')) {
+                                        @if (
+                                          player.cleanSheets > 0 &&
+                                          (player.positionGroup === 'GK' ||
+                                            player.positionGroup === 'DEF')
+                                        ) {
                                           <span
                                             class="rounded bg-emerald-500/10 px-1 py-0.2 text-[10px] font-semibold text-emerald-700 dark:text-emerald-400"
                                             title="Сухой матч"
@@ -593,9 +1043,7 @@ interface FixtureDayGroup {
                         <!-- Substitutes -->
                         @if (activeLineup.subs.length > 0) {
                           <div class="space-y-1">
-                            <div
-                              class="text-muted-foreground px-2 pb-0.5 text-[11px] font-semibold"
-                            >
+                            <div class="text-muted-foreground px-2 pb-0.5 text-[11px] font-semibold">
                               Вышли на замену ({{ activeLineup.subs.length }})
                             </div>
 
@@ -606,8 +1054,8 @@ interface FixtureDayGroup {
                                 >
                                   <div class="flex min-w-0 flex-1 items-center gap-2">
                                     <span
-                                      class="inline-flex w-8 shrink-0 items-center justify-center rounded px-1 py-0.5 text-[10px] font-bold opacity-80"
-                                      [class]="getPositionBadgeClass(player.position)"
+                                      class="inline-flex w-9 shrink-0 items-center justify-center rounded px-1 py-0.5 text-[10px] font-bold opacity-80"
+                                      [class]="getPositionBadgeClass(player.positionGroup)"
                                     >
                                       {{ player.position }}
                                     </span>
@@ -697,19 +1145,35 @@ export class GameweekScheduleModalComponent implements OnInit {
   private readonly overlayRef = inject(OverlayRef);
   private readonly http = inject(HttpClient);
 
+  protected readonly photoFallback = createPhotoFallbackState();
+  protected readonly getInitials = getPlayerInitials;
+
   readonly activeTab = signal<ScheduleModalTab>('current');
+  readonly lineupMode = signal<LineupDisplayMode>('pitch');
   readonly clubFilter = signal('');
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
   readonly schedule = signal<GameweekScheduleResponse | null>(null);
+
+  readonly selectedHistoryGw = signal<number | null>(null);
+  readonly loadingHistoryGw = signal<number | null>(null);
+  readonly historyByGw = signal<ReadonlyMap<number, PreviousGameweekFixture[]>>(new Map());
+  readonly formationsByFixtureId = signal<ReadonlyMap<number, MatchFormationResponse>>(new Map());
+  private readonly requestedFormationIds = new Set<number>();
+
   readonly expandedFixtureId = signal<number | null>(null);
   readonly lineupSideByFixture = signal<ReadonlyMap<number, 'home' | 'away'>>(new Map());
   private readonly failedBadges = signal<ReadonlySet<string>>(new Set());
+  private preferredTeamId: number | null = null;
 
-  readonly previousGameweek = computed(() => {
+  readonly previousGameweeks = computed(() => {
     const loaded = this.schedule();
-    if (loaded) return loaded.previousGameweek;
-    return this.data.gameweek > 1 ? this.data.gameweek - 1 : null;
+    if (loaded?.previousGameweeks) return loaded.previousGameweeks;
+    const fallback: number[] = [];
+    for (let i = 1; i <= 5; i++) {
+      if (this.data.gameweek - i >= 1) fallback.push(this.data.gameweek - i);
+    }
+    return fallback;
   });
 
   readonly filteredCurrentFixtures = computed(() => {
@@ -739,8 +1203,14 @@ export class GameweekScheduleModalComponent implements OnInit {
     return Array.from(groups.values());
   });
 
+  readonly activeHistoryFixtures = computed(() => {
+    const gw = this.selectedHistoryGw();
+    if (!gw) return [];
+    return this.historyByGw().get(gw) ?? [];
+  });
+
   readonly filteredPreviousFixtures = computed(() => {
-    const list = this.schedule()?.previousFixtures ?? [];
+    const list = this.activeHistoryFixtures();
     const q = this.clubFilter().trim().toLowerCase();
     if (!q) return list;
     return list.filter(
@@ -754,13 +1224,27 @@ export class GameweekScheduleModalComponent implements OnInit {
 
   ngOnInit() {
     if (this.data.initialData && this.data.initialData.gameweek === this.data.gameweek) {
-      this.schedule.set(this.data.initialData);
-      if (this.data.initialData.previousFixtures.length > 0) {
-        this.expandedFixtureId.set(this.data.initialData.previousFixtures[0].id);
-      }
+      this.hydrateSchedule(this.data.initialData);
       return;
     }
     this.fetchSchedule();
+  }
+
+  private hydrateSchedule(res: GameweekScheduleResponse) {
+    this.schedule.set(res);
+    if (res.previousGameweek) {
+      this.historyByGw.update((prev) => {
+        const next = new Map(prev);
+        next.set(res.previousGameweek!, res.previousFixtures);
+        return next;
+      });
+      if (this.selectedHistoryGw() === null) {
+        this.selectedHistoryGw.set(res.previousGameweek);
+      }
+      if (res.previousFixtures.length > 0 && this.expandedFixtureId() === null) {
+        this.expandAndLoadFormation(res.previousFixtures[0]);
+      }
+    }
   }
 
   fetchSchedule() {
@@ -771,10 +1255,7 @@ export class GameweekScheduleModalComponent implements OnInit {
       .get<GameweekScheduleResponse>(`/api/v1/fixtures?gameweek=${this.data.gameweek}`)
       .subscribe({
         next: (res) => {
-          this.schedule.set(res);
-          if (res.previousFixtures.length > 0 && this.expandedFixtureId() === null) {
-            this.expandedFixtureId.set(res.previousFixtures[0].id);
-          }
+          this.hydrateSchedule(res);
           this.loading.set(false);
         },
         error: (err) => {
@@ -785,8 +1266,193 @@ export class GameweekScheduleModalComponent implements OnInit {
       });
   }
 
-  togglePreviousFixture(fixtureId: number) {
-    this.expandedFixtureId.update((current) => (current === fixtureId ? null : fixtureId));
+  openPreviousTab() {
+    this.activeTab.set('previous');
+    const currentGw = this.selectedHistoryGw() ?? this.previousGameweeks()[0] ?? null;
+    if (currentGw) {
+      this.selectHistoryGameweek(currentGw);
+    }
+  }
+
+  selectHistoryGameweek(gw: number) {
+    this.selectedHistoryGw.set(gw);
+    const cached = this.historyByGw().get(gw);
+    if (cached) {
+      this.autoExpandFixtureForGw(cached);
+      return;
+    }
+
+    this.loadingHistoryGw.set(gw);
+    this.http.get<GameweekHistoryResponse>(`/api/v1/fixtures/history?gameweek=${gw}`).subscribe({
+      next: (res) => {
+        const fixtures = res.fixtures ?? [];
+        this.historyByGw.update((prev) => {
+          const next = new Map(prev);
+          next.set(gw, fixtures);
+          return next;
+        });
+        if (this.selectedHistoryGw() === gw) {
+          this.autoExpandFixtureForGw(fixtures);
+        }
+        if (this.loadingHistoryGw() === gw) {
+          this.loadingHistoryGw.set(null);
+        }
+      },
+      error: (err) => {
+        console.error(`Error fetching history for GW ${gw}:`, err);
+        if (this.loadingHistoryGw() === gw) {
+          this.loadingHistoryGw.set(null);
+        }
+      },
+    });
+  }
+
+  private autoExpandFixtureForGw(fixtures: PreviousGameweekFixture[]) {
+    if (fixtures.length === 0) {
+      this.expandedFixtureId.set(null);
+      return;
+    }
+
+    if (this.preferredTeamId !== null) {
+      const preferredMatch = fixtures.find(
+        (f) => f.homeTeam.id === this.preferredTeamId || f.awayTeam.id === this.preferredTeamId,
+      );
+      if (preferredMatch) {
+        this.setSelectedLineupSide(
+          preferredMatch.id,
+          preferredMatch.homeTeam.id === this.preferredTeamId ? 'home' : 'away',
+        );
+        this.expandAndLoadFormation(preferredMatch);
+        return;
+      }
+    }
+
+    const q = this.clubFilter().trim().toLowerCase();
+    const filtered = q
+      ? fixtures.filter(
+          (f) =>
+            f.homeTeam.name.toLowerCase().includes(q) ||
+            f.homeTeam.shortName.toLowerCase().includes(q) ||
+            f.awayTeam.name.toLowerCase().includes(q) ||
+            f.awayTeam.shortName.toLowerCase().includes(q),
+        )
+      : fixtures;
+
+    if (filtered.length > 0) {
+      this.expandAndLoadFormation(filtered[0]);
+    } else {
+      this.expandedFixtureId.set(null);
+    }
+  }
+
+  togglePreviousFixture(fix: PreviousGameweekFixture) {
+    if (this.expandedFixtureId() === fix.id) {
+      this.expandedFixtureId.set(null);
+      return;
+    }
+    this.expandAndLoadFormation(fix);
+  }
+
+  private expandAndLoadFormation(fix: PreviousGameweekFixture) {
+    this.expandedFixtureId.set(fix.id);
+    this.fetchMatchFormation(fix);
+  }
+
+  private fetchMatchFormation(fix: PreviousGameweekFixture) {
+    if (!fix.kickoffTime || this.requestedFormationIds.has(fix.id)) {
+      return;
+    }
+    this.requestedFormationIds.add(fix.id);
+
+    this.http
+      .get<MatchFormationResponse>('/api/v1/fixtures/formation', {
+        params: {
+          home: fix.homeTeam.shortName,
+          away: fix.awayTeam.shortName,
+          homeName: fix.homeTeam.name,
+          awayName: fix.awayTeam.name,
+          kickoff: fix.kickoffTime,
+        },
+      })
+      .subscribe({
+        next: (res) => {
+          if (res && (res.home || res.away)) {
+            this.formationsByFixtureId.update((prev) => {
+              const next = new Map(prev);
+              next.set(fix.id, res);
+              return next;
+            });
+          }
+        },
+        error: () => {
+          // Formation enrichment is optional; DB positions + auto-layout remain intact
+        },
+      });
+  }
+
+  getEnrichedLineup(fix: PreviousGameweekFixture, side: 'home' | 'away'): FixtureTeamLineup {
+    const base = side === 'home' ? fix.homeLineup : fix.awayLineup;
+    const matchFormation = this.formationsByFixtureId().get(fix.id);
+    if (!matchFormation) return base;
+    return mergeFormationIntoLineup(base, side === 'home' ? matchFormation.home : matchFormation.away);
+  }
+
+  getFormationLabel(lineup: FixtureTeamLineup): string | null {
+    if (lineup.formation) return lineup.formation;
+    const layout = this.buildPitchSchema(lineup);
+    return layout.formation;
+  }
+
+  buildPitchSchema(lineup: FixtureTeamLineup): BuiltPitchSchema {
+    const picks: PicksModel[] = lineup.starters.map((player, index) => ({
+      gameweek: this.selectedHistoryGw() ?? this.data.gameweek,
+      owner: 'fpl',
+      points: player.points,
+      name: player.name,
+      club: '',
+      photo_url: player.photoUrl,
+      position: player.position,
+      price: 0,
+      pick_order: index + 1,
+      is_captain: false,
+    }));
+
+    const playerByKey = new Map<string, FixturePlayerStat>();
+    lineup.starters.forEach((player, index) => {
+      playerByKey.set(`${player.name}-${player.position.toUpperCase()}-${index + 1}`, player);
+    });
+
+    const layout = buildFieldLayout(picks);
+    const slots: PitchStarterSlot[] = [];
+
+    for (const positioned of layout.slots) {
+      const exactKey = `${positioned.pick.name}-${positioned.positionLabel}-${positioned.pick.pick_order}`;
+      const matched =
+        playerByKey.get(exactKey) ??
+        lineup.starters.find((p) => p.name === positioned.pick.name);
+      if (matched) {
+        slots.push({ positioned, player: matched });
+      }
+    }
+
+    return {
+      formation: lineup.formation || layout.formation,
+      slots,
+    };
+  }
+
+  formatPlayerTooltip(player: FixturePlayerStat): string {
+    return `${player.fullName} (${player.position}) · ${player.minutes}' · Очки: ${player.points} · BPS: ${player.bps}`;
+  }
+
+  formatCompactEvents(player: FixturePlayerStat): string {
+    const parts: string[] = [];
+    if (player.goals > 0) parts.push(`⚽${player.goals > 1 ? player.goals : ''}`);
+    if (player.assists > 0) parts.push(`🅰️${player.assists > 1 ? player.assists : ''}`);
+    if (player.redCards > 0) parts.push('🟥');
+    else if (player.yellowCards > 0) parts.push('🟨');
+    if (player.bonus > 0) parts.push(`+${player.bonus}`);
+    return parts.join(' ');
   }
 
   getSelectedLineupSide(fixtureId: number): 'home' | 'away' {
@@ -801,14 +1467,13 @@ export class GameweekScheduleModalComponent implements OnInit {
     });
   }
 
-  jumpToTeamPreviousLineup(teamId: number) {
-    const prevFixtures = this.schedule()?.previousFixtures ?? [];
-    const match = prevFixtures.find((f) => f.homeTeam.id === teamId || f.awayTeam.id === teamId);
-    this.clubFilter.set('');
+  jumpToTeamPreviousLineup(team: FixtureTeamInfo) {
+    this.preferredTeamId = team.id;
+    this.clubFilter.set(team.shortName);
     this.activeTab.set('previous');
-    if (match) {
-      this.expandedFixtureId.set(match.id);
-      this.setSelectedLineupSide(match.id, match.homeTeam.id === teamId ? 'home' : 'away');
+    const latestPrevGw = this.previousGameweeks()[0];
+    if (latestPrevGw) {
+      this.selectHistoryGameweek(latestPrevGw);
     }
   }
 
@@ -843,8 +1508,8 @@ export class GameweekScheduleModalComponent implements OnInit {
     return 'bg-rose-500/15 text-rose-700 dark:text-rose-400';
   }
 
-  getPositionBadgeClass(pos: FplPositionCode): string {
-    switch (pos) {
+  getPositionBadgeClass(group: FplPositionCode): string {
+    switch (group) {
       case 'GK':
         return 'bg-amber-500/15 text-amber-700 dark:text-amber-400';
       case 'DEF':

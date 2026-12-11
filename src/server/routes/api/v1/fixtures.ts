@@ -1,67 +1,24 @@
 import { defineEventHandler, getQuery, createError, setResponseHeader } from 'h3';
 import {
   buildGameweekSchedule,
+  getPreviousGameweekNumbers,
   type GameweekScheduleResponse,
-  type RawFplElement,
   type RawFplFixture,
-  type RawFplLiveElement,
-  type RawFplTeam,
 } from '../../../utils/fpl-fixtures';
-
-const FPL_HEADERS = {
-  'User-Agent':
-    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-};
-
-interface BootstrapCache {
-  teams: RawFplTeam[];
-  elements: RawFplElement[];
-  expiresAt: number;
-}
+import {
+  fetchFplJson,
+  getDbPlayerPositions,
+  getFplBootstrapData,
+  getGameweekHistoryFixtures,
+} from '../../../utils/fpl-fixtures-server';
 
 interface ScheduleCacheEntry {
   data: GameweekScheduleResponse;
   expiresAt: number;
 }
 
-const BOOTSTRAP_TTL_MS = 10 * 60 * 1000; // 10 minutes
 const SCHEDULE_TTL_MS = 2 * 60 * 1000; // 2 minutes
-
-let bootstrapCache: BootstrapCache | null = null;
 const scheduleCache = new Map<number, ScheduleCacheEntry>();
-
-async function fetchFplJson<T>(url: string): Promise<T> {
-  const res = await fetch(url, { headers: FPL_HEADERS });
-  if (!res.ok) {
-    throw createError({
-      statusCode: res.status,
-      statusMessage: `FPL API error (${res.status}): ${res.statusText}`,
-    });
-  }
-  return (await res.json()) as T;
-}
-
-async function getBootstrapData(): Promise<{ teams: RawFplTeam[]; elements: RawFplElement[] }> {
-  const now = Date.now();
-  if (bootstrapCache && bootstrapCache.expiresAt > now) {
-    return { teams: bootstrapCache.teams, elements: bootstrapCache.elements };
-  }
-
-  const data = await fetchFplJson<{ teams?: RawFplTeam[]; elements?: RawFplElement[] }>(
-    'https://fantasy.premierleague.com/api/bootstrap-static/',
-  );
-
-  const teams = Array.isArray(data.teams) ? data.teams : [];
-  const elements = Array.isArray(data.elements) ? data.elements : [];
-
-  bootstrapCache = {
-    teams,
-    elements,
-    expiresAt: now + BOOTSTRAP_TTL_MS,
-  };
-
-  return { teams, elements };
-}
 
 export default defineEventHandler(async (event): Promise<GameweekScheduleResponse> => {
   const query = getQuery(event);
@@ -81,37 +38,36 @@ export default defineEventHandler(async (event): Promise<GameweekScheduleRespons
     return cached.data;
   }
 
-  const previousGameweek = rawGw > 1 ? rawGw - 1 : null;
+  const previousGameweeks = getPreviousGameweekNumbers(rawGw, 5);
+  const previousGameweek = previousGameweeks[0] ?? null;
 
   try {
-    const [bootstrap, currentFixtures, prevFixturesResult, prevLiveResult] = await Promise.all([
-      getBootstrapData(),
+    const [bootstrap, playerPositions, currentFixtures, previousFixtures] = await Promise.all([
+      getFplBootstrapData(),
+      getDbPlayerPositions(),
       fetchFplJson<RawFplFixture[]>(
         `https://fantasy.premierleague.com/api/fixtures/?event=${rawGw}`,
       ),
-      previousGameweek
-        ? fetchFplJson<RawFplFixture[]>(
-            `https://fantasy.premierleague.com/api/fixtures/?event=${previousGameweek}`,
-          ).catch(() => [] as RawFplFixture[])
-        : Promise.resolve([] as RawFplFixture[]),
-      previousGameweek
-        ? fetchFplJson<{ elements?: RawFplLiveElement[] }>(
-            `https://fantasy.premierleague.com/api/event/${previousGameweek}/live/`,
-          )
-            .then((res) => (Array.isArray(res.elements) ? res.elements : []))
-            .catch(() => [] as RawFplLiveElement[])
-        : Promise.resolve([] as RawFplLiveElement[]),
+      previousGameweek ? getGameweekHistoryFixtures(previousGameweek) : Promise.resolve([]),
     ]);
 
-    const schedule = buildGameweekSchedule({
+    const baseSchedule = buildGameweekSchedule({
       gameweek: rawGw,
       teams: bootstrap.teams,
       elements: bootstrap.elements,
       currentFixtures: Array.isArray(currentFixtures) ? currentFixtures : [],
       previousGameweek,
-      previousFixtures: prevFixturesResult,
-      previousLiveElements: prevLiveResult,
+      previousFixtures: [],
+      previousLiveElements: [],
+      playerPositionsByFantasyId: playerPositions,
     });
+
+    const schedule: GameweekScheduleResponse = {
+      ...baseSchedule,
+      previousGameweek,
+      previousGameweeks,
+      previousFixtures,
+    };
 
     scheduleCache.set(rawGw, {
       data: schedule,
