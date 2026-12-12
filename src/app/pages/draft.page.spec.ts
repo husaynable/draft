@@ -9,6 +9,7 @@ import DraftPage, { PlayerSearchResult } from './draft.page';
 import { DraftService } from '../core/draft.service';
 import { PicksService } from '../core/picks.service';
 import { AuthService } from '../core/auth.service';
+import { VoiceChatService, type VoiceStatus } from '../core/voice-chat.service';
 import { DraftState } from 'src/server/routes/api/v1/draft/state';
 import { PicksModel } from 'src/server/routes/api/v1/picks';
 
@@ -43,6 +44,27 @@ describe('DraftPage safeguards and UX', () => {
   };
   let mockPicksService: { getPicks: ReturnType<typeof vi.fn> };
   let mockAuthService: { currentUser: ReturnType<typeof signal<'hus' | 'saidhus' | null>> };
+  let mockVoiceService: {
+    status: ReturnType<typeof signal<VoiceStatus>>;
+    isJoined: ReturnType<typeof signal<boolean>>;
+    isMuted: ReturnType<typeof signal<boolean>>;
+    isDeafened: ReturnType<typeof signal<boolean>>;
+    opponentInVoice: ReturnType<typeof signal<boolean>>;
+    opponentMuted: ReturnType<typeof signal<boolean>>;
+    localSpeaking: ReturnType<typeof signal<boolean>>;
+    remoteSpeaking: ReturnType<typeof signal<boolean>>;
+    remoteAudioBlocked: ReturnType<typeof signal<boolean>>;
+    error: ReturnType<typeof signal<string | null>>;
+    watchRoom: ReturnType<typeof vi.fn>;
+    join: ReturnType<typeof vi.fn>;
+    leave: ReturnType<typeof vi.fn>;
+    leaveAndUnwatch: ReturnType<typeof vi.fn>;
+    toggleMute: ReturnType<typeof vi.fn>;
+    toggleDeafen: ReturnType<typeof vi.fn>;
+    resumeRemoteAudio: ReturnType<typeof vi.fn>;
+    reconnect: ReturnType<typeof vi.fn>;
+    dismissError: ReturnType<typeof vi.fn>;
+  };
 
   beforeEach(async () => {
     mockDraftService = {
@@ -74,6 +96,28 @@ describe('DraftPage safeguards and UX', () => {
       currentUser: signal<'hus' | 'saidhus' | null>('hus'),
     };
 
+    mockVoiceService = {
+      status: signal<VoiceStatus>('idle'),
+      isJoined: signal(false),
+      isMuted: signal(false),
+      isDeafened: signal(false),
+      opponentInVoice: signal(false),
+      opponentMuted: signal(false),
+      localSpeaking: signal(false),
+      remoteSpeaking: signal(false),
+      remoteAudioBlocked: signal(false),
+      error: signal<string | null>(null),
+      watchRoom: vi.fn(),
+      join: vi.fn().mockResolvedValue(undefined),
+      leave: vi.fn(),
+      leaveAndUnwatch: vi.fn(),
+      toggleMute: vi.fn(),
+      toggleDeafen: vi.fn(),
+      resumeRemoteAudio: vi.fn().mockResolvedValue(undefined),
+      reconnect: vi.fn().mockResolvedValue(undefined),
+      dismissError: vi.fn(),
+    };
+
     await TestBed.configureTestingModule({
       imports: [DraftPage],
       providers: [
@@ -82,6 +126,7 @@ describe('DraftPage safeguards and UX', () => {
         { provide: DraftService, useValue: mockDraftService },
         { provide: PicksService, useValue: mockPicksService },
         { provide: AuthService, useValue: mockAuthService },
+        { provide: VoiceChatService, useValue: mockVoiceService },
       ],
     }).compileComponents();
   });
@@ -466,5 +511,44 @@ describe('DraftPage safeguards and UX', () => {
     expect(component.scoutOpen()).toBe(true);
     expect(component.searchQuery).toBe('Saka');
     expect(mockDraftService.searchPlayers).toHaveBeenCalledWith('Saka');
+  });
+
+  it('shows voice invite banner when opponent is in voice and active voice controls when joined', () => {
+    const fixture = TestBed.createComponent(DraftPage);
+    fixture.detectChanges();
+
+    expect(mockVoiceService.watchRoom).toHaveBeenCalledWith(5, 'hus');
+
+    // Opponent enters voice room -> invite strip appears
+    mockVoiceService.opponentInVoice.set(true);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Сайд-Хусайн в голосовом чате');
+
+    const joinBtn = Array.from(
+      fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>,
+    ).find((btn) => btn.textContent?.trim() === 'Войти');
+    expect(joinBtn).toBeTruthy();
+    joinBtn?.click();
+    expect(mockVoiceService.join).toHaveBeenCalledWith(5, 'hus');
+
+    // User joins voice -> active controls appear
+    mockVoiceService.isJoined.set(true);
+    mockVoiceService.status.set('connected');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('В эфире');
+
+    const muteBtn = fixture.nativeElement.querySelector(
+      'button[aria-label="Выключить микрофон"]',
+    ) as HTMLButtonElement | null;
+    expect(muteBtn).toBeTruthy();
+    muteBtn?.click();
+    expect(mockVoiceService.toggleMute).toHaveBeenCalled();
+
+    const leaveBtn = fixture.nativeElement.querySelector(
+      'button[aria-label="Выйти из голосового чата"]',
+    ) as HTMLButtonElement | null;
+    expect(leaveBtn).toBeTruthy();
+    leaveBtn?.click();
+    expect(mockVoiceService.leave).toHaveBeenCalled();
   });
 });

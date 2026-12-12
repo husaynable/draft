@@ -25,6 +25,7 @@ import {
   lucideCheckCircle2,
   lucideClock,
   lucideCrown,
+  lucideMic,
   lucideSearch,
   lucideUndo2,
   lucideUsers,
@@ -33,6 +34,7 @@ import {
 import { DraftService } from '../core/draft.service';
 import { PicksService } from '../core/picks.service';
 import { AuthService } from '../core/auth.service';
+import { VoiceChatService } from '../core/voice-chat.service';
 import { authGuard } from '../core/auth.guard';
 import { createPhotoFallbackState, getPlayerInitials } from '../core/player-photo';
 import {
@@ -58,6 +60,7 @@ import {
   GameweekScheduleModalComponent,
   GAMEWEEK_SCHEDULE_MODAL_DATA,
 } from '../components/gameweek-schedule-modal.component';
+import { VoiceChatBarComponent } from '../components/voice-chat-bar.component';
 import { PicksModel } from 'src/server/routes/api/v1/picks';
 import type { ClubFixtureTag, GameweekScheduleResponse } from 'src/server/utils/fpl-fixtures';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
@@ -96,6 +99,7 @@ interface TimelineSlot {
     PicksListComponent,
     PicksFieldComponent,
     ViewModeToggleComponent,
+    VoiceChatBarComponent,
     HlmSelectImports,
   ],
   providers: [
@@ -107,6 +111,7 @@ interface TimelineSlot {
       lucideCheckCircle2,
       lucideClock,
       lucideCrown,
+      lucideMic,
       lucideSearch,
       lucideUndo2,
       lucideUsers,
@@ -174,7 +179,7 @@ interface TimelineSlot {
                 </span>
               </div>
 
-              <div class="flex items-center gap-2">
+              <div class="flex items-center gap-1.5 sm:gap-2">
                 <button
                   type="button"
                   (click)="openGameweekSchedule()"
@@ -185,6 +190,63 @@ interface TimelineSlot {
                   <span class="sm:hidden">Матчи</span>
                   <span class="hidden sm:inline">Матчи тура</span>
                 </button>
+
+                @if (authService.currentUser(); as currentUser) {
+                  <button
+                    type="button"
+                    (click)="toggleVoiceChat()"
+                    [attr.aria-pressed]="voiceService.isJoined()"
+                    [attr.aria-label]="
+                      voiceService.isJoined()
+                        ? 'Выйти из голосового чата'
+                        : 'Войти в голосовой чат'
+                    "
+                    [title]="
+                      voiceService.isJoined()
+                        ? 'Выйти из голосового чата'
+                        : voiceService.opponentInVoice()
+                          ? 'Соперник ждёт в голосовом чате — нажмите, чтобы войти'
+                          : 'Голосовой чат'
+                    "
+                    class="relative inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-lg border px-2 text-xs font-semibold transition-colors sm:h-8 sm:px-2.5"
+                    [class.border-emerald-500/40]="
+                      voiceService.isJoined() || voiceService.opponentInVoice()
+                    "
+                    [class.bg-emerald-500/12]="
+                      voiceService.isJoined() || voiceService.opponentInVoice()
+                    "
+                    [class.text-emerald-700]="
+                      voiceService.isJoined() || voiceService.opponentInVoice()
+                    "
+                    [class.dark:text-emerald-300]="
+                      voiceService.isJoined() || voiceService.opponentInVoice()
+                    "
+                    [class.border-input]="
+                      !voiceService.isJoined() && !voiceService.opponentInVoice()
+                    "
+                    [class.bg-background]="
+                      !voiceService.isJoined() && !voiceService.opponentInVoice()
+                    "
+                    [class.hover:bg-accent]="
+                      !voiceService.isJoined() && !voiceService.opponentInVoice()
+                    "
+                  >
+                    <ng-icon name="lucideMic" class="size-3.5" />
+                    <span class="hidden sm:inline">
+                      {{ voiceService.isJoined() ? 'В голосе' : 'Голос' }}
+                    </span>
+                    @if (!voiceService.isJoined() && voiceService.opponentInVoice()) {
+                      <span class="relative flex size-2">
+                        <span
+                          class="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-75"
+                        ></span>
+                        <span
+                          class="relative inline-flex size-2 rounded-full bg-emerald-500"
+                        ></span>
+                      </span>
+                    }
+                  </button>
+                }
 
                 @if (state.picksCount >= 22) {
                   <button
@@ -401,6 +463,10 @@ interface TimelineSlot {
                 </div>
               }
             </div>
+
+            @if (authService.currentUser(); as currentUser) {
+              <app-voice-chat-bar [gameweek]="state.gameweek" [currentUser]="currentUser" />
+            }
           </section>
         } @else {
           <!-- Completed Draft Summary Board -->
@@ -1079,6 +1145,7 @@ export default class DraftPage implements OnInit {
   protected readonly draftService = inject(DraftService);
   protected readonly picksService = inject(PicksService);
   protected readonly authService = inject(AuthService);
+  protected readonly voiceService = inject(VoiceChatService);
   private readonly router = inject(Router);
   private readonly overlay = inject(Overlay);
   private readonly injector = inject(Injector);
@@ -1326,6 +1393,16 @@ export default class DraftPage implements OnInit {
       }
     });
 
+    effect(() => {
+      const state = this.draftService.state();
+      const user = this.authService.currentUser();
+      if (state.isActive && state.gameweek && user) {
+        this.voiceService.watchRoom(state.gameweek, user);
+      } else {
+        this.voiceService.leaveAndUnwatch();
+      }
+    });
+
     this.destroyRef.onDestroy(() => {
       if (this.searchTimer) {
         clearTimeout(this.searchTimer);
@@ -1339,6 +1416,7 @@ export default class DraftPage implements OnInit {
         this.scheduleOverlayRef.dispose();
         this.scheduleOverlayRef = null;
       }
+      this.voiceService.leaveAndUnwatch();
     });
   }
 
@@ -1349,6 +1427,17 @@ export default class DraftPage implements OnInit {
 
   toggleScoutMode() {
     this.scoutOpen.update((open) => !open);
+  }
+
+  toggleVoiceChat() {
+    const gw = this.draftService.state().gameweek;
+    const user = this.authService.currentUser();
+    if (!gw || !user) return;
+    if (this.voiceService.isJoined()) {
+      this.voiceService.leave();
+    } else {
+      void this.voiceService.join(gw, user);
+    }
   }
 
   clearSearch() {
