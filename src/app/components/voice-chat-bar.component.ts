@@ -34,54 +34,55 @@ import { VoiceChatService, type VoiceUser } from '../core/voice-chat.service';
     @if (voiceService.error(); as errMsg) {
       <div
         role="alert"
-        class="border-destructive/30 bg-destructive/10 text-destructive flex items-center justify-between gap-2 border-t px-3.5 py-2 text-xs sm:px-5"
+        class="border-destructive/30 bg-destructive/10 text-destructive border-t"
       >
-        <div class="flex min-w-0 items-center gap-1.5">
-          <ng-icon name="lucideAlertCircle" class="size-3.5 shrink-0" />
-          <span class="font-medium">{{ errMsg }}</span>
+        <div class="container flex items-center justify-between gap-2 py-2 text-xs">
+          <div class="flex min-w-0 items-center gap-1.5">
+            <ng-icon name="lucideAlertCircle" class="size-3.5 shrink-0" />
+            <span class="font-medium">{{ errMsg }}</span>
+          </div>
+          <button
+            type="button"
+            (click)="voiceService.dismissError()"
+            aria-label="Закрыть ошибку голосового чата"
+            class="hover:bg-destructive/15 inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded transition-colors"
+          >
+            <ng-icon name="lucideX" class="size-3.5" />
+          </button>
         </div>
-        <button
-          type="button"
-          (click)="voiceService.dismissError()"
-          aria-label="Закрыть ошибку голосового чата"
-          class="hover:bg-destructive/15 inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded transition-colors"
-        >
-          <ng-icon name="lucideX" class="size-3.5" />
-        </button>
       </div>
     }
 
     @if (!voiceService.isJoined() && voiceService.opponentInVoice()) {
       <!-- Opponent is waiting in voice room -->
-      <div
-        class="border-border flex items-center justify-between gap-2.5 border-t bg-emerald-500/[0.07] px-3.5 py-2 sm:px-5"
-      >
-        <div class="flex min-w-0 items-center gap-2 text-xs">
-          <span class="relative flex size-2 shrink-0">
-            <span
-              class="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-75"
-            ></span>
-            <span class="relative inline-flex size-2 rounded-full bg-emerald-500"></span>
-          </span>
-          <span class="truncate font-medium">
-            <strong class="font-semibold">{{ opponentName() }}</strong> в голосовом чате
-          </span>
-        </div>
+      <div class="border-border border-t bg-emerald-500/[0.08]">
+        <div class="container flex items-center justify-between gap-2.5 py-2">
+          <div class="flex min-w-0 items-center gap-2 text-xs">
+            <span class="relative flex size-2 shrink-0">
+              <span
+                class="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-75"
+              ></span>
+              <span class="relative inline-flex size-2 rounded-full bg-emerald-500"></span>
+            </span>
+            <span class="truncate font-medium">
+              <strong class="font-semibold">{{ opponentName() }}</strong> в голосовом чате
+            </span>
+          </div>
 
-        <button
-          type="button"
-          (click)="joinVoice()"
-          class="inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg bg-emerald-600 px-3 text-xs font-semibold text-white transition-colors hover:bg-emerald-700"
-        >
-          <ng-icon name="lucidePhone" class="size-3.5" />
-          <span>Войти</span>
-        </button>
+          <button
+            type="button"
+            (click)="joinVoice()"
+            class="inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg bg-emerald-600 px-3 text-xs font-semibold text-white transition-colors hover:bg-emerald-700"
+          >
+            <ng-icon name="lucidePhone" class="size-3.5" />
+            <span>Войти</span>
+          </button>
+        </div>
       </div>
     } @else if (voiceService.isJoined()) {
       <!-- Active Voice Controls Strip -->
-      <div
-        class="border-border bg-muted/30 flex flex-wrap items-center justify-between gap-2 border-t px-3.5 py-2 sm:px-5"
-      >
+      <div class="border-border bg-muted/35 border-t">
+        <div class="container flex flex-wrap items-center justify-between gap-2 py-2">
         <!-- Participants & Status -->
         <div class="flex min-w-0 flex-wrap items-center gap-1.5 sm:gap-2">
           <!-- Local participant chip -->
@@ -229,6 +230,7 @@ import { VoiceChatService, type VoiceUser } from '../core/voice-chat.service';
             <span class="hidden sm:inline">Выйти</span>
           </button>
         </div>
+        </div>
       </div>
     }
   `,
@@ -236,7 +238,6 @@ import { VoiceChatService, type VoiceUser } from '../core/voice-chat.service';
 export class VoiceChatBarComponent {
   protected readonly voiceService = inject(VoiceChatService);
 
-  gameweek = input.required<number>();
   currentUser = input.required<VoiceUser>();
 
   protected readonly opponentName = computed(() =>
@@ -261,6 +262,6 @@ export class VoiceChatBarComponent {
   });
 
   joinVoice() {
-    void this.voiceService.join(this.gameweek(), this.currentUser());
+    void this.voiceService.join(this.currentUser());
   }
 }

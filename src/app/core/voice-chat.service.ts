@@ -36,6 +36,8 @@ export interface TurnEnvConfig {
   turnCredential?: string;
 }
 
+export const GLOBAL_VOICE_ROOM_ID = 'global';
+
 const DEFAULT_STUN_SERVERS: RTCIceServer[] = [
   { urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] },
   { urls: ['stun:stun2.l.google.com:19302'] },
@@ -43,6 +45,7 @@ const DEFAULT_STUN_SERVERS: RTCIceServer[] = [
 
 const SPEAKING_RMS_THRESHOLD = 0.025;
 const SPEAKING_POLL_MS = 120;
+const RESUME_COOLDOWN_MS = 750;
 
 export function isVoiceInitiator(user: VoiceUser): boolean {
   return user === 'hus';
@@ -50,6 +53,10 @@ export function isVoiceInitiator(user: VoiceUser): boolean {
 
 export function getVoiceOpponent(user: VoiceUser): VoiceUser {
   return user === 'hus' ? 'saidhus' : 'hus';
+}
+
+export function buildVoiceChannelName(roomId: string | number = GLOBAL_VOICE_ROOM_ID): string {
+  return typeof roomId === 'number' ? `draft-voice:gw-${roomId}` : `draft-voice:${roomId}`;
 }
 
 export function buildVoiceIceServers(env?: TurnEnvConfig): RTCIceServer[] {
@@ -142,7 +149,7 @@ export class VoiceChatService {
     );
   });
 
-  private watchedGameweek: number | null = null;
+  private watchedRoomKey: string | null = null;
   private currentUser: VoiceUser | null = null;
   private channel: RealtimeChannel | null = null;
   private channelSubscribed = false;
@@ -162,67 +169,74 @@ export class VoiceChatService {
   private remoteAnalyser: AnalyserNode | null = null;
   private speakingTimer: ReturnType<typeof setInterval> | null = null;
 
-  /**
-   * Passively watches the draft voice room so the user sees when their opponent joins voice
-   * before even clicking "Join". Does NOT request microphone permission.
-   */
-  watchRoom(gameweek: number, user: VoiceUser): void {
-    if (!this.isBrowser) return;
-    if (typeof this.supabaseService.supabase?.channel !== 'function') return;
+  private lifecycleListenersAttached = false;
+  private lastResumeAt = 0;
 
-    if (this.watchedGameweek === gameweek && this.currentUser === user && this.channel) {
+  private readonly handleVisibilityChange = () => {
+    if (document.visibilityState === 'hidden') {
+      // Save battery & avoid background throttling while keeping WebRTC audio + MediaSession alive
+      this.stopSpeakingMonitorLoop();
+      this.localSpeaking.set(false);
+      this.remoteSpeaking.set(false);
       return;
     }
 
-    if (this.isJoined()) {
-      this.leave();
+    if (document.visibilityState === 'visible') {
+      void this.handleForegroundResume();
     }
+  };
+
+  private readonly handleWindowResume = () => {
+    void this.handleForegroundResume();
+  };
+
+  private readonly handleBeforeUnload = () => {
+    // Only send graceful bye when tab is actually closing/reloading, NOT when switching apps
+    const user = this.currentUser;
+    const sid = this.sessionId;
+    if (user && sid && this.channel && this.channelSubscribed) {
+      this.sendSignal({ type: 'bye', from: user, sessionId: sid });
+    }
+  };
+
+  /**
+   * Passively watches the global league voice room across all pages so the user sees when
+   * their opponent joins voice from anywhere in the app. Does NOT request microphone permission.
+   */
+  watchRoom(user: VoiceUser, roomId: string | number = GLOBAL_VOICE_ROOM_ID): void {
+    if (!this.isBrowser) return;
+    if (typeof this.supabaseService.supabase?.channel !== 'function') return;
+
+    const roomKey = buildVoiceChannelName(roomId);
+    if (
+      this.watchedRoomKey === roomKey &&
+      this.currentUser === user &&
+      this.channel &&
+      this.isChannelHealthy()
+    ) {
+      return;
+    }
+
+    if (this.watchedRoomKey !== roomKey || this.currentUser !== user) {
+      if (this.isJoined()) {
+        this.leave();
+      }
+      this.opponentInVoice.set(false);
+      this.opponentMuted.set(false);
+    }
+
     this.teardownChannel();
+    this.attachLifecycleListeners();
 
-    this.watchedGameweek = gameweek;
+    this.watchedRoomKey = roomKey;
     this.currentUser = user;
-    this.opponentInVoice.set(false);
-    this.opponentMuted.set(false);
-
-    const channel = this.supabaseService.supabase.channel(`draft-voice:gw-${gameweek}`, {
-      config: {
-        broadcast: { self: false },
-        presence: { key: user },
-      },
-    });
-
-    channel
-      .on('broadcast', { event: 'voice-signal' }, (msg) => {
-        const payload = (msg as { payload?: VoiceSignalMessage } | null)?.payload;
-        if (payload) {
-          void this.handleSignal(payload);
-        }
-      })
-      .on('presence', { event: 'sync' }, () => {
-        this.syncPresenceState();
-      });
-
-    this.channel = channel;
-    this.channelSubscribed = false;
-
-    this.channelReadyPromise = new Promise<void>((resolve) => {
-      channel.subscribe((status) => {
-        if (status === 'SUBSCRIBED') {
-          this.channelSubscribed = true;
-          void this.trackCurrentPresence();
-          resolve();
-        } else if (status === 'CLOSED' || status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
-          this.channelSubscribed = false;
-          resolve();
-        }
-      });
-    });
+    this.subscribeRoomChannel(roomKey, user);
   }
 
   /**
-   * Requests microphone access inside the user gesture and joins the WebRTC voice call.
+   * Requests microphone access inside the user gesture and joins the global WebRTC voice call.
    */
-  async join(gameweek: number, user: VoiceUser): Promise<void> {
+  async join(user: VoiceUser, roomId: string | number = GLOBAL_VOICE_ROOM_ID): Promise<void> {
     if (!this.isBrowser) return;
     if (this.isJoined()) return;
 
@@ -242,7 +256,7 @@ export class VoiceChatService {
     this.remoteAudioBlocked.set(false);
 
     // Ensure the room channel is active before transitioning into 'joining'
-    this.watchRoom(gameweek, user);
+    this.watchRoom(user, roomId);
     this.status.set('joining');
     this.ensureRemoteAudioElement();
 
@@ -256,7 +270,7 @@ export class VoiceChatService {
         video: false,
       });
 
-      // User may have clicked leave/navigated away while permission dialog was open
+      // User may have clicked leave/logged out while permission dialog was open
       if (this.status() !== 'joining') {
         stream.getTracks().forEach((t) => t.stop());
         return;
@@ -268,6 +282,7 @@ export class VoiceChatService {
       this.remoteSessionId = null;
 
       this.setupLocalAudioMonitor(stream);
+      this.activateMediaSession(user);
 
       if (this.channelReadyPromise && !this.channelSubscribed) {
         await this.channelReadyPromise;
@@ -325,12 +340,14 @@ export class VoiceChatService {
   }
 
   /**
-   * Full teardown when navigating away from /draft or logging out.
+   * Full teardown when logging out or destroying the root app.
    */
   leaveAndUnwatch(): void {
     this.leave();
+    this.detachLifecycleListeners();
     this.teardownChannel();
-    this.watchedGameweek = null;
+    this.removeRemoteAudioElement();
+    this.watchedRoomKey = null;
     this.currentUser = null;
     this.opponentInVoice.set(false);
     this.opponentMuted.set(false);
@@ -387,6 +404,15 @@ export class VoiceChatService {
   async reconnect(): Promise<void> {
     if (!this.isJoined() || !this.currentUser) return;
     this.error.set(null);
+
+    if (this.watchedRoomKey && (!this.channel || !this.isChannelHealthy())) {
+      this.teardownChannel();
+      this.subscribeRoomChannel(this.watchedRoomKey, this.currentUser);
+      if (this.channelReadyPromise) {
+        await this.channelReadyPromise;
+      }
+    }
+
     this.closePeerConnection();
     this.remoteSessionId = null;
 
@@ -406,6 +432,184 @@ export class VoiceChatService {
     this.error.set(null);
     if (this.status() === 'error') {
       this.status.set('idle');
+    }
+  }
+
+  /**
+   * Called when returning from another smartphone app, unlocking screen, or regaining network.
+   * Keeps active calls alive by resuming audio playback, reviving dropped Realtime channels,
+   * and restarting ICE if the network changed (e.g. Wi-Fi <-> 5G).
+   */
+  async handleForegroundResume(options?: { force?: boolean }): Promise<void> {
+    if (!this.isBrowser || !this.watchedRoomKey || !this.currentUser) return;
+
+    const now = Date.now();
+    if (!options?.force && now - this.lastResumeAt < RESUME_COOLDOWN_MS) {
+      return;
+    }
+    this.lastResumeAt = now;
+
+    // 1. Revive Supabase Realtime signaling channel if OS suspended WebSocket while backgrounded
+    if (!this.channel || !this.isChannelHealthy()) {
+      this.teardownChannel();
+      this.subscribeRoomChannel(this.watchedRoomKey, this.currentUser);
+      if (this.channelReadyPromise) {
+        await this.channelReadyPromise;
+      }
+    }
+
+    if (!this.isJoined()) {
+      return;
+    }
+
+    // 2. Resume Web Audio speaking indicator loop
+    if (this.audioContext && this.audioContext.state === 'suspended') {
+      void this.audioContext.resume().catch(() => undefined);
+    }
+    if (this.localAnalyser || this.remoteAnalyser) {
+      this.ensureSpeakingMonitorLoop();
+    }
+
+    // 3. Re-ensure remote <audio> element is playing (in case another app temporarily took audio focus)
+    if (this.remoteAudioEl && this.remoteStream && this.remoteAudioEl.paused) {
+      await this.resumeRemoteAudio();
+    }
+
+    // 4. Check PeerConnection health and recover if network switched while in another app
+    const pc = this.peerConnection;
+    const isBroken =
+      pc !== null &&
+      (pc.connectionState === 'failed' ||
+        pc.connectionState === 'disconnected' ||
+        pc.iceConnectionState === 'failed' ||
+        pc.iceConnectionState === 'disconnected');
+
+    if (isBroken) {
+      this.status.set('reconnecting');
+      if (isVoiceInitiator(this.currentUser)) {
+        await this.initiateOffer({ iceRestart: true });
+      } else if (this.sessionId) {
+        this.sendSignal({
+          type: 'ready',
+          from: this.currentUser,
+          sessionId: this.sessionId,
+        });
+      }
+    } else if (!pc && this.opponentInVoice() && isVoiceInitiator(this.currentUser)) {
+      await this.initiateOffer();
+    }
+  }
+
+  // ---- Channel & Lifecycle helpers ----
+
+  private subscribeRoomChannel(roomKey: string, user: VoiceUser): void {
+    const channel = this.supabaseService.supabase.channel(roomKey, {
+      config: {
+        broadcast: { self: false },
+        presence: { key: user },
+      },
+    });
+
+    channel
+      .on('broadcast', { event: 'voice-signal' }, (msg) => {
+        const payload = (msg as { payload?: VoiceSignalMessage } | null)?.payload;
+        if (payload) {
+          void this.handleSignal(payload);
+        }
+      })
+      .on('presence', { event: 'sync' }, () => {
+        this.syncPresenceState();
+      });
+
+    this.channel = channel;
+    this.channelSubscribed = false;
+
+    this.channelReadyPromise = new Promise<void>((resolve) => {
+      channel.subscribe((status) => {
+        if (status === 'SUBSCRIBED') {
+          this.channelSubscribed = true;
+          void this.trackCurrentPresence();
+          resolve();
+        } else if (status === 'CLOSED' || status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+          this.channelSubscribed = false;
+          resolve();
+        }
+      });
+    });
+  }
+
+  private isChannelHealthy(): boolean {
+    if (!this.channel) return false;
+    const channelState = (this.channel as { state?: string }).state;
+    if (channelState === 'closed' || channelState === 'errored' || channelState === 'leaving') {
+      return false;
+    }
+    return this.channelSubscribed || channelState === 'joining' || channelState === 'joined';
+  }
+
+  private attachLifecycleListeners(): void {
+    if (!this.isBrowser || this.lifecycleListenersAttached) return;
+    document.addEventListener('visibilitychange', this.handleVisibilityChange);
+    window.addEventListener('focus', this.handleWindowResume);
+    window.addEventListener('online', this.handleWindowResume);
+    window.addEventListener('beforeunload', this.handleBeforeUnload);
+    this.lifecycleListenersAttached = true;
+  }
+
+  private detachLifecycleListeners(): void {
+    if (!this.isBrowser || !this.lifecycleListenersAttached) return;
+    document.removeEventListener('visibilitychange', this.handleVisibilityChange);
+    window.removeEventListener('focus', this.handleWindowResume);
+    window.removeEventListener('online', this.handleWindowResume);
+    window.removeEventListener('beforeunload', this.handleBeforeUnload);
+    this.lifecycleListenersAttached = false;
+  }
+
+  // ---- MediaSession API (keeps audio alive in mobile background + shows OS call bar) ----
+
+  private activateMediaSession(user: VoiceUser): void {
+    if (!this.isBrowser || typeof navigator === 'undefined' || !('mediaSession' in navigator)) {
+      return;
+    }
+    try {
+      const opponentLabel = user === 'hus' ? 'Сайд-Хусайн' : 'Хусайн';
+      if (typeof MediaMetadata !== 'undefined') {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: 'Голосовой чат · EPL Draft',
+          artist: `На связи с ${opponentLabel}`,
+          album: 'EPL Fantasy Draft',
+        });
+      }
+      navigator.mediaSession.playbackState = 'playing';
+      navigator.mediaSession.setActionHandler('play', () => {
+        void this.resumeRemoteAudio();
+      });
+      navigator.mediaSession.setActionHandler('pause', () => {
+        // Keep background audio running if OS sends a pause; user controls mute/leave in app
+        if (this.isJoined() && !this.isMuted()) {
+          this.toggleMute();
+        }
+      });
+      navigator.mediaSession.setActionHandler('stop', () => {
+        this.leave();
+      });
+    } catch {
+      // Ignore unsupported MediaSession action errors on older browsers
+    }
+  }
+
+  private clearMediaSession(): void {
+    if (!this.isBrowser || typeof navigator === 'undefined' || !('mediaSession' in navigator)) {
+      return;
+    }
+    try {
+      navigator.mediaSession.metadata = null;
+      navigator.mediaSession.playbackState = 'none';
+      navigator.mediaSession.setActionHandler('play', null);
+      navigator.mediaSession.setActionHandler('pause', null);
+      navigator.mediaSession.setActionHandler('stop', null);
+    } catch {
+      // Ignore cleanup errors
     }
   }
 
@@ -449,6 +653,7 @@ export class VoiceChatService {
           this.remoteSessionId === msg.sessionId &&
           this.peerConnection !== null &&
           this.peerConnection.connectionState !== 'failed' &&
+          this.peerConnection.connectionState !== 'disconnected' &&
           this.peerConnection.connectionState !== 'closed';
 
         if (!alreadyNegotiatingSameSession) {
@@ -456,7 +661,6 @@ export class VoiceChatService {
           await this.initiateOffer();
         }
       } else if (msg.type === 'ready') {
-        // Responder acknowledges so initiator (if it joined slightly later) starts the offer
         this.remoteSessionId = msg.sessionId;
         this.sendSignal({
           type: 'ready-ack',
@@ -502,15 +706,22 @@ export class VoiceChatService {
     }
   }
 
-  private async initiateOffer(): Promise<void> {
+  private async initiateOffer(options?: { iceRestart?: boolean }): Promise<void> {
     if (!this.localStream || !this.currentUser || !this.sessionId) return;
 
-    this.closePeerConnection();
-    this.status.set('connecting');
+    const canIceRestart =
+      options?.iceRestart === true &&
+      this.peerConnection !== null &&
+      this.peerConnection.signalingState === 'stable';
 
-    const pc = this.createPeerConnection();
+    const pc = canIceRestart ? this.peerConnection! : this.createFreshPeerConnection();
+    this.status.set(canIceRestart ? 'reconnecting' : 'connecting');
+
     try {
-      const offer = await pc.createOffer({ offerToReceiveAudio: true });
+      const offer = await pc.createOffer({
+        offerToReceiveAudio: true,
+        ...(canIceRestart ? { iceRestart: true } : {}),
+      });
       await pc.setLocalDescription(offer);
       this.sendSignal({
         type: 'offer',
@@ -527,10 +738,13 @@ export class VoiceChatService {
   private async handleIncomingOffer(sdp: RTCSessionDescriptionInit): Promise<void> {
     if (!this.localStream || !this.currentUser || !this.sessionId) return;
 
-    this.closePeerConnection();
+    // Reuse existing PeerConnection for seamless ICE restarts when already stable
+    const pc =
+      this.peerConnection && this.peerConnection.signalingState === 'stable'
+        ? this.peerConnection
+        : this.createFreshPeerConnection();
     this.status.set('connecting');
 
-    const pc = this.createPeerConnection();
     try {
       await pc.setRemoteDescription(new RTCSessionDescription(sdp));
       await this.flushPendingIceCandidates();
@@ -546,6 +760,11 @@ export class VoiceChatService {
       console.error('Failed to handle incoming WebRTC offer:', err);
       this.error.set('Не удалось принять голосовое соединение.');
     }
+  }
+
+  private createFreshPeerConnection(): RTCPeerConnection {
+    this.closePeerConnection();
+    return this.createPeerConnection();
   }
 
   private createPeerConnection(): RTCPeerConnection {
@@ -639,7 +858,7 @@ export class VoiceChatService {
       if (this.status() === 'connected') return;
 
       if (isVoiceInitiator(this.currentUser)) {
-        void this.initiateOffer();
+        void this.initiateOffer({ iceRestart: true });
       }
     }, delayMs);
   }
@@ -651,13 +870,31 @@ export class VoiceChatService {
     }
   }
 
+  /**
+   * Mounts a real hidden <audio> element into document.body so iOS Safari and Android Chrome
+   * keep remote WebRTC audio playing when switching to other smartphone apps.
+   */
   private ensureRemoteAudioElement(): void {
     if (!this.isBrowser || this.remoteAudioEl) return;
     const audio = document.createElement('audio');
     audio.autoplay = true;
     audio.setAttribute('playsinline', 'true');
+    audio.setAttribute('aria-hidden', 'true');
     audio.muted = this.isDeafened();
+    audio.style.position = 'fixed';
+    audio.style.width = '0';
+    audio.style.height = '0';
+    audio.style.opacity = '0';
+    audio.style.pointerEvents = 'none';
+    document.body?.appendChild(audio);
     this.remoteAudioEl = audio;
+  }
+
+  private removeRemoteAudioElement(): void {
+    if (!this.remoteAudioEl) return;
+    this.remoteAudioEl.srcObject = null;
+    this.remoteAudioEl.remove();
+    this.remoteAudioEl = null;
   }
 
   private attachRemoteStream(stream: MediaStream): void {
@@ -697,7 +934,9 @@ export class VoiceChatService {
       analyser.fftSize = 256;
       source.connect(analyser);
       this.localAnalyser = analyser;
-      this.ensureSpeakingMonitorLoop();
+      if (document.visibilityState !== 'hidden') {
+        this.ensureSpeakingMonitorLoop();
+      }
     } catch {
       // Speaking indicator is decorative; never block voice chat if Web Audio fails
     }
@@ -711,7 +950,9 @@ export class VoiceChatService {
       analyser.fftSize = 256;
       source.connect(analyser);
       this.remoteAnalyser = analyser;
-      this.ensureSpeakingMonitorLoop();
+      if (document.visibilityState !== 'hidden') {
+        this.ensureSpeakingMonitorLoop();
+      }
     } catch {
       // Ignore Web Audio failures
     }
@@ -744,6 +985,13 @@ export class VoiceChatService {
         this.remoteSpeaking.set(false);
       }
     }, SPEAKING_POLL_MS);
+  }
+
+  private stopSpeakingMonitorLoop(): void {
+    if (this.speakingTimer) {
+      clearInterval(this.speakingTimer);
+      this.speakingTimer = null;
+    }
   }
 
   private syncPresenceState(): void {
@@ -818,13 +1066,11 @@ export class VoiceChatService {
 
   private cleanupCallResources(): void {
     this.closePeerConnection();
+    this.clearMediaSession();
     this.sessionId = null;
     this.remoteSessionId = null;
 
-    if (this.speakingTimer) {
-      clearInterval(this.speakingTimer);
-      this.speakingTimer = null;
-    }
+    this.stopSpeakingMonitorLoop();
     this.localAnalyser = null;
     this.remoteAnalyser = null;
     if (this.audioContext) {

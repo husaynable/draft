@@ -14,13 +14,15 @@ import { filter, map } from 'rxjs';
 import { Overlay, OverlayRef } from '@angular/cdk/overlay';
 import { ComponentPortal } from '@angular/cdk/portal';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideMenu, lucideX } from '@ng-icons/lucide';
+import { lucideMenu, lucideMic, lucideX } from '@ng-icons/lucide';
 import { ThemeToggleComponent } from './components/theme-toggle.component';
 import { NotificationToggleComponent } from './components/notification-toggle.component';
 import { PickToastContainerComponent } from './components/pick-toast-container.component';
+import { VoiceChatBarComponent } from './components/voice-chat-bar.component';
 import { AuthService } from './core/auth.service';
 import { DraftService } from './core/draft.service';
 import { NotificationService } from './core/notification.service';
+import { VoiceChatService } from './core/voice-chat.service';
 import { StartGameweekModalComponent } from './components/start-gameweek-modal.component';
 @Component({
   selector: 'app-root',
@@ -29,9 +31,10 @@ import { StartGameweekModalComponent } from './components/start-gameweek-modal.c
     ThemeToggleComponent,
     NotificationToggleComponent,
     PickToastContainerComponent,
+    VoiceChatBarComponent,
     NgIcon,
   ],
-  providers: [provideIcons({ lucideMenu, lucideX })],
+  providers: [provideIcons({ lucideMenu, lucideMic, lucideX })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(document:keydown.escape)': 'closeMobileMenu()' },
   template: `
@@ -130,11 +133,64 @@ import { StartGameweekModalComponent } from './components/start-gameweek-modal.c
                 </button>
               </div>
             </div>
+            <button
+              type="button"
+              (click)="toggleGlobalVoice()"
+              [attr.aria-pressed]="voiceService.isJoined()"
+              [attr.aria-label]="
+                voiceService.isJoined() ? 'Выйти из голосового чата' : 'Войти в голосовой чат'
+              "
+              [title]="
+                voiceService.isJoined()
+                  ? 'Выйти из голосового чата'
+                  : voiceService.opponentInVoice()
+                    ? 'Соперник ждёт в голосовом чате — нажмите, чтобы войти'
+                    : 'Голосовой чат'
+              "
+              class="relative inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-md border px-2 text-xs font-semibold transition-colors sm:px-2.5"
+              [class.border-emerald-500/40]="
+                voiceService.isJoined() || voiceService.opponentInVoice()
+              "
+              [class.bg-emerald-500/12]="
+                voiceService.isJoined() || voiceService.opponentInVoice()
+              "
+              [class.text-emerald-700]="
+                voiceService.isJoined() || voiceService.opponentInVoice()
+              "
+              [class.dark:text-emerald-300]="
+                voiceService.isJoined() || voiceService.opponentInVoice()
+              "
+              [class.border-transparent]="
+                !voiceService.isJoined() && !voiceService.opponentInVoice()
+              "
+              [class.hover:bg-accent]="!voiceService.isJoined() && !voiceService.opponentInVoice()"
+              [class.hover:text-accent-foreground]="
+                !voiceService.isJoined() && !voiceService.opponentInVoice()
+              "
+            >
+              <ng-icon name="lucideMic" class="size-4" />
+              <span class="hidden lg:inline">
+                {{ voiceService.isJoined() ? 'В голосе' : 'Голос' }}
+              </span>
+              @if (!voiceService.isJoined() && voiceService.opponentInVoice()) {
+                <span class="relative flex size-2">
+                  <span
+                    class="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-75"
+                  ></span>
+                  <span class="relative inline-flex size-2 rounded-full bg-emerald-500"></span>
+                </span>
+              }
+            </button>
             <app-notification-toggle />
           }
           <app-theme-toggle />
         </div>
       </div>
+
+      <!-- Глобальная панель голосового чата: активна на всех страницах -->
+      @if (authService.currentUser(); as currentUser) {
+        <app-voice-chat-bar [currentUser]="currentUser" />
+      }
 
       <!-- Мобильное меню -->
       @if (mobileMenuOpen()) {
@@ -206,6 +262,7 @@ import { StartGameweekModalComponent } from './components/start-gameweek-modal.c
 export class App {
   protected readonly authService = inject(AuthService);
   protected readonly draftService = inject(DraftService);
+  protected readonly voiceService = inject(VoiceChatService);
   private readonly notificationService = inject(NotificationService);
   private readonly router = inject(Router);
   private readonly overlay = inject(Overlay);
@@ -235,18 +292,32 @@ export class App {
         this.draftService.fetchState();
         this.draftService.listenForPicks();
         void this.notificationService.syncForUser(user);
+        this.voiceService.watchRoom(user);
       } else {
         this.draftService.unsubscribeFromPicks();
         void this.notificationService.syncForUser(null);
+        this.voiceService.leaveAndUnwatch();
       }
     });
     this.destroyRef.onDestroy(() => {
       this.overlayRef?.dispose();
       this.overlayRef = null;
+      this.voiceService.leaveAndUnwatch();
     });
   }
 
+  toggleGlobalVoice() {
+    const user = this.authService.currentUser();
+    if (!user) return;
+    if (this.voiceService.isJoined()) {
+      this.voiceService.leave();
+    } else {
+      void this.voiceService.join(user);
+    }
+  }
+
   logout() {
+    this.voiceService.leaveAndUnwatch();
     void this.notificationService.unsubscribeOnLogout();
     this.authService.logout();
   }

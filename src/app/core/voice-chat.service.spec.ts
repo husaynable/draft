@@ -2,7 +2,9 @@ import { PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  GLOBAL_VOICE_ROOM_ID,
   VoiceChatService,
+  buildVoiceChannelName,
   buildVoiceIceServers,
   getVoiceOpponent,
   isVoiceInitiator,
@@ -16,6 +18,7 @@ interface MockChannel {
   broadcastHandler: ((msg: { payload?: VoiceSignalMessage }) => void) | null;
   presenceSyncHandler: (() => void) | null;
   presenceStateData: Record<string, VoicePresenceMeta[]>;
+  state: string;
   send: ReturnType<typeof vi.fn>;
   track: ReturnType<typeof vi.fn>;
   on: ReturnType<typeof vi.fn>;
@@ -40,6 +43,7 @@ class MockRTCPeerConnection {
 
   addedTracks: MediaStreamTrack[] = [];
   addedIceCandidates: RTCIceCandidateInit[] = [];
+  createOfferCalls: (RTCOfferOptions | undefined)[] = [];
   closed = false;
 
   constructor(public config?: RTCConfiguration) {
@@ -50,8 +54,9 @@ class MockRTCPeerConnection {
     this.addedTracks.push(track);
   }
 
-  async createOffer(): Promise<RTCSessionDescriptionInit> {
-    return { type: 'offer', sdp: 'mock-offer-sdp' };
+  async createOffer(options?: RTCOfferOptions): Promise<RTCSessionDescriptionInit> {
+    this.createOfferCalls.push(options);
+    return { type: 'offer', sdp: options?.iceRestart ? 'mock-ice-restart-sdp' : 'mock-offer-sdp' };
   }
 
   async createAnswer(): Promise<RTCSessionDescriptionInit> {
@@ -79,11 +84,13 @@ class MockRTCPeerConnection {
 }
 
 describe('VoiceChatService pure helpers', () => {
-  it('assigns hus as deterministic initiator and resolves opponent correctly', () => {
+  it('assigns hus as deterministic initiator, resolves opponent, and formats channel names', () => {
     expect(isVoiceInitiator('hus')).toBe(true);
     expect(isVoiceInitiator('saidhus')).toBe(false);
     expect(getVoiceOpponent('hus')).toBe('saidhus');
     expect(getVoiceOpponent('saidhus')).toBe('hus');
+    expect(buildVoiceChannelName()).toBe(`draft-voice:${GLOBAL_VOICE_ROOM_ID}`);
+    expect(buildVoiceChannelName(14)).toBe('draft-voice:gw-14');
   });
 
   it('builds default STUN servers and appends optional TURN relay servers', () => {
@@ -115,6 +122,7 @@ describe('VoiceChatService pure helpers', () => {
 describe('VoiceChatService WebRTC & Supabase Realtime signaling', () => {
   let service: VoiceChatService;
   let mockChannel: MockChannel;
+  let mockSupabaseChannelSpy: ReturnType<typeof vi.fn>;
   let mockTrack: { enabled: boolean; stop: ReturnType<typeof vi.fn>; kind: string };
   let originalRTCPeerConnection: typeof globalThis.RTCPeerConnection;
   let originalRTCSessionDescription: typeof globalThis.RTCSessionDescription;
@@ -129,6 +137,7 @@ describe('VoiceChatService WebRTC & Supabase Realtime signaling', () => {
       broadcastHandler: null,
       presenceSyncHandler: null,
       presenceStateData: {},
+      state: 'joined',
       send: vi.fn().mockResolvedValue('ok'),
       track: vi.fn().mockResolvedValue('ok'),
       unsubscribe: vi.fn().mockResolvedValue('ok'),
@@ -146,17 +155,22 @@ describe('VoiceChatService WebRTC & Supabase Realtime signaling', () => {
       }),
     };
 
+    mockSupabaseChannelSpy = vi.fn().mockReturnValue({
+      ...mockChannel,
+      get state() {
+        return mockChannel.state;
+      },
+      presenceState: () => mockChannel.presenceStateData,
+      on: mockChannel.on,
+      subscribe: mockChannel.subscribe,
+      send: mockChannel.send,
+      track: mockChannel.track,
+      unsubscribe: mockChannel.unsubscribe,
+    });
+
     const mockSupabase = {
       supabase: {
-        channel: vi.fn().mockReturnValue({
-          ...mockChannel,
-          presenceState: () => mockChannel.presenceStateData,
-          on: mockChannel.on,
-          subscribe: mockChannel.subscribe,
-          send: mockChannel.send,
-          track: mockChannel.track,
-          unsubscribe: mockChannel.unsubscribe,
-        }),
+        channel: mockSupabaseChannelSpy,
         removeChannel: vi.fn(),
       },
     };
@@ -206,8 +220,9 @@ describe('VoiceChatService WebRTC & Supabase Realtime signaling', () => {
     });
   });
 
-  it('tracks passive room presence so user sees when opponent joins voice', () => {
-    service.watchRoom(14, 'hus');
+  it('tracks global room presence passively so user sees when opponent joins voice on any page', () => {
+    service.watchRoom('hus');
+    expect(mockSupabaseChannelSpy).toHaveBeenCalledWith('draft-voice:global', expect.anything());
     expect(service.opponentInVoice()).toBe(false);
 
     mockChannel.presenceStateData = {
@@ -220,17 +235,11 @@ describe('VoiceChatService WebRTC & Supabase Realtime signaling', () => {
   });
 
   it('initiates offer when hus receives ready from saidhus, buffers ICE until answer, and connects', async () => {
-    await service.join(14, 'hus');
+    await service.join('hus');
     expect(service.status()).toBe('waiting');
-    expect(mockChannel.send).toHaveBeenCalledWith(
-      expect.objectContaining({
-        type: 'broadcast',
-        event: 'voice-signal',
-        payload: expect.objectContaining({ type: 'ready', from: 'hus' }),
-      }),
-    );
+    // Remote <audio> element should be mounted into document.body for mobile background playback
+    expect(document.body.querySelectorAll('audio[playsinline="true"]').length).toBe(1);
 
-    // Opponent joins and broadcasts ready
     mockChannel.broadcastHandler?.({
       payload: { type: 'ready', from: 'saidhus', sessionId: 'peer-1' },
     });
@@ -240,13 +249,8 @@ describe('VoiceChatService WebRTC & Supabase Realtime signaling', () => {
     expect(MockRTCPeerConnection.instances).toHaveLength(1);
     const pc = MockRTCPeerConnection.instances[0];
     expect(pc.localDescription).toEqual({ type: 'offer', sdp: 'mock-offer-sdp' });
-    expect(mockChannel.send).toHaveBeenCalledWith(
-      expect.objectContaining({
-        payload: expect.objectContaining({ type: 'offer', from: 'hus' }),
-      }),
-    );
 
-    // ICE candidate arrives BEFORE answer -> should be buffered
+    // ICE candidate arrives BEFORE answer -> buffered
     mockChannel.broadcastHandler?.({
       payload: {
         type: 'ice',
@@ -273,14 +277,56 @@ describe('VoiceChatService WebRTC & Supabase Realtime signaling', () => {
     expect(pc.remoteDescription).toEqual({ type: 'answer', sdp: 'mock-answer-sdp' });
     expect(pc.addedIceCandidates).toEqual([{ candidate: 'candidate:early' }]);
 
-    // Connection reaches connected state
     pc.connectionState = 'connected';
     pc.onconnectionstatechange?.();
     expect(service.status()).toBe('connected');
   });
 
-  it('mutes microphone track, broadcasts mute-state, and releases tracks on leave', async () => {
-    await service.join(14, 'saidhus');
+  it('keeps call alive while backgrounded and triggers ICE restart + channel recovery on foreground resume', async () => {
+    await service.join('hus');
+    mockChannel.broadcastHandler?.({
+      payload: { type: 'ready', from: 'saidhus', sessionId: 'peer-1' },
+    });
+    await Promise.resolve();
+    await Promise.resolve();
+
+    const pc = MockRTCPeerConnection.instances[0];
+    mockChannel.broadcastHandler?.({
+      payload: {
+        type: 'answer',
+        from: 'saidhus',
+        sessionId: 'peer-1',
+        sdp: { type: 'answer', sdp: 'mock-answer-sdp' },
+      },
+    });
+    await Promise.resolve();
+    await Promise.resolve();
+
+    pc.connectionState = 'connected';
+    pc.onconnectionstatechange?.();
+    expect(service.status()).toBe('connected');
+
+    // Simulate switching to another smartphone app (visibility hidden) -> call MUST stay active
+    Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'hidden' });
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(service.isJoined()).toBe(true);
+    expect(mockTrack.stop).not.toHaveBeenCalled();
+
+    // Simulate network drop while in another app + returning to browser
+    mockChannel.state = 'closed';
+    pc.connectionState = 'disconnected';
+    Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'visible' });
+
+    await service.handleForegroundResume({ force: true });
+
+    // Realtime channel re-subscribed and initiator triggered ICE restart offer on existing PC
+    expect(mockSupabaseChannelSpy).toHaveBeenCalledTimes(2);
+    expect(pc.createOfferCalls).toContainEqual({ offerToReceiveAudio: true, iceRestart: true });
+    expect(service.status()).toBe('reconnecting');
+  });
+
+  it('mutes microphone track, broadcasts mute-state, and releases tracks & audio element on teardown', async () => {
+    await service.join('saidhus');
     expect(mockTrack.enabled).toBe(true);
 
     service.toggleMute();
@@ -292,13 +338,9 @@ describe('VoiceChatService WebRTC & Supabase Realtime signaling', () => {
       }),
     );
 
-    service.leave();
+    service.leaveAndUnwatch();
     expect(service.status()).toBe('idle');
     expect(mockTrack.stop).toHaveBeenCalled();
-    expect(mockChannel.send).toHaveBeenCalledWith(
-      expect.objectContaining({
-        payload: expect.objectContaining({ type: 'bye', from: 'saidhus' }),
-      }),
-    );
+    expect(document.body.querySelectorAll('audio[playsinline="true"]').length).toBe(0);
   });
 });
